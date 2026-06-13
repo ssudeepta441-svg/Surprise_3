@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>BREAKING NEWS</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Oswald:wght@400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red: #cc0000;
+    --red-light: #e81212;
+    --navy: #001f5c;
+    --navy-light: #002680;
+    --gold: #f5c518;
+    --white: #ffffff;
+    --offwhite: #f8f8f8;
+    --gray: #e8e8e8;
+    --dark-gray: #333;
+    --text: #111;
+  }
+
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--navy);
+    font-family: 'Inter', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  /* ── BROADCAST WRAPPER ── */
+  .broadcast {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ── HEADER BAR ── */
+  .header-bar {
+    background: var(--navy);
+    padding: 8px 12px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .network-logo {
+    font-family: 'Oswald', sans-serif;
+    font-size: 22px; font-weight: 700;
+    color: var(--white); letter-spacing: 1px;
+  }
+  .network-logo span { color: var(--red); }
+  .header-right {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .live-badge {
+    background: var(--red);
+    color: var(--white); font-family: 'Oswald', sans-serif;
+    font-size: 12px; font-weight: 700; letter-spacing: 2px;
+    padding: 3px 8px; border-radius: 2px;
+    animation: liveBlink 1.4s ease-in-out infinite;
+  }
+  @keyframes liveBlink {
+    0%,49% { opacity: 1; }
+    50%,100% { background: #990000; opacity: 0.9; }
+  }
+  .header-time {
+    font-size: 12px; color: rgba(255,255,255,0.6);
+    font-family: 'Oswald', sans-serif; letter-spacing: 1px;
+  }
+
+  /* ── BREAKING BANNER ── */
+  .breaking-banner {
+    background: var(--red);
+    padding: 6px 12px;
+    display: flex; align-items: center; gap: 10px;
+    flex-shrink: 0;
+  }
+  .breaking-label {
+    font-family: 'Oswald', sans-serif;
+    font-size: 13px; font-weight: 700;
+    color: var(--white); letter-spacing: 2px;
+    white-space: nowrap; flex-shrink: 0;
+    background: rgba(0,0,0,0.2); padding: 2px 8px;
+  }
+  .breaking-text {
+    font-family: 'Oswald', sans-serif;
+    font-size: 13px; font-weight: 500; color: var(--white);
+    line-height: 1.3;
+  }
+
+  /* ── MAIN CONTENT AREA ── */
+  .content-area {
+    flex: 1; background: var(--offwhite);
+    overflow: hidden; position: relative;
+  }
+
+  /* Section screens */
+  .news-section {
+    position: absolute; inset: 0;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.4s ease;
+    overflow-y: auto; overflow-x: hidden;
+    padding-bottom: 80px;
+  }
+  .news-section.active { opacity: 1; pointer-events: all; }
+
+  /* Wipe transition overlay */
+  .wipe-overlay {
+    position: absolute; inset: 0;
+    background: var(--navy);
+    transform: translateX(-100%);
+    z-index: 50; pointer-events: none;
+  }
+  .wipe-overlay.wiping {
+    animation: wipeAnim 0.5s ease forwards;
+  }
+  @keyframes wipeAnim {
+    0%   { transform: translateX(-100%); }
+    40%  { transform: translateX(0%); }
+    60%  { transform: translateX(0%); }
+    100% { transform: translateX(100%); }
+  }
+
+  /* ── SECTION: Anchor Desk ── */
+  .anchor-section {
+    padding: 16px;
+  }
+  .top-story-label {
+    font-family: 'Oswald', sans-serif;
+    font-size: 10px; font-weight: 600; color: var(--red);
+    letter-spacing: 3px; text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .main-headline {
+    font-family: 'Oswald', sans-serif;
+    font-size: clamp(22px, 7.5vw, 32px);
+    font-weight: 700; color: var(--text);
+    line-height: 1.15; margin-bottom: 12px;
+  }
+  .main-headline span { color: var(--red); }
+  .sub-headline {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(13px, 4vw, 15px);
+    color: #444; line-height: 1.6; margin-bottom: 14px;
+  }
+
+  /* Portrait with chyron */
+  .anchor-portrait-wrap {
+    position: relative; width: 100%; margin-bottom: 16px;
+  }
+  .anchor-portrait {
+    width: 100%; height: 200px;
+    object-fit: cover; object-position: center top;
+    display: block;
+  }
+  .chyron {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: var(--navy); padding: 0;
+  }
+  .chyron-name {
+    background: var(--red); padding: 4px 12px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 15px; font-weight: 700;
+    color: var(--white); letter-spacing: 1px;
+  }
+  .chyron-title {
+    background: var(--navy); padding: 3px 12px;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px; font-weight: 500;
+    color: rgba(255,255,255,0.85); letter-spacing: 1px;
+  }
+
+  /* Info box */
+  .info-box {
+    border-left: 4px solid var(--red);
+    padding: 12px 14px;
+    background: var(--white);
+    margin-bottom: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .info-box-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 12px; font-weight: 600;
+    color: var(--red); letter-spacing: 2px;
+    text-transform: uppercase; margin-bottom: 8px;
+  }
+  .info-box-text {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(13px, 4vw, 14px);
+    color: var(--text); line-height: 1.7;
+  }
+
+  /* Expert panel */
+  .panel-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px; padding: 12px;
+  }
+  .panel-card {
+    background: var(--white);
+    border-top: 3px solid var(--navy);
+    padding: 12px; border-radius: 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .panel-number {
+    font-family: 'Oswald', sans-serif;
+    font-size: 32px; font-weight: 700; color: var(--red);
+    line-height: 1;
+  }
+  .panel-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 12px; color: var(--dark-gray); line-height: 1.4;
+    margin-top: 6px;
+  }
+  .section-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 14px; font-weight: 600;
+    color: var(--white); background: var(--navy);
+    padding: 8px 12px; letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* Weather section */
+  .weather-section { padding: 0; }
+  .weather-header {
+    background: linear-gradient(135deg, var(--navy), #003380);
+    padding: 20px 16px; text-align: center; color: var(--white);
+  }
+  .weather-icon { font-size: 56px; margin-bottom: 8px; display: block; }
+  .weather-temp {
+    font-family: 'Oswald', sans-serif;
+    font-size: 48px; font-weight: 700; color: var(--gold);
+  }
+  .weather-condition {
+    font-family: 'Oswald', sans-serif;
+    font-size: 16px; color: rgba(255,255,255,0.85);
+    margin-top: 4px; letter-spacing: 2px;
+  }
+  .weather-details { padding: 16px; }
+  .weather-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 0; border-bottom: 1px solid var(--gray);
+  }
+  .weather-key {
+    font-family: 'Oswald', sans-serif;
+    font-size: 12px; font-weight: 600;
+    color: var(--navy); letter-spacing: 2px; text-transform: uppercase;
+  }
+  .weather-val {
+    font-family: 'Inter', sans-serif;
+    font-size: 14px; font-weight: 600; color: var(--text);
+    text-align: right; max-width: 55%;
+  }
+
+  /* Sign-off section */
+  .signoff-section {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 40px 24px; text-align: center; gap: 20px;
+    min-height: 100%;
+  }
+  .signoff-logo {
+    font-family: 'Oswald', sans-serif;
+    font-size: 36px; font-weight: 700; color: var(--navy);
+  }
+  .signoff-logo span { color: var(--red); }
+  .signoff-message {
+    font-family: 'Oswald', sans-serif;
+    font-size: clamp(18px, 6vw, 26px); font-weight: 500;
+    color: var(--text); line-height: 1.4;
+  }
+  .signoff-sub {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(14px, 4.5vw, 16px); color: #555;
+    line-height: 1.7;
+  }
+  .signoff-heart { font-size: 48px; animation: heartBeat 1.4s ease infinite; }
+  @keyframes heartBeat {
+    0%,100% { transform: scale(1); }
+    14% { transform: scale(1.2); }
+    28% { transform: scale(1); }
+    42% { transform: scale(1.1); }
+  }
+
+  /* ── TICKER ── */
+  .ticker-bar {
+    background: var(--gold);
+    height: 30px; overflow: hidden;
+    display: flex; align-items: center;
+    flex-shrink: 0;
+  }
+  .ticker-label {
+    background: var(--navy); color: var(--gold);
+    font-family: 'Oswald', sans-serif;
+    font-size: 11px; font-weight: 700; letter-spacing: 2px;
+    padding: 0 10px; height: 100%;
+    display: flex; align-items: center;
+    flex-shrink: 0; z-index: 1;
+  }
+  .ticker-track { overflow: hidden; flex: 1; }
+  .ticker-content {
+    display: flex; white-space: nowrap;
+    animation: tickerScroll 25s linear infinite;
+    align-items: center;
+  }
+  @keyframes tickerScroll {
+    0%   { transform: translateX(100vw); }
+    100% { transform: translateX(-100%); }
+  }
+  .ticker-item {
+    font-family: 'Oswald', sans-serif;
+    font-size: 13px; font-weight: 500; color: var(--navy);
+    padding: 0 20px; letter-spacing: 0.5px;
+  }
+  .ticker-dot {
+    color: var(--red); font-size: 10px;
+    flex-shrink: 0;
+  }
+
+  /* ── NAV DOTS ── */
+  .nav-dots {
+    position: fixed; bottom: 12px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; gap: 8px; z-index: 100;
+    align-items: center;
+  }
+  .nav-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    cursor: pointer; transition: background 0.2s, transform 0.2s;
+  }
+  .nav-dot.active { background: var(--gold); transform: scale(1.3); }
+  .nav-next-btn {
+    background: var(--red); color: var(--white);
+    border: none; font-family: 'Oswald', sans-serif;
+    font-size: 12px; font-weight: 600; letter-spacing: 2px;
+    padding: 6px 14px; cursor: pointer;
+    border-radius: 2px; margin-left: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="broadcast">
+
+  <!-- Header -->
+  <div class="header-bar">
+    <div class="network-logo">LOVE<span>24</span></div>
+    <div class="header-right">
+      <div class="live-badge">LIVE</div>
+      <div class="header-time" id="clockEl">00:00</div>
+    </div>
+  </div>
+
+  <!-- Breaking banner -->
+  <div class="breaking-banner">
+    <div class="breaking-label">BREAKING</div>
+    <div class="breaking-text">LOCAL MAN COMPLETELY AND UTTERLY IN LOVE WITH SHIVANI</div>
+  </div>
+
+  <!-- Content area -->
+  <div class="content-area" id="contentArea">
+    <div class="wipe-overlay" id="wipeOverlay"></div>
+
+    <!-- SECTION 0: Main story -->
+    <div class="news-section active" id="sec-0">
+      <div class="anchor-section">
+        <div class="top-story-label">Top Story</div>
+        <div class="main-headline">BREAKING: Local Man Completely &amp; Utterly in Love with <span>Shivani</span></div>
+        <div class="anchor-portrait-wrap">
+          <img src="../../image.jpg" alt="Shivani" class="anchor-portrait">
+          <div class="chyron">
+            <div class="chyron-name">SHIVANI</div>
+            <div class="chyron-title">Most Beautiful Woman Alive | Love of Sudeepta's Life</div>
+          </div>
+        </div>
+        <div class="sub-headline">
+          Sources confirm the situation has been developing for some time and shows absolutely no signs of slowing. Experts describe it as "the real thing."
+        </div>
+        <div class="info-box">
+          <div class="info-box-title">Our Correspondent Reports</div>
+          <div class="info-box-text">
+            "He can't stop smiling. He talks about her constantly. Every room he enters, she is somehow already there — in his thoughts, in his heart, in every quiet moment." When asked for comment, the subject stated simply: <em>"She's everything."</em>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 1: Live Report -->
+    <div class="news-section" id="sec-1">
+      <div class="section-title">Live Update — Field Report</div>
+      <div class="anchor-section">
+        <div class="main-headline" style="font-size:clamp(18px,6vw,26px);">DEVELOPING: The Evidence Is Overwhelming</div>
+        <div class="info-box">
+          <div class="info-box-title">What We Know</div>
+          <div class="info-box-text">
+            ▶ Subject has been observed smiling at his phone unprovoked<br><br>
+            ▶ All roads, plans, and thoughts apparently lead back to Shivani<br><br>
+            ▶ Heart rate confirmed elevated whenever she enters the picture<br><br>
+            ▶ Sources close to him say he "hasn't been the same since he met her — but in the best possible way"
+          </div>
+        </div>
+        <div class="info-box">
+          <div class="info-box-title">Live Statement from Subject</div>
+          <div class="info-box-text">
+            "She is the most extraordinary person I have ever encountered. Every single day, I think — how did I get this lucky? She makes the whole world better."
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2: Expert Panel -->
+    <div class="news-section" id="sec-2">
+      <div class="section-title">Expert Analysis — Why Shivani</div>
+      <div class="panel-grid">
+        <div class="panel-card">
+          <div class="panel-number">∞</div>
+          <div class="panel-label">Reasons to Love Her</div>
+        </div>
+        <div class="panel-card">
+          <div class="panel-number">100%</div>
+          <div class="panel-label">Of His Heart Occupied</div>
+        </div>
+        <div class="panel-card">
+          <div class="panel-number">0</div>
+          <div class="panel-label">Regrets About Falling For Her</div>
+        </div>
+        <div class="panel-card">
+          <div class="panel-number">∞</div>
+          <div class="panel-label">Times He Would Choose Her Again</div>
+        </div>
+      </div>
+      <div class="anchor-section" style="padding-top:0;">
+        <div class="info-box">
+          <div class="info-box-title">Expert Consensus</div>
+          <div class="info-box-text">
+            Leading analysts confirm: <strong>Shivani is extraordinary.</strong> Her kindness, her laugh, her warmth, her presence — every single data point indicates this is a once-in-a-lifetime situation. Sudeepta is widely considered the luckiest man in any room she has ever walked into.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3: Weather -->
+    <div class="news-section" id="sec-3">
+      <div class="section-title">Forecast for Shivani</div>
+      <div class="weather-section">
+        <div class="weather-header">
+          <span class="weather-icon">☀️</span>
+          <div class="weather-temp">∞°</div>
+          <div class="weather-condition">INFINITE SUNSHINE</div>
+        </div>
+        <div class="weather-details">
+          <div class="weather-row">
+            <span class="weather-key">Forecast</span>
+            <span class="weather-val">100% Sunshine. Every day.</span>
+          </div>
+          <div class="weather-row">
+            <span class="weather-key">Precipitation</span>
+            <span class="weather-val">0% Chance of Rain</span>
+          </div>
+          <div class="weather-row">
+            <span class="weather-key">High</span>
+            <span class="weather-val">Infinite Love</span>
+          </div>
+          <div class="weather-row">
+            <span class="weather-key">Low</span>
+            <span class="weather-val">Still very, very high</span>
+          </div>
+          <div class="weather-row">
+            <span class="weather-key">Wind</span>
+            <span class="weather-val">Gentle. In her hair.</span>
+          </div>
+          <div class="weather-row">
+            <span class="weather-key">Visibility</span>
+            <span class="weather-val">Her smile from any distance</span>
+          </div>
+          <div class="weather-row">
+            <span class="weather-key">Extended Outlook</span>
+            <span class="weather-val">Love. Forever. No change expected.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 4: Sign-off -->
+    <div class="news-section" id="sec-4">
+      <div class="signoff-section">
+        <div class="signoff-logo">LOVE<span>24</span></div>
+        <div class="signoff-heart">💕</div>
+        <div class="signoff-message">
+          That's all from us.<br>Stay loved, Shivani.
+        </div>
+        <div class="signoff-sub">
+          This broadcast was brought to you by Sudeepta, live from his heart, where coverage of Shivani has been running non-stop since the day they met.
+        </div>
+        <div style="font-family:'Oswald',sans-serif;font-size:11px;color:#999;letter-spacing:3px;margin-top:20px;">
+          — WITH LOVE, ALWAYS —
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end content area -->
+
+  <!-- Ticker -->
+  <div class="ticker-bar">
+    <div class="ticker-label">UPDATE</div>
+    <div class="ticker-track">
+      <div class="ticker-content" id="tickerContent">
+        <span class="ticker-item">BREAKING: SHIVANI CONFIRMED MOST BEAUTIFUL PERSON IN ANY ROOM</span>
+        <span class="ticker-dot">◆</span>
+        <span class="ticker-item">SOURCES: HER LAUGH IS THE MOST IMPORTANT SOUND IN THE UNIVERSE</span>
+        <span class="ticker-dot">◆</span>
+        <span class="ticker-item">SUDEEPTA REPORTS HE IS COMPLETELY FINE, JUST EXTREMELY IN LOVE</span>
+        <span class="ticker-dot">◆</span>
+        <span class="ticker-item">DEVELOPING: SHIVANI MAKES EVERY DAY BETTER BY EXISTING</span>
+        <span class="ticker-dot">◆</span>
+        <span class="ticker-item">EXPERTS: UNPRECEDENTED LEVELS OF LOVE DETECTED</span>
+        <span class="ticker-dot">◆</span>
+        <span class="ticker-item">WEATHER ALERT: 100% SUNSHINE FORECAST WHEREVER SHIVANI IS</span>
+        <span class="ticker-dot">◆</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nav dots -->
+  <div class="nav-dots">
+    <div class="nav-dot active" data-idx="0"></div>
+    <div class="nav-dot" data-idx="1"></div>
+    <div class="nav-dot" data-idx="2"></div>
+    <div class="nav-dot" data-idx="3"></div>
+    <div class="nav-dot" data-idx="4"></div>
+    <button class="nav-next-btn" id="nextBtn">NEXT ▶</button>
+  </div>
+
+</div>
+
+<script>
+  const sections = document.querySelectorAll('.news-section');
+  const dots = document.querySelectorAll('.nav-dot');
+  const nextBtn = document.getElementById('nextBtn');
+  const wipe = document.getElementById('wipeOverlay');
+  let current = 0;
+  let transitioning = false;
+
+  // Clock
+  function updateClock() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2,'0');
+    const m = String(now.getMinutes()).padStart(2,'0');
+    document.getElementById('clockEl').textContent = h + ':' + m;
+  }
+  updateClock();
+  setInterval(updateClock, 10000);
+
+  function goTo(idx) {
+    if (transitioning || idx === current) return;
+    if (idx < 0 || idx >= sections.length) return;
+    transitioning = true;
+
+    wipe.classList.add('wiping');
+    setTimeout(() => {
+      sections[current].classList.remove('active');
+      sections[idx].classList.add('active');
+      dots[current].classList.remove('active');
+      dots[idx].classList.add('active');
+      current = idx;
+      nextBtn.textContent = current >= sections.length - 1 ? 'FROM THE TOP ↺' : 'NEXT ▶';
+    }, 250);
+    setTimeout(() => {
+      wipe.classList.remove('wiping');
+      transitioning = false;
+    }, 500);
+  }
+
+  nextBtn.addEventListener('click', () => {
+    if (current >= sections.length - 1) { goTo(0); }
+    else { goTo(current + 1); }
+  });
+
+  dots.forEach(dot => {
+    dot.addEventListener('click', () => {
+      goTo(parseInt(dot.dataset.idx));
+    });
+  });
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

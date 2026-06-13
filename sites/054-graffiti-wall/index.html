@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Graffiti Wall — Shivani</title>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Cabin+Sketch:wght@700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  min-height:100vh;
+  overflow-x:hidden;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  background:#4a3728;
+  position:relative;
+}
+
+/* Brick wall */
+.wall{
+  position:fixed;
+  inset:0;
+  background-color:#3d2e22;
+  background-image:
+    /* horizontal mortar lines */
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 38px,
+      #2d2320 38px,
+      #2d2320 42px
+    );
+  z-index:0;
+}
+
+.bricks{
+  position:fixed;
+  inset:0;
+  z-index:1;
+  overflow:hidden;
+}
+
+.brick-row{
+  display:flex;
+  height:40px;
+  gap:3px;
+}
+.brick-row:nth-child(even){
+  margin-left:-42px;
+}
+
+.brick{
+  flex-shrink:0;
+  width:80px;
+  height:37px;
+  margin-bottom:3px;
+  background-color:#5c3d2a;
+  position:relative;
+}
+
+.brick::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,0.06) 0%,transparent 50%,rgba(0,0,0,0.15) 100%);
+}
+
+/* Noise texture overlay */
+.wall-noise{
+  position:fixed;
+  inset:0;
+  opacity:0.04;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  z-index:2;
+  pointer-events:none;
+}
+
+/* Content */
+.content{
+  position:relative;
+  z-index:10;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  min-height:100vh;
+  padding:30px 16px 40px;
+  gap:0;
+}
+
+.graffiti-msg{
+  opacity:0;
+  text-align:center;
+  position:relative;
+  padding:8px 12px;
+  margin:12px 0;
+  transform:rotate(var(--rot, 0deg));
+}
+
+.graffiti-msg.spray-in{
+  animation:sprayIn 0.8s ease-out forwards;
+}
+
+@keyframes sprayIn{
+  0%{opacity:0;letter-spacing:0.5em;filter:blur(8px);}
+  40%{opacity:0.8;filter:blur(2px);}
+  70%{letter-spacing:0.08em;filter:blur(0);}
+  100%{opacity:1;letter-spacing:inherit;filter:blur(0);}
+}
+
+.graffiti-msg .gtext{
+  font-family:'Permanent Marker',cursive;
+  display:inline-block;
+  position:relative;
+}
+
+/* Drip effect */
+.graffiti-msg .gtext::after{
+  content:'';
+  position:absolute;
+  bottom:-12px;
+  left:15%;
+  width:4px;
+  height:0;
+  background:currentColor;
+  border-radius:0 0 4px 4px;
+  opacity:0.5;
+  transition:height 1.5s 0.8s ease-out;
+}
+
+.graffiti-msg.spray-in .gtext::after{
+  height:var(--drip,8px);
+}
+
+.pink-tag{ color:#ff006e; --rot:-2deg; font-size:clamp(2.5rem,14vw,5rem);}
+.pink-tag .gtext{
+  text-shadow:
+    3px 3px 0 rgba(255,0,110,0.3),
+    0 0 20px rgba(255,0,110,0.6),
+    -1px -1px 0 rgba(255,200,220,0.3);
+}
+
+.green-tag{ color:#00ff88; --rot:1.5deg; font-size:clamp(1.4rem,8vw,2.8rem);}
+.green-tag .gtext{
+  text-shadow:
+    2px 2px 0 rgba(0,255,136,0.3),
+    0 0 15px rgba(0,255,136,0.5);
+}
+
+.orange-tag{ color:#ff6600; --rot:-1deg; font-size:clamp(1.2rem,7vw,2.4rem);}
+.orange-tag .gtext{
+  text-shadow:
+    2px 2px 0 rgba(255,102,0,0.3),
+    0 0 12px rgba(255,102,0,0.5);
+}
+
+.blue-tag{ color:#00ccff; --rot:2deg; font-size:clamp(1.1rem,6vw,2rem);}
+.blue-tag .gtext{
+  text-shadow:
+    2px 2px 0 rgba(0,204,255,0.3),
+    0 0 12px rgba(0,204,255,0.5);
+}
+
+.pink2-tag{ color:#ff2d78; --rot:-1.5deg; font-size:clamp(1rem,5.5vw,1.8rem); letter-spacing:1px;}
+.pink2-tag .gtext{
+  text-shadow:
+    1px 1px 0 rgba(255,45,120,0.3),
+    0 0 10px rgba(255,45,120,0.5);
+  border:2px solid currentColor;
+  padding:6px 14px;
+  border-radius:4px;
+}
+
+/* Portrait */
+.portrait-wrap{
+  opacity:0;
+  transition:opacity 1.2s;
+  margin:20px 0 10px;
+  position:relative;
+}
+
+.portrait-wrap.visible{opacity:1;}
+
+.portrait-wrap img{
+  width:min(220px,58vw);
+  height:min(300px,75vw);
+  object-fit:cover;
+  object-position:center top;
+  display:block;
+  clip-path:polygon(4% 0%, 97% 2%, 99% 96%, 2% 99%, 0% 50%, 3% 20%);
+  filter:contrast(1.05) saturate(1.1);
+}
+
+.portrait-tag{
+  position:absolute;
+  top:-14px;right:-14px;
+  font-family:'Permanent Marker',cursive;
+  color:#ff006e;
+  font-size:1.2rem;
+  text-shadow:0 0 10px rgba(255,0,110,0.6);
+  transform:rotate(8deg);
+}
+
+/* Big signature tag */
+.sig-tag{
+  font-family:'Permanent Marker',cursive;
+  color:#ff006e;
+  font-size:clamp(1.1rem,6vw,2rem);
+  text-align:center;
+  transform:rotate(-1.5deg);
+  text-shadow:
+    3px 3px 0 rgba(255,0,110,0.25),
+    0 0 20px rgba(255,0,110,0.5);
+  opacity:0;
+  transition:opacity 1s;
+  margin:8px 0;
+  padding:0 12px;
+}
+
+.sig-tag.visible{opacity:1;}
+
+.est-tag{
+  position:fixed;
+  top:12px;right:12px;
+  font-family:'Permanent Marker',cursive;
+  color:#ff6600;
+  font-size:0.8rem;
+  transform:rotate(5deg);
+  opacity:0.6;
+  z-index:20;
+  text-shadow:0 0 8px rgba(255,102,0,0.4);
+}
+
+.property-tag{
+  font-family:'Permanent Marker',cursive;
+  color:rgba(0,204,255,0.6);
+  font-size:clamp(0.65rem,3vw,0.85rem);
+  text-align:center;
+  transform:rotate(0.5deg);
+  letter-spacing:1px;
+  margin-top:4px;
+  opacity:0;
+  transition:opacity 1s;
+}
+.property-tag.visible{opacity:1;}
+</style>
+</head>
+<body>
+
+<div class="wall"></div>
+<div class="bricks" id="bricksLayer"></div>
+<div class="wall-noise"></div>
+
+<div class="est-tag">EST. 2024</div>
+
+<div class="content">
+  <div class="graffiti-msg pink-tag" id="g1" style="--drip:14px">
+    <span class="gtext">SHIVANI</span>
+  </div>
+
+  <div class="graffiti-msg green-tag" id="g2" style="--drip:10px">
+    <span class="gtext">MY UNIVERSE</span>
+  </div>
+
+  <div class="graffiti-msg orange-tag" id="g3" style="--drip:8px">
+    <span class="gtext">ALWAYS & FOREVER</span>
+  </div>
+
+  <div class="graffiti-msg blue-tag" id="g4" style="--drip:6px">
+    <span class="gtext">THE ONE I LOVE</span>
+  </div>
+
+  <div class="portrait-wrap" id="portraitWrap">
+    <img src="../../image.jpg" alt="Shivani">
+    <div class="portrait-tag">♡</div>
+  </div>
+
+  <div class="graffiti-msg pink2-tag" id="g5" style="--drip:5px">
+    <span class="gtext">SUDEEPTA WAS HERE ♡ SHIVANI</span>
+  </div>
+
+  <div class="sig-tag" id="sigTag">
+    SUDEEPTA ♡ SHIVANI
+  </div>
+
+  <div class="property-tag" id="propertyTag">
+    THIS WALL IS PROPERTY OF LOVE — DO NOT ERASE
+  </div>
+</div>
+
+<script>
+// Build brick rows
+const bricksLayer = document.getElementById('bricksLayer');
+const rowCount = Math.ceil(window.innerHeight/43)+2;
+for(let r=0;r<rowCount;r++){
+  const row = document.createElement('div');
+  row.className='brick-row';
+  const cols = Math.ceil(window.innerWidth/83)+3;
+  for(let c=0;c<cols;c++){
+    const b=document.createElement('div');
+    b.className='brick';
+    // slight color variation
+    const lightness = 30+Math.random()*15;
+    const hue = 15+Math.random()*10;
+    b.style.background=`hsl(${hue},${40+Math.random()*15}%,${lightness}%)`;
+    row.appendChild(b);
+  }
+  bricksLayer.appendChild(row);
+}
+
+// Spray in graffiti sequentially
+const msgs = ['g1','g2','g3','g4'];
+const DELAY = 1000;
+msgs.forEach((id,i)=>{
+  setTimeout(()=>{
+    document.getElementById(id).classList.add('spray-in');
+  }, 600+i*900);
+});
+
+// Portrait
+const portraitDelay = 600+msgs.length*900+500;
+setTimeout(()=>{
+  document.getElementById('portraitWrap').classList.add('visible');
+},portraitDelay);
+
+// g5
+setTimeout(()=>{
+  document.getElementById('g5').classList.add('spray-in');
+},portraitDelay+800);
+
+// sig
+setTimeout(()=>{
+  document.getElementById('sigTag').classList.add('visible');
+  document.getElementById('propertyTag').classList.add('visible');
+},portraitDelay+1600);
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

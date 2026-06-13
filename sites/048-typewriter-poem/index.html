@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, maximum-scale=1, user-scalable=no">
+<title>A Poem for Shivani</title>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{
+  background:#0a0a0a;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  touch-action:manipulation;
+  overflow:hidden;
+  position:relative;
+}
+
+/* Spotlight */
+.spotlight{
+  position:fixed;
+  inset:0;
+  background:radial-gradient(
+    ellipse 55% 70% at 50% 50%,
+    rgba(180,130,60,0.18) 0%,
+    rgba(120,80,30,0.08) 35%,
+    rgba(0,0,0,0.97) 70%,
+    #000 100%
+  );
+  pointer-events:none;
+  z-index:10;
+}
+
+/* Paper */
+.paper{
+  width:min(88vw,380px);
+  min-height:min(130vw,520px);
+  background:#fffef5;
+  background-image:
+    repeating-linear-gradient(
+      transparent 0px,
+      transparent 28px,
+      rgba(180,160,120,0.25) 28px,
+      rgba(180,160,120,0.25) 29px
+    );
+  box-shadow:
+    0 0 60px rgba(180,130,60,0.3),
+    0 20px 60px rgba(0,0,0,0.8),
+    2px 2px 0 #e8e0d0;
+  padding:30px 28px 40px;
+  position:relative;
+  z-index:5;
+}
+
+/* Paper margin line */
+.paper::before{
+  content:'';
+  position:absolute;
+  left:52px;top:0;bottom:0;
+  width:1px;
+  background:rgba(200,100,100,0.3);
+}
+
+.poem-title{
+  font-family:'Special Elite',cursive;
+  font-size:clamp(14px,4vw,18px);
+  color:#3a2a0a;
+  text-align:center;
+  margin-bottom:20px;
+  padding-bottom:12px;
+  border-bottom:1px solid rgba(180,140,80,0.4);
+  letter-spacing:2px;
+}
+
+/* Typed text area */
+.typed-content{
+  font-family:'Courier Prime',monospace;
+  font-size:clamp(12px,3.5vw,14px);
+  color:#1a0a00;
+  line-height:29px;
+  min-height:350px;
+  word-break:break-word;
+  position:relative;
+}
+
+/* Cursor */
+.type-cursor{
+  display:inline-block;
+  width:0.55em;
+  height:1.1em;
+  background:#1a0a00;
+  vertical-align:text-bottom;
+  animation:cursorBlink 0.6s step-end infinite;
+}
+@keyframes cursorBlink{0%,100%{opacity:1;}50%{opacity:0;}}
+
+/* Line highlighting during read-back */
+.line-block{
+  display:block;
+  transition:background 0.3s ease, color 0.3s ease;
+  border-radius:2px;
+  padding:0 2px;
+  margin:-0px -2px;
+}
+.line-block.highlight{
+  background:rgba(255,200,50,0.35);
+  color:#5a3a00;
+}
+
+/* Status bar */
+.status-bar{
+  position:fixed;
+  bottom:15px;
+  left:0;right:0;
+  text-align:center;
+  font-family:'Courier Prime',monospace;
+  font-size:clamp(10px,2.8vw,12px);
+  color:#555;
+  z-index:20;
+  letter-spacing:1px;
+}
+.status-bar span{
+  color:#888;
+  font-style:italic;
+}
+
+/* Read-back hint */
+.readback-hint{
+  position:fixed;
+  bottom:40px;
+  left:0;right:0;
+  text-align:center;
+  font-family:'Courier Prime',monospace;
+  font-size:clamp(11px,3vw,13px);
+  color:#888;
+  z-index:20;
+  display:none;
+  cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<div class="spotlight"></div>
+
+<div class="paper">
+  <div class="poem-title">For Shivani</div>
+  <div class="typed-content" id="typedContent">
+    <span class="type-cursor" id="cursor"></span>
+  </div>
+</div>
+
+<div class="status-bar" id="statusBar"><span>typing...</span></div>
+<div class="readback-hint" id="readbackHint">Tap to read it again ↑</div>
+
+<script>
+// The poem with [BS:N] markers for backspaces
+const poem = [
+  {type:'line', text:'I wanted to write you something beautifl'},
+  {type:'pause', ms:600},
+  {type:'bs', n:7},
+  {type:'line', text:'beautiful.'},
+  {type:'pause', ms:300},
+  {type:'newline'},
+  {type:'line', text:'Every word about you'},
+  {type:'pause', ms:200},
+  {type:'newline'},
+  {type:'line', text:'I want to get exactly right.'},
+  {type:'pause', ms:400},
+  {type:'newline'},
+  {type:'newline'},
+  {type:'line', text:'So: you are the morning I didn\'t know'},
+  {type:'newline'},
+  {type:'line', text:'I was waiting for.'},
+  {type:'pause', ms:350},
+  {type:'newline'},
+  {type:'newline'},
+  {type:'line', text:'You are the sentence that starts a chapter'},
+  {type:'newline'},
+  {type:'line', text:'and suddenly everything before it'},
+  {type:'newline'},
+  {type:'line', text:'was just setup.'},
+  {type:'pause', ms:400},
+  {type:'newline'},
+  {type:'newline'},
+  {type:'line', text:'You laugh'},
+  {type:'newline'},
+  {type:'line', text:'and I remember what ordinary feels'},
+  {type:'newline'},
+  {type:'line', text:'like without you — less. Always less.'},
+  {type:'pause', ms:350},
+  {type:'newline'},
+  {type:'newline'},
+  {type:'line', text:'Shivani —'},
+  {type:'pause', ms:500},
+  {type:'newline'},
+  {type:'line', text:'you are the word I reach for'},
+  {type:'newline'},
+  {type:'line', text:'when nothing else will do.'},
+  {type:'pause', ms:600},
+  {type:'newline'},
+  {type:'newline'},
+  {type:'line', text:'                         — Sudeepta'},
+];
+
+const content = document.getElementById('typedContent');
+const cursor = document.getElementById('cursor');
+const statusBar = document.getElementById('statusBar');
+const readbackHint = document.getElementById('readbackHint');
+
+let lines = []; // Track line spans for readback
+let currentLineEl = null;
+let currentLineText = '';
+
+function getOrCreateLine(){
+  if(!currentLineEl){
+    currentLineEl = document.createElement('span');
+    currentLineEl.className = 'line-block';
+    content.insertBefore(currentLineEl, cursor);
+    lines.push(currentLineEl);
+    currentLineText = '';
+  }
+  return currentLineEl;
+}
+
+async function runPoem(){
+  // Start fresh
+  content.innerHTML = '';
+  cursor.className = 'type-cursor';
+  cursor.id = 'cursor';
+  content.appendChild(cursor);
+  lines = [];
+  currentLineEl = null;
+  currentLineText = '';
+  statusBar.innerHTML = '<span>typing...</span>';
+  readbackHint.style.display = 'none';
+
+  for(let step of poem){
+    if(step.type === 'line'){
+      const lineEl = getOrCreateLine();
+      for(let ch of step.text){
+        lineEl.textContent = currentLineText + ch;
+        currentLineText += ch;
+        lineEl.appendChild(cursor.cloneNode());
+        // Actually keep cursor at end of content
+        content.insertBefore(cursor, null);
+        // Re-insert cursor after lineEl
+        lineEl.textContent = currentLineText;
+        content.insertBefore(cursor, lineEl.nextSibling || null);
+        await sleep(55 + Math.random()*35);
+      }
+    } else if(step.type === 'bs'){
+      // Backspace
+      const lineEl = getOrCreateLine();
+      for(let i=0;i<step.n;i++){
+        if(currentLineText.length > 0){
+          currentLineText = currentLineText.slice(0,-1);
+          lineEl.textContent = currentLineText;
+        }
+        await sleep(35);
+      }
+    } else if(step.type === 'newline'){
+      currentLineEl = null;
+      // Insert <br>
+      const br = document.createElement('br');
+      content.insertBefore(br, cursor);
+      await sleep(80);
+    } else if(step.type === 'pause'){
+      await sleep(step.ms);
+    }
+  }
+
+  // Done
+  cursor.style.display = 'none';
+  statusBar.innerHTML = '<span>written with love</span>';
+  readbackHint.style.display = 'block';
+
+  // Auto start readback after 2s
+  setTimeout(startReadback, 2000);
+}
+
+function sleep(ms){
+  return new Promise(r=>setTimeout(r,ms));
+}
+
+async function startReadback(){
+  readbackHint.style.display = 'none';
+  statusBar.innerHTML = '<span>reading back...</span>';
+  for(let i=0;i<lines.length;i++){
+    lines[i].classList.add('highlight');
+    await sleep(600);
+    lines[i].classList.remove('highlight');
+    await sleep(100);
+  }
+  statusBar.innerHTML = '<span>for shivani, always</span>';
+  readbackHint.style.display = 'block';
+}
+
+readbackHint.addEventListener('click', startReadback);
+
+// Kick off
+runPoem();
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

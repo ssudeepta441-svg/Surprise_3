@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Our Blanket Fort</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#1a1228;overflow:hidden;width:100vw;height:100vh;touch-action:manipulation;font-family:'Caveat',cursive}
+
+/* VIEWS */
+.view{position:fixed;inset:0;transition:opacity 0.8s ease,transform 0.8s ease}
+.view.hidden{opacity:0;pointer-events:none}
+
+/* ---- EXTERIOR ---- */
+#exterior{background:#1a1228;display:flex;flex-direction:column;align-items:center;justify-content:center}
+
+/* Fabric texture */
+#exterior::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(100,80,160,0.05) 0px,rgba(100,80,160,0.05) 2px,transparent 2px,transparent 8px),repeating-linear-gradient(45deg,rgba(80,60,140,0.05) 0px,rgba(80,60,140,0.05) 2px,transparent 2px,transparent 8px);pointer-events:none}
+
+/* Fort shape */
+.fort-shape{position:relative;width:80vw;max-width:340px;height:55vh;display:flex;flex-direction:column;align-items:center}
+
+/* Roof blanket */
+.fort-roof{width:100%;height:40%;background:linear-gradient(160deg,#4a2860,#7c4a8a,#5a3870,#3a2050);border-radius:8px 8px 0 0;position:relative;overflow:hidden;box-shadow:0 -4px 20px rgba(0,0,0,0.4)}
+.fort-roof::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,0.04) 0px,rgba(255,255,255,0.04) 1px,transparent 1px,transparent 12px)}
+.fort-roof::after{content:'';position:absolute;bottom:-8px;left:-5%;width:110%;height:16px;background:rgba(60,30,80,0.8);border-radius:0 0 50% 50%}
+
+/* Walls */
+.fort-walls{width:100%;flex:1;display:flex;background:linear-gradient(180deg,#3a2050,#2a1440);position:relative;overflow:hidden}
+.fort-walls::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,0.03) 0px,rgba(255,255,255,0.03) 1px,transparent 1px,transparent 10px)}
+
+/* Curtain panels */
+.curtain-left,.curtain-right{position:absolute;top:0;bottom:0;width:46%;background:linear-gradient(180deg,#5a3070,#7a4090,#5a3070);transition:transform 1.2s cubic-bezier(0.4,0,0.2,1)}
+.curtain-left{left:0;border-right:3px solid rgba(120,60,160,0.5);transform-origin:left center}
+.curtain-right{right:0;border-left:3px solid rgba(120,60,160,0.5);transform-origin:right center}
+.curtain-left::after,.curtain-right::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,0.04) 0px,rgba(255,255,255,0.04) 1px,transparent 1px,transparent 8px)}
+
+.curtain-left.open{transform:translateX(-92%)}
+.curtain-right.open{transform:translateX(92%)}
+
+/* Gap/interior glimpse */
+.fort-gap{position:absolute;top:0;bottom:0;left:46%;width:8%;background:linear-gradient(90deg,rgba(30,15,50,0.8),rgba(40,20,60,0.5),rgba(30,15,50,0.8))}
+
+/* Enter button */
+.enter-btn{margin-top:20px;background:rgba(120,60,160,0.3);border:2px solid rgba(180,120,220,0.5);color:rgba(220,190,255,0.9);padding:14px 36px;border-radius:30px;font-family:'Dancing Script',cursive;font-size:22px;cursor:pointer;transition:all 0.3s;backdrop-filter:blur(4px)}
+.enter-btn:active{background:rgba(120,60,160,0.6);transform:scale(0.97)}
+
+.fort-sign{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(253,230,138,0.1);border:1px solid rgba(253,230,138,0.3);color:rgba(253,230,138,0.7);padding:6px 16px;border-radius:12px;font-size:14px;white-space:nowrap;backdrop-filter:blur(4px)}
+
+/* Fairy lights on roof */
+.ext-lights{position:absolute;top:-4px;left:0;right:0;display:flex;justify-content:space-around}
+.ext-bulb{width:8px;height:12px;border-radius:50% 50% 40% 40%;background:rgba(253,230,138,0.8);box-shadow:0 0 6px 3px rgba(253,230,138,0.4);animation:ext-twinkle 2s ease-in-out infinite alternate}
+@keyframes ext-twinkle{0%{opacity:0.6;box-shadow:0 0 4px 2px rgba(253,230,138,0.3)}100%{opacity:1;box-shadow:0 0 10px 5px rgba(253,230,138,0.7)}}
+
+/* Stars */
+.star-field{position:absolute;inset:0;pointer-events:none}
+.star-dot{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;animation:star-twinkle 3s ease-in-out infinite alternate}
+@keyframes star-twinkle{0%{opacity:0.2}100%{opacity:0.8}}
+
+/* ---- INTERIOR ---- */
+#interior{background:#1a0a2a;transform:scale(1.1)}
+#interior.visible{transform:scale(1)}
+
+/* Interior fabric ceiling */
+.int-ceiling{position:absolute;top:0;left:0;right:0;height:18vh;background:linear-gradient(180deg,#3a2050,#2a1040);border-bottom:3px solid rgba(100,60,140,0.4);overflow:hidden}
+.int-ceiling::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,0.03) 0px,rgba(255,255,255,0.03) 1px,transparent 1px,transparent 8px)}
+
+/* Fairy lights interior */
+.int-lights-string{position:absolute;width:100%;top:18vh;left:0;height:30px}
+.int-lights-string-2{top:36vh}
+.int-string-line{position:absolute;top:12px;left:0;right:0;height:1px;background:rgba(150,100,50,0.2)}
+.int-bulb{position:absolute;width:8px;height:12px;border-radius:50% 50% 40% 40%;background:rgba(253,230,138,0.85);animation:int-twinkle 2s ease-in-out infinite alternate}
+@keyframes int-twinkle{0%{box-shadow:0 0 4px 2px rgba(253,230,138,0.5)}100%{box-shadow:0 0 10px 5px rgba(253,230,138,0.8)}}
+
+/* Portrait illuminated */
+.int-portrait{position:absolute;top:20vh;left:50%;transform:translateX(-50%);width:min(55vw,220px);border:4px solid rgba(253,230,138,0.4);border-radius:4px;overflow:hidden;box-shadow:0 0 40px rgba(253,230,138,0.2);transition:box-shadow 1s}
+.int-portrait img{width:100%;aspect-ratio:9/16;object-fit:cover;object-position:center top}
+
+/* STICKY NOTES */
+.sticky-wrap{position:absolute;bottom:0;left:0;right:0;top:60vh;overflow-y:auto;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.sticky{position:absolute;padding:10px 12px;border-radius:3px;font-family:'Caveat',cursive;font-size:14px;color:#1a0a04;line-height:1.4;box-shadow:3px 3px 8px rgba(0,0,0,0.3);cursor:grab;transition:box-shadow 0.2s,transform 0.2s;z-index:10}
+.sticky:active{cursor:grabbing;box-shadow:6px 6px 20px rgba(0,0,0,0.4);z-index:50}
+.sticky.reserved{background:#fde68a;font-size:12px;font-weight:700;color:#3d1a00}
+
+/* Back btn */
+.back-btn{position:absolute;top:10px;left:10px;background:rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.7);padding:8px 16px;border-radius:20px;font-family:'Caveat',cursive;font-size:15px;cursor:pointer;z-index:100}
+
+.cozy-msg{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:rgba(220,190,255,0.7);font-family:'Dancing Script',cursive;font-size:16px;pointer-events:none}
+</style>
+</head>
+<body>
+
+<!-- EXTERIOR -->
+<div class="view" id="exterior">
+  <div class="star-field" id="starField"></div>
+
+  <div class="fort-shape">
+    <div class="fort-roof">
+      <div class="ext-lights" id="extLights"></div>
+    </div>
+    <div class="fort-walls">
+      <div class="curtain-left" id="curtainL"></div>
+      <div class="curtain-right" id="curtainR"></div>
+      <div class="fort-gap"></div>
+    </div>
+    <div class="fort-sign">RESERVED: Sudeepta &amp; Shivani ONLY 💕</div>
+  </div>
+
+  <button class="enter-btn" id="enterBtn">Enter the Fort ✨</button>
+</div>
+
+<!-- INTERIOR -->
+<div class="view hidden" id="interior">
+  <div class="int-ceiling"></div>
+  <div class="int-lights-string"><div class="int-string-line"></div></div>
+  <div class="int-lights-string int-lights-string-2"><div class="int-string-line"></div></div>
+
+  <div class="int-portrait">
+    <img src="../../image.jpg" alt="Shivani">
+  </div>
+
+  <div id="stickiesContainer"></div>
+
+  <button class="back-btn" onclick="goExterior()">← Back</button>
+  <div class="cozy-msg">This is our safe place. You + me. No one else needed. 🌙</div>
+</div>
+
+<script>
+// Stars
+const sf=document.getElementById('starField');
+for(let i=0;i<60;i++){
+  const s=document.createElement('div');
+  s.className='star-dot';
+  s.style.left=Math.random()*100+'%';
+  s.style.top=Math.random()*100+'%';
+  s.style.animationDelay=Math.random()*3+'s';
+  sf.appendChild(s);
+}
+
+// Exterior fairy lights
+const extL=document.getElementById('extLights');
+for(let i=0;i<12;i++){
+  const b=document.createElement('div');
+  b.className='ext-bulb';
+  b.style.animationDelay=Math.random()*2+'s';
+  extL.appendChild(b);
+}
+
+// Interior lights
+function buildIntLights(container,count){
+  const el=document.querySelector(container);
+  for(let i=0;i<count;i++){
+    const b=document.createElement('div');
+    b.className='int-bulb';
+    b.style.left=(i/(count-1)*94+3)+'%';
+    b.style.top=Math.sin(i*0.7)*6+'px';
+    b.style.animationDelay=Math.random()*2+'s';
+    el.appendChild(b);
+  }
+}
+buildIntLights('.int-lights-string',18);
+buildIntLights('.int-lights-string-2',15);
+
+// Sticky notes
+const stickyData=[
+  {text:"RESERVED:\nSudeepta & Shivani ONLY 💕",color:'#fde68a',x:'5%',y:'5%',rot:-3,cls:'reserved'},
+  {text:"You make this feel like home 🏠",color:'#bbf7d0',x:'62%',y:'4%',rot:4},
+  {text:"I love you in every quiet moment",color:'#fecaca',x:'5%',y:'32%',rot:-2},
+  {text:"This is our safe place ✨",color:'#bfdbfe',x:'55%',y:'28%',rot:3},
+  {text:"Nobody else needed. Just you.",color:'#f3e8ff',x:'5%',y:'58%',rot:-1},
+  {text:"You + Me\n= everything 💞",color:'#fed7aa',x:'58%',y:'55%',rot:5},
+  {text:"Stay a little longer 🌙",color:'#d1fae5',x:'30%',y:'72%',rot:-4},
+];
+
+const sc=document.getElementById('stickiesContainer');
+stickyData.forEach((s,idx)=>{
+  const el=document.createElement('div');
+  el.className='sticky'+(s.cls?' '+s.cls:'');
+  el.style.cssText=`background:${s.color};left:${s.x};top:${s.y};transform:rotate(${s.rot||0}deg);width:${s.cls?'130px':'120px'};min-height:60px;animation-delay:${idx*0.15}s`;
+  el.textContent=s.text;
+  sc.appendChild(el);
+
+  // Drag
+  let dragging=false,ox=0,oy=0;
+  el.addEventListener('touchstart',e=>{
+    dragging=true;
+    const t=e.touches[0];
+    const rect=el.getBoundingClientRect();
+    ox=t.clientX-rect.left;oy=t.clientY-rect.top;
+    el.style.zIndex=50;
+  },{passive:true});
+  el.addEventListener('touchmove',e=>{
+    if(!dragging)return;
+    const t=e.touches[0];
+    el.style.left=(t.clientX-ox)+'px';
+    el.style.top=(t.clientY-oy)+'px';
+    e.preventDefault();
+  },{passive:false});
+  el.addEventListener('touchend',()=>{dragging=false;el.style.zIndex=10;});
+});
+
+// Enter fort
+document.getElementById('enterBtn').addEventListener('click',()=>{
+  const l=document.getElementById('curtainL');
+  const r=document.getElementById('curtainR');
+  l.classList.add('open');
+  r.classList.add('open');
+  setTimeout(()=>{
+    document.getElementById('exterior').classList.add('hidden');
+    const int=document.getElementById('interior');
+    int.classList.remove('hidden');
+    int.classList.add('visible');
+  },800);
+});
+
+function goExterior(){
+  document.getElementById('interior').classList.add('hidden');
+  document.getElementById('interior').classList.remove('visible');
+  const ext=document.getElementById('exterior');
+  ext.classList.remove('hidden');
+  setTimeout(()=>{
+    document.getElementById('curtainL').classList.remove('open');
+    document.getElementById('curtainR').classList.remove('open');
+  },200);
+}
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

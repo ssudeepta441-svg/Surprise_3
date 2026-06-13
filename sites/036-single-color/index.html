@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>For Shivani</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    --hue: 345;
+    --hue-rotate: 0deg;
+    background: hsl(var(--hue), 60%, 97%);
+    transition: background 0.3s;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: pan-y;
+  }
+  .section {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 8vh 8vw;
+    position: relative;
+    overflow: hidden;
+  }
+  .section:nth-child(1) { background: hsl(345, 60%, 97%); }
+  .section:nth-child(2) { background: hsl(340, 65%, 92%); }
+  .section:nth-child(3) { background: hsl(335, 70%, 85%); }
+  .section:nth-child(4) { background: hsl(330, 72%, 76%); }
+  .section:nth-child(5) { background: hsl(325, 68%, 64%); }
+  .section:nth-child(6) { background: hsl(310, 55%, 55%); }
+  .section:nth-child(7) { background: hsl(280, 50%, 50%); }
+
+  .section-msg {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(1.4rem, 5vw, 3.2rem);
+    line-height: 1.5;
+    text-align: center;
+    max-width: 580px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .section-msg.visible { opacity: 1; transform: translateY(0); }
+  .section:nth-child(1) .section-msg { color: hsl(345, 80%, 25%); }
+  .section:nth-child(2) .section-msg { color: hsl(340, 80%, 22%); }
+  .section:nth-child(3) .section-msg { color: hsl(335, 80%, 20%); }
+  .section:nth-child(4) .section-msg { color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,0.2); }
+  .section:nth-child(5) .section-msg { color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,0.25); }
+  .section:nth-child(6) .section-msg { color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,0.3); }
+
+  .portrait-wrap {
+    width: clamp(160px, 40vmin, 280px);
+    height: clamp(160px, 40vmin, 280px);
+    border-radius: 50%;
+    overflow: hidden;
+    margin-bottom: 4vh;
+    flex-shrink: 0;
+  }
+  .portrait-wrap img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+  .tinted img {
+    filter: sepia(0.6) hue-rotate(var(--img-hue, 0deg)) saturate(1.3);
+  }
+
+  /* Final section */
+  #sec-final {
+    background: hsl(280, 50%, 50%);
+    min-height: 100vh;
+  }
+  #sec-final .portrait-wrap img { filter: none; }
+  #sec-final .section-msg { color: #fff; font-size: clamp(1.5rem, 5.5vw, 3.5rem); }
+  #sec-final .section-msg span { color: #fce4ff; }
+</style>
+</head>
+<body>
+
+<div class="section">
+  <div class="section-msg">Every color I see<br>reminds me of you.</div>
+</div>
+
+<div class="section">
+  <div class="portrait-wrap tinted" style="--img-hue:330deg;">
+    <img src="../../image.jpg" alt="Shivani">
+  </div>
+  <div class="section-msg">The warmth of rose,<br>the blush of morning—<br>that is you.</div>
+</div>
+
+<div class="section">
+  <div class="section-msg">You are the deepest hue<br>in every moment I love.</div>
+</div>
+
+<div class="section">
+  <div class="section-msg">The shade that stays<br>when everything else fades.</div>
+</div>
+
+<div class="section">
+  <div class="portrait-wrap tinted" style="--img-hue:300deg;">
+    <img src="../../image.jpg" alt="Shivani">
+  </div>
+  <div class="section-msg">Even in the dark,<br>you are vivid.</div>
+</div>
+
+<div class="section">
+  <div class="section-msg">My favorite color<br>has always been<br>the light you carry.</div>
+</div>
+
+<div class="section" id="sec-final">
+  <div class="portrait-wrap">
+    <img src="../../image.jpg" alt="Shivani">
+  </div>
+  <div class="section-msg visible">And you bring color<br>to everything,<br><span>Shivani</span>.</div>
+</div>
+
+<script>
+  const sections = document.querySelectorAll('.section-msg');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('visible');
+    });
+  }, { threshold: 0.4 });
+  sections.forEach(s => {
+    if (!s.classList.contains('visible')) observer.observe(s);
+  });
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

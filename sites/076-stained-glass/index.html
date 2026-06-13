@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Stained Glass – Shivani</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;1,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:#0a0608;-webkit-tap-highlight-color:transparent;touch-action:none;}
+#scene{position:relative;width:100%;height:100%;overflow:hidden;}
+#portrait{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;opacity:0;transition:opacity 1.5s ease;z-index:1;mix-blend-mode:luminosity;}
+
+/* Stained glass layer */
+#glass{position:absolute;inset:0;z-index:2;}
+.pane{position:absolute;transition:box-shadow 1.5s ease, filter 1.5s ease, opacity 0.5s ease;cursor:pointer;}
+.pane .word{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Cormorant Garamond',serif;font-size:0.55rem;color:rgba(255,255,255,0.4);letter-spacing:0.05em;pointer-events:none;white-space:nowrap;text-align:center;line-height:1.3;}
+.pane.lit{filter:brightness(1.4) saturate(1.6);}
+
+/* Leading lines */
+#leading{position:absolute;inset:0;z-index:3;pointer-events:none;}
+.lead-h,.lead-v,.lead-d{position:absolute;background:#0a0608;}
+.lead-h{height:3px;left:0;right:0;}
+.lead-v{width:3px;top:0;bottom:0;}
+.lead-d{width:3px;}
+
+/* Triptych panels */
+#triptych{position:absolute;inset:0;z-index:4;display:flex;pointer-events:none;}
+.panel{flex:1;transition:transform 1.5s cubic-bezier(0.4,0,0.2,1);}
+#panel-l{transform-origin:left center;transform:translateX(0);}
+#panel-r{transform-origin:right center;transform:translateX(0);}
+#panel-c{transform-origin:center;}
+#panel-l.open{transform:translateX(-105%);}
+#panel-r.open{transform:translateX(105%);}
+
+/* Tap instruction */
+#instruction{position:absolute;bottom:15%;left:50%;transform:translateX(-50%);z-index:10;text-align:center;transition:opacity 1s;pointer-events:none;}
+#instruction p{font-family:'Cormorant Garamond',serif;font-size:1rem;color:rgba(255,220,180,0.8);letter-spacing:0.12em;text-shadow:0 0 20px rgba(180,100,50,0.6);}
+
+#message{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:2em;opacity:0;transition:opacity 2s ease;pointer-events:none;}
+#message p{font-family:'Playfair Display',serif;font-style:italic;font-size:1.05rem;color:#fff;line-height:1.75;text-align:center;text-shadow:0 0 20px rgba(200,80,80,0.8),0 2px 15px rgba(0,0,0,0.6);max-width:85%;background:rgba(0,0,0,0.45);padding:1.2em 1.8em;border-radius:1em;border:1px solid rgba(200,150,100,0.3);backdrop-filter:blur(8px);}
+#message .sub{font-family:'Cormorant Garamond',serif;font-size:0.95rem;color:rgba(255,200,150,0.9);margin-top:0.7em;display:block;}
+</style>
+</head>
+<body>
+<div id="scene">
+  <img id="portrait" src="../../image.jpg" alt="Shivani">
+
+  <!-- Stained glass panes -->
+  <div id="glass"></div>
+
+  <!-- Leading lines overlay -->
+  <div id="leading"></div>
+
+  <!-- Triptych cover panels (made of glass panes themselves - no separate panels needed) -->
+
+  <div id="instruction"><p>Tap to illuminate the glass</p></div>
+
+  <div id="message">
+    <p>"She is every color of light I've ever seen —<br>and she illuminates everything."</p>
+    <span class="sub">— Sudeepta loves Shivani</span>
+  </div>
+</div>
+<script>
+const glassEl = document.getElementById('glass');
+const leadingEl = document.getElementById('leading');
+const instructionEl = document.getElementById('instruction');
+const messageEl = document.getElementById('message');
+const portrait = document.getElementById('portrait');
+
+const W = window.innerWidth;
+const H = window.innerHeight;
+
+const JEWEL_COLORS = [
+  '#dc143c','#c81230','#b91c3a',  // ruby
+  '#1e40af','#1d4ed8','#2563eb',  // sapphire
+  '#065f46','#047857','#059669',  // emerald
+  '#b45309','#d97706','#f59e0b',  // amber
+  '#6b21a8','#7c3aed','#8b5cf6',  // violet
+  '#be185d','#db2777','#ec4899',  // pink
+  '#0e7490','#0891b2','#06b6d4',  // cyan
+  '#92400e','#b45309','#d97706',  // dark amber
+];
+
+const LOVE_WORDS = [
+  'radiant','tender','infinite','sacred','luminous','beloved','cherished','eternal',
+  'gentle','graceful','wonder','beauty','devotion','warmth','serenity','joy',
+  'whisper','dream','soul','heart','light','treasure','precious','divine',
+  'bloom','laughter','memory','forever','enchanting','adored','love',
+];
+
+// Build irregular polygon panes using Voronoi-like placement
+const paneData = [];
+// Define rows with varying counts
+const rowConfig = [
+  {y:0,h:0.12,cols:3},{y:0.12,h:0.1,cols:4},{y:0.22,h:0.12,cols:3},
+  {y:0.34,h:0.1,cols:5},{y:0.44,h:0.12,cols:3},{y:0.56,h:0.1,cols:4},
+  {y:0.66,h:0.12,cols:3},{y:0.78,h:0.1,cols:4},{y:0.88,h:0.12,cols:3}
+];
+
+rowConfig.forEach((row, ri) => {
+  const pW = W / row.cols;
+  for (let c = 0; c < row.cols; c++) {
+    const jx = (Math.random() - 0.5) * pW * 0.15;
+    const jy = (Math.random() - 0.5) * H * row.h * 0.15;
+    paneData.push({
+      x: c * pW + jx,
+      y: row.y * H + jy,
+      w: pW * (0.88 + Math.random() * 0.12),
+      h: row.h * H * (0.88 + Math.random() * 0.12),
+      color: JEWEL_COLORS[Math.floor(Math.random() * JEWEL_COLORS.length)],
+      word: LOVE_WORDS[paneData.length % LOVE_WORDS.length],
+      ri, c
+    });
+  }
+});
+
+paneData.forEach((p, i) => {
+  const el = document.createElement('div');
+  el.className = 'pane';
+  el.style.left = p.x + 'px';
+  el.style.top = p.y + 'px';
+  el.style.width = p.w + 'px';
+  el.style.height = p.h + 'px';
+  el.style.background = p.color;
+  el.style.opacity = '0.25';
+  el.style.clipPath = makeClipPath();
+  el.style.boxShadow = `inset 0 0 ${15 + Math.random()*15}px rgba(0,0,0,0.4)`;
+
+  const wordEl = document.createElement('div');
+  wordEl.className = 'word';
+  wordEl.textContent = p.word;
+  el.appendChild(wordEl);
+  glassEl.appendChild(el);
+});
+
+function makeClipPath() {
+  // slight polygon variation
+  const tl = `${2+Math.random()*4}% ${2+Math.random()*3}%`;
+  const tr = `${94+Math.random()*4}% ${1+Math.random()*3}%`;
+  const br = `${95+Math.random()*3}% ${95+Math.random()*4}%`;
+  const bl = `${1+Math.random()*4}% ${95+Math.random()*4}%`;
+  return `polygon(${tl}, ${tr}, ${br}, ${bl})`;
+}
+
+// Leading lines
+const leadH = [0.12,0.22,0.34,0.44,0.56,0.66,0.78,0.88];
+leadH.forEach(frac => {
+  const el = document.createElement('div');
+  el.className = 'lead-h';
+  el.style.top = (frac * 100) + '%';
+  leadingEl.appendChild(el);
+});
+const leadV = [0.25,0.33,0.5,0.67,0.75];
+leadV.forEach(frac => {
+  const el = document.createElement('div');
+  el.className = 'lead-v';
+  el.style.left = (frac * 100) + '%';
+  leadingEl.appendChild(el);
+});
+
+let lit = false;
+let triptychOpen = false;
+let tapCount = 0;
+
+function illuminate() {
+  if (lit) {
+    if (!triptychOpen) openTriptych();
+    return;
+  }
+  lit = true;
+  tapCount++;
+  instructionEl.style.opacity = '0';
+
+  const panes = glassEl.querySelectorAll('.pane');
+  panes.forEach((pane, i) => {
+    setTimeout(() => {
+      pane.classList.add('lit');
+      pane.style.opacity = '0.85';
+    }, i * 30);
+  });
+
+  portrait.style.opacity = '0.3';
+
+  setTimeout(() => {
+    instructionEl.querySelector('p').textContent = 'Tap again to open the triptych';
+    instructionEl.style.opacity = '1';
+  }, panes.length * 30 + 200);
+}
+
+function openTriptych() {
+  triptychOpen = true;
+  instructionEl.style.opacity = '0';
+
+  const panes = Array.from(glassEl.querySelectorAll('.pane'));
+  const third = Math.floor(panes.length / 3);
+
+  // Left third slides left
+  panes.slice(0, third).forEach((p, i) => {
+    setTimeout(() => { p.style.transform = `translateX(-110%)`; p.style.opacity = '0'; }, i * 20);
+  });
+  // Right third slides right
+  panes.slice(panes.length - third).forEach((p, i) => {
+    setTimeout(() => { p.style.transform = `translateX(110%)`; p.style.opacity = '0'; }, i * 20);
+  });
+  // Center fades
+  panes.slice(third, panes.length - third).forEach((p, i) => {
+    setTimeout(() => { p.style.opacity = '0'; }, 200 + i * 30);
+  });
+
+  portrait.style.opacity = '1';
+  portrait.style.mixBlendMode = 'normal';
+
+  setTimeout(() => {
+    messageEl.style.opacity = '1';
+  }, 1800);
+}
+
+document.getElementById('scene').addEventListener('click', () => {
+  if (!lit) illuminate();
+  else if (!triptychOpen) openTriptych();
+});
+document.getElementById('scene').addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  if (!lit) illuminate();
+  else if (!triptychOpen) openTriptych();
+}, { passive: false });
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

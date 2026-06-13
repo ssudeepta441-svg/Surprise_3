@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Catch a Shooting Star</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lato:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#010209;overflow:hidden;width:100vw;height:100vh;-webkit-tap-highlight-color:transparent;touch-action:none;font-family:'Lato',sans-serif;}
+canvas{position:absolute;inset:0;}
+#ui{position:absolute;inset:0;pointer-events:none;}
+#hint{position:absolute;top:30px;left:50%;transform:translateX(-50%);font-size:11px;color:rgba(255,249,230,0.5);letter-spacing:3px;text-transform:uppercase;text-align:center;transition:opacity 0.5s;}
+#miss-msg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:15px;color:rgba(255,200,100,0.9);text-align:center;letter-spacing:1px;opacity:0;transition:opacity 0.5s;pointer-events:none;padding:0 20px;}
+#score{position:absolute;top:20px;right:20px;font-family:'Cinzel',serif;font-size:13px;color:rgba(255,249,230,0.5);letter-spacing:2px;}
+#msg-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:50;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.6s;}
+#msg-overlay.show{opacity:1;pointer-events:all;}
+#msg-card{background:linear-gradient(135deg,#04081a,#080e25);border:1px solid rgba(255,249,230,0.15);border-radius:20px;padding:36px 28px;max-width:320px;width:88%;text-align:center;}
+#wish-num{font-family:'Cinzel',serif;font-size:11px;letter-spacing:4px;color:rgba(255,200,80,0.6);margin-bottom:8px;text-transform:uppercase;}
+#wish-title{font-size:40px;margin-bottom:12px;}
+#wish-text{font-size:14px;color:#fff9e6;line-height:1.75;font-style:italic;}
+#next-btn{margin-top:22px;padding:10px 28px;background:linear-gradient(90deg,#1a1040,#2d1a60);border:1px solid rgba(255,200,80,0.3);border-radius:25px;color:#fff9e6;font-size:13px;cursor:pointer;pointer-events:all;letter-spacing:1px;}
+#finale-overlay{position:fixed;inset:0;background:#010209;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 1.5s;}
+#finale-overlay.show{opacity:1;pointer-events:all;}
+#finale-portrait{width:180px;height:240px;border-radius:12px;object-fit:cover;object-position:center top;box-shadow:0 0 50px rgba(255,200,80,0.4);}
+#finale-wishes{margin-top:20px;text-align:center;padding:0 28px;}
+.wish-chip{display:inline-block;margin:4px;padding:6px 14px;background:rgba(255,200,80,0.1);border:1px solid rgba(255,200,80,0.3);border-radius:20px;font-size:11px;color:rgba(255,249,230,0.8);letter-spacing:1px;}
+#finale-main{font-family:'Cinzel',serif;font-size:16px;color:#fff9e6;text-align:center;padding:16px 28px 8px;letter-spacing:1px;line-height:1.7;}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<canvas id="main"></canvas>
+<div id="ui">
+  <div id="score">★ 0 / 6</div>
+  <div id="hint">wait for a shooting star...</div>
+  <div id="miss-msg"></div>
+</div>
+<div id="msg-overlay">
+  <div id="msg-card">
+    <div id="wish-num"></div>
+    <div id="wish-title"></div>
+    <div id="wish-text"></div>
+    <button id="next-btn" onclick="nextRound()">Next star</button>
+  </div>
+</div>
+<div id="finale-overlay">
+  <img id="finale-portrait" src="../../image.jpg" alt="Shivani">
+  <div id="finale-main">6 wishes caught.<br>All of them are you.</div>
+  <div id="finale-wishes"></div>
+</div>
+<script>
+const bgC=document.getElementById('bg'),bgX=bgC.getContext('2d');
+const mc=document.getElementById('main'),ctx=mc.getContext('2d');
+let W=bgC.width=mc.width=window.innerWidth;
+let H=bgC.height=mc.height=window.innerHeight;
+
+// Background stars
+const bgStars=Array.from({length:250},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+0.2,a:Math.random()*0.8+0.1,da:(Math.random()-0.5)*0.005}));
+function drawBg(){bgX.clearRect(0,0,W,H);bgStars.forEach(s=>{s.a+=s.da;if(s.a<0.1||s.a>0.9)s.da*=-1;bgX.beginPath();bgX.arc(s.x,s.y,s.r,0,Math.PI*2);bgX.fillStyle=`rgba(255,249,230,${s.a})`;bgX.fill();});requestAnimationFrame(drawBg);}
+drawBg();
+
+const wishes=[
+  {icon:"💫",title:"Wish 1",text:"I wish for every morning with you to start with your smile. It sets the whole day right."},
+  {icon:"⭐",title:"Wish 2",text:"I wish for all the future adventures we haven't had yet — every city, every road, every sunrise."},
+  {icon:"✨",title:"Wish 3",text:"I wish to always make you feel seen. Truly, fully, completely seen — for exactly who you are."},
+  {icon:"🌟",title:"Wish 4",text:"I wish for more of those quiet moments — just the two of us, doing nothing important, and feeling completely whole."},
+  {icon:"💛",title:"Wish 5",text:"I wish I had told you sooner how extraordinary you are. But then — better now than never, and I'll never stop."},
+  {icon:"🌠",title:"Wish 6",text:"I wish us forever. Or as close to it as the universe will allow. And I plan to spend every day getting closer to that."},
+];
+
+let round=0;
+let caught=0;
+let missStreak=0;
+let star=null;
+let sparkles=[];
+let launched=false;
+let waiting=false;
+
+function launchStar(){
+  waiting=false;
+  const fromTop=Math.random()>0.5;
+  let sx,sy,ex,ey;
+  if(fromTop){sx=Math.random()*W*0.7;sy=0;ex=sx+W*0.4+Math.random()*W*0.3;ey=H*0.3+Math.random()*H*0.5;}
+  else{sx=0;sy=Math.random()*H*0.4;ex=W*0.4+Math.random()*W*0.4;ey=sy+H*0.2+Math.random()*H*0.3;}
+  const dur=2000+Math.random()*1500;
+  star={sx,sy,ex,ey,dur,startT:performance.now(),done:false,caught:false,x:sx,y:sy};
+  document.getElementById('hint').textContent='Tap the star!';
+  document.getElementById('score').textContent=`★ ${caught} / 6`;
+}
+
+function scheduleNext(){
+  waiting=true;
+  const delay=2000+Math.random()*3000;
+  document.getElementById('hint').textContent='wait for a shooting star...';
+  setTimeout(launchStar,delay);
+}
+
+function createSparkles(x,y){
+  for(let i=0;i<20;i++){
+    const angle=Math.random()*Math.PI*2;
+    const speed=1+Math.random()*4;
+    sparkles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,r:Math.random()*3+1,life:1,color:`hsl(${40+Math.random()*30},100%,${70+Math.random()*20}%)`});
+  }
+}
+
+let animFrame;
+function animate(){
+  animFrame=requestAnimationFrame(animate);
+  ctx.clearRect(0,0,W,H);
+
+  // Star
+  if(star&&!star.done){
+    const now=performance.now();
+    const t=Math.min(1,(now-star.startT)/star.dur);
+    star.x=star.sx+(star.ex-star.sx)*t;
+    star.y=star.sy+(star.ey-star.sy)*t;
+
+    // Tail
+    const tailLen=80;
+    const grad=ctx.createLinearGradient(star.x-tailLen*(star.ex-star.sx)/Math.hypot(star.ex-star.sx,star.ey-star.sy),star.y-tailLen*(star.ey-star.sy)/Math.hypot(star.ex-star.sx,star.ey-star.sy),star.x,star.y);
+    grad.addColorStop(0,'rgba(255,249,230,0)');
+    grad.addColorStop(1,'rgba(255,249,230,0.9)');
+    ctx.beginPath();
+    ctx.moveTo(star.x-tailLen*(star.ex-star.sx)/Math.hypot(star.ex-star.sx,star.ey-star.sy),star.y-tailLen*(star.ey-star.sy)/Math.hypot(star.ex-star.sx,star.ey-star.sy));
+    ctx.lineTo(star.x,star.y);
+    ctx.strokeStyle=grad;
+    ctx.lineWidth=2;
+    ctx.stroke();
+
+    // Head
+    ctx.beginPath();ctx.arc(star.x,star.y,5,0,Math.PI*2);
+    ctx.fillStyle='#fff9e6';
+    ctx.shadowColor='#fff9e6';ctx.shadowBlur=12;
+    ctx.fill();ctx.shadowBlur=0;
+
+    if(t>=1){
+      star.done=true;
+      if(!star.caught){
+        missStreak++;
+        if(missStreak>=3){
+          showMiss("Just like love, it always finds you — one more try");
+          missStreak=0;
+        }else{
+          showMiss("It'll come back");
+        }
+        setTimeout(scheduleNext,2500);
+      }
+    }
+  }
+
+  // Sparkles
+  sparkles=sparkles.filter(s=>{
+    s.x+=s.vx;s.y+=s.vy;s.vy+=0.05;s.life-=0.025;
+    if(s.life<=0)return false;
+    ctx.beginPath();ctx.arc(s.x,s.y,s.r*s.life,0,Math.PI*2);
+    ctx.fillStyle=s.color;ctx.globalAlpha=s.life;ctx.fill();ctx.globalAlpha=1;
+    return true;
+  });
+}
+animate();
+
+// Tap handler
+function onTap(ex,ey){
+  if(!star||star.done||star.caught)return;
+  const dist=Math.hypot(ex-star.x,ey-star.y);
+  if(dist<80){
+    star.caught=true;
+    star.done=true;
+    caught++;
+    missStreak=0;
+    createSparkles(star.x,star.y);
+    document.getElementById('score').textContent=`★ ${caught} / 6`;
+    setTimeout(()=>showWish(round),500);
+  }
+}
+
+mc.addEventListener('click',e=>onTap(e.clientX,e.clientY));
+mc.addEventListener('touchend',e=>{e.preventDefault();const t=e.changedTouches[0];onTap(t.clientX,t.clientY);});
+
+function showMiss(msg){
+  const el=document.getElementById('miss-msg');
+  el.textContent=msg;
+  el.style.opacity='1';
+  setTimeout(()=>el.style.opacity='0',2000);
+}
+
+function showWish(idx){
+  const w=wishes[idx];
+  document.getElementById('wish-num').textContent=`wish ${idx+1} of 6`;
+  document.getElementById('wish-title').textContent=w.icon;
+  document.getElementById('wish-text').textContent=w.text;
+  document.getElementById('next-btn').textContent=caught>=6?'See all wishes':'Next star';
+  document.getElementById('msg-overlay').classList.add('show');
+  document.getElementById('hint').textContent='';
+}
+
+function nextRound(){
+  document.getElementById('msg-overlay').classList.remove('show');
+  round++;
+  if(caught>=6){showFinale();return;}
+  setTimeout(scheduleNext,800);
+}
+
+function showFinale(){
+  const finWishes=document.getElementById('finale-wishes');
+  wishes.forEach((w,i)=>{
+    const chip=document.createElement('span');
+    chip.className='wish-chip';
+    chip.textContent=`${w.icon} Wish ${i+1}`;
+    finWishes.appendChild(chip);
+  });
+  document.getElementById('finale-overlay').classList.add('show');
+}
+
+// Start
+setTimeout(scheduleNext,1500);
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

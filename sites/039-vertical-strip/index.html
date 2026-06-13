@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>For Shivani</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: #000;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    user-select: none;
+  }
+
+  #strips-container {
+    position: fixed; inset: 0;
+    display: flex;
+  }
+
+  .strip {
+    flex: 1;
+    height: 100%;
+    overflow: hidden;
+    position: relative;
+  }
+  .strip img {
+    position: absolute;
+    width: 800%; /* 8 strips → each occupies 1/8 of image = 100%/8 wide */
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    transform: translateY(100%);
+    will-change: transform;
+  }
+
+  /* Each strip shows a slice of the portrait */
+  .strip:nth-child(1) img { left: 0%;       transition: transform 0.7s cubic-bezier(0.4,0,0.2,1) 0s; }
+  .strip:nth-child(2) img { left: -100%;    transition: transform 0.7s cubic-bezier(0.4,0,0.2,1) 0.1s; }
+  .strip:nth-child(3) img { left: -200%;   transition: transform 0.7s cubic-bezier(0.4,0,0.2,1) 0.2s; }
+  .strip:nth-child(4) img { left: -300%;   transition: transform 0.7s cubic-bezier(0.4,0,0.2,1) 0.3s; }
+  .strip:nth-child(5) img { left: -400%;   transition: transform 0.7s cubic-bezier(0.4,0,0.2,1) 0.4s; }
+  .strip:nth-child(6) img { left: -500%;   transition: transform 0.7s cubic-bezier(0.4,0,0.2,1) 0.5s; }
+  .strip:nth-child(7) img { left: -600%;   transition: transform 0.7s cubic-bezier(0.4,0,0.2,1) 0.6s; }
+  .strip:nth-child(8) img { left: -700%;   transition: transform 0.7s cubic-bezier(0.4,0,0.2,1) 0.7s; }
+
+  .strips-assembled .strip img { transform: translateY(0) !important; }
+
+  /* Scatter state */
+  .strip.scatter-1 img { transform: translateY(-110%) rotate(-5deg) !important; transition: transform 0.65s cubic-bezier(0.4,0,0.8,1) 0s !important; }
+  .strip.scatter-2 img { transform: translateY(-105%) rotate(3deg) !important; transition: transform 0.65s cubic-bezier(0.4,0,0.8,1) 0.05s !important; }
+  .strip.scatter-3 img { transform: translateY(-115%) rotate(-2deg) !important; transition: transform 0.65s cubic-bezier(0.4,0,0.8,1) 0.1s !important; }
+  .strip.scatter-4 img { transform: translateY(-108%) rotate(6deg) !important; transition: transform 0.65s cubic-bezier(0.4,0,0.8,1) 0.15s !important; }
+  .strip.scatter-5 img { transform: translateY(-112%) rotate(-4deg) !important; transition: transform 0.65s cubic-bezier(0.4,0,0.8,1) 0.08s !important; }
+  .strip.scatter-6 img { transform: translateY(-107%) rotate(2deg) !important; transition: transform 0.65s cubic-bezier(0.4,0,0.8,1) 0.12s !important; }
+  .strip.scatter-7 img { transform: translateY(-118%) rotate(-6deg) !important; transition: transform 0.65s cubic-bezier(0.4,0,0.8,1) 0.04s !important; }
+  .strip.scatter-8 img { transform: translateY(-103%) rotate(4deg) !important; transition: transform 0.65s cubic-bezier(0.4,0,0.8,1) 0.18s !important; }
+
+  /* Message overlay */
+  #msg-overlay {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    gap: 2vh;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.8s ease;
+    z-index: 10;
+    padding: 4vh 6vw;
+  }
+  #msg-overlay .main-msg {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(1.4rem, 5vw, 3rem);
+    color: #fff;
+    text-align: center;
+    text-shadow: 0 2px 16px rgba(0,0,0,0.8);
+    background: rgba(0,0,0,0.5);
+    padding: 2.5vh 5vw;
+    border-radius: 8px;
+    line-height: 1.5;
+  }
+  #msg-overlay .sub-msg {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(0.7rem, 2.5vw, 1rem);
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 0.1em;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+  }
+  #msg-overlay.show { opacity: 1; pointer-events: auto; }
+
+  /* After scatter message */
+  #scatter-msg {
+    position: fixed; inset: 0;
+    display: flex; align-items: flex-end; justify-content: center;
+    padding-bottom: 12vh;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.8s ease;
+    z-index: 20;
+  }
+  #scatter-msg .text {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(1.1rem, 4vw, 2.2rem);
+    color: #fff;
+    text-align: center;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.9);
+  }
+  #scatter-msg.show { opacity: 1; }
+
+  #hint {
+    position: fixed; bottom: 6vh; left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.08em;
+    z-index: 30;
+    transition: opacity 0.5s;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<div id="strips-container">
+  <div class="strip"><img src="../../image.jpg" alt=""></div>
+  <div class="strip"><img src="../../image.jpg" alt=""></div>
+  <div class="strip"><img src="../../image.jpg" alt=""></div>
+  <div class="strip"><img src="../../image.jpg" alt=""></div>
+  <div class="strip"><img src="../../image.jpg" alt=""></div>
+  <div class="strip"><img src="../../image.jpg" alt=""></div>
+  <div class="strip"><img src="../../image.jpg" alt=""></div>
+  <div class="strip"><img src="../../image.jpg" alt=""></div>
+</div>
+
+<div id="msg-overlay">
+  <div class="main-msg">You always come together perfectly.<br><br>Shivani.</div>
+  <div class="sub-msg">tap again</div>
+</div>
+
+<div id="scatter-msg">
+  <div class="text">But I always find my way back to you.</div>
+</div>
+
+<div id="hint">tap to begin</div>
+
+<script>
+  const container = document.getElementById('strips-container');
+  const strips = container.querySelectorAll('.strip');
+  const msgOverlay = document.getElementById('msg-overlay');
+  const scatterMsg = document.getElementById('scatter-msg');
+  const hint = document.getElementById('hint');
+  let state = 'idle'; // idle → assembling → assembled → scattered
+
+  document.body.addEventListener('click', handleTap);
+  document.body.addEventListener('touchstart', (e) => { e.preventDefault(); handleTap(); }, { passive: false });
+
+  function handleTap() {
+    if (state === 'idle') {
+      assemble();
+    } else if (state === 'assembled') {
+      scatter();
+    }
+  }
+
+  function assemble() {
+    state = 'assembling';
+    hint.style.opacity = '0';
+    container.classList.add('strips-assembled');
+    setTimeout(() => {
+      msgOverlay.classList.add('show');
+      state = 'assembled';
+    }, 1000);
+  }
+
+  function scatter() {
+    msgOverlay.classList.remove('show');
+    strips.forEach((s, i) => {
+      s.classList.remove('strips-assembled');
+      s.classList.add('scatter-' + (i + 1));
+    });
+    container.classList.remove('strips-assembled');
+    setTimeout(() => {
+      scatterMsg.classList.add('show');
+      state = 'done';
+    }, 800);
+  }
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

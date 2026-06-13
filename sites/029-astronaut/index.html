@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Love Delivery — Deep Space</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#020514;overflow:hidden;width:100vw;height:100vh;-webkit-tap-highlight-color:transparent;touch-action:none;font-family:'Lato',sans-serif;}
+canvas{position:absolute;inset:0;z-index:0;}
+#scene{position:absolute;inset:0;z-index:5;}
+
+/* Spacecraft window */
+#spacecraft{position:absolute;top:20px;right:20px;width:90px;height:90px;border-radius:50%;border:3px solid rgba(100,200,255,0.4);overflow:hidden;box-shadow:0 0 20px rgba(100,200,255,0.3),inset 0 0 20px rgba(0,50,100,0.5);background:#001020;}
+#spacecraft img{width:100%;height:100%;object-fit:cover;object-position:center top;}
+#spacecraft-label{position:absolute;top:114px;right:12px;font-size:8px;color:rgba(100,200,255,0.5);letter-spacing:1px;font-family:'Orbitron',sans-serif;text-align:right;}
+/* Visor window glow */
+#spacecraft::after{content:'';position:absolute;inset:0;border-radius:50%;background:linear-gradient(135deg,rgba(100,200,255,0.15) 0%,transparent 60%);pointer-events:none;}
+
+/* Mission control panel */
+#mission-panel{position:absolute;bottom:24px;right:16px;background:rgba(0,10,30,0.9);border:1px solid rgba(100,200,255,0.2);border-radius:12px;padding:12px 14px;min-width:160px;max-width:200px;z-index:20;}
+.panel-row{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:9px;font-family:'Orbitron',sans-serif;}
+.panel-label{color:rgba(100,200,255,0.5);letter-spacing:1px;flex:1;}
+.panel-val{color:rgba(100,255,180,0.9);font-weight:700;}
+.blink-dot{width:6px;height:6px;border-radius:50%;background:#00ff88;animation:blink 1.2s step-end infinite;flex-shrink:0;}
+.blink-dot.orange{background:#ff8800;}
+.blink-dot.red{background:#ff3333;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+
+/* Astronaut */
+#astronaut{position:absolute;bottom:120px;left:50%;transform:translateX(-50%);cursor:pointer;animation:float 4s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(-20px);}}
+/* CSS astronaut art */
+.astro-wrap{position:relative;width:100px;height:130px;}
+.helmet{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff,#c8d8e8 60%,#8095a8);position:absolute;left:18px;top:0;border:3px solid rgba(255,255,255,0.5);box-shadow:0 0 15px rgba(100,200,255,0.3);}
+.visor{width:34px;height:24px;border-radius:12px;background:linear-gradient(135deg,rgba(100,200,255,0.8),rgba(0,80,180,0.9));position:absolute;left:33px;top:20px;border:2px solid rgba(255,255,255,0.3);overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.visor-portrait{width:28px;height:28px;border-radius:6px;object-fit:cover;object-position:center top;opacity:0.7;}
+.suit-body{width:70px;height:55px;border-radius:12px;background:linear-gradient(180deg,#e8eef4,#c0ccd4);position:absolute;left:15px;top:58px;border:2px solid rgba(255,255,255,0.4);}
+.suit-stripe{width:60px;height:6px;background:linear-gradient(90deg,#ff6600,#ff8800);position:absolute;left:5px;top:22px;border-radius:3px;}
+.arm-l,.arm-r{width:18px;height:44px;border-radius:9px;background:linear-gradient(180deg,#e8eef4,#c0ccd4);position:absolute;border:2px solid rgba(255,255,255,0.3);}
+.arm-l{left:0;top:62px;transform:rotate(15deg);}
+.arm-r{right:0;top:62px;transform:rotate(-15deg);}
+.leg-l,.leg-r{width:22px;height:36px;border-radius:8px;background:linear-gradient(180deg,#c0ccd4,#a0aab0);position:absolute;border:2px solid rgba(255,255,255,0.3);}
+.leg-l{left:18px;top:108px;}
+.leg-r{right:18px;top:108px;}
+.glove-l,.glove-r{width:22px;height:14px;border-radius:6px;background:#9ca3af;position:absolute;border:2px solid rgba(255,255,255,0.2);}
+.glove-l{left:-2px;top:96px;}
+.glove-r{right:-2px;top:96px;}
+
+/* Sign */
+#sign-wrap{position:absolute;bottom:100px;left:50%;transform:translateX(-20px);z-index:10;cursor:pointer;}
+#sign{background:rgba(255,255,255,0.95);border-radius:10px;padding:10px 14px;min-width:150px;max-width:200px;text-align:center;border:2px solid rgba(100,200,255,0.5);box-shadow:0 4px 20px rgba(0,0,0,0.5);position:relative;}
+#sign::before{content:'';position:absolute;bottom:-24px;left:10px;width:3px;height:24px;background:rgba(255,255,255,0.4);}
+#sign-msg{font-size:13px;color:#111;line-height:1.5;font-style:italic;}
+#sign-counter{font-size:9px;color:#666;margin-top:6px;letter-spacing:2px;}
+#tap-hint{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:9px;color:rgba(100,200,255,0.5);letter-spacing:2px;white-space:nowrap;}
+</style>
+</head>
+<body>
+<canvas id="stars-c"></canvas>
+<div id="scene">
+  <!-- Spacecraft window -->
+  <div id="spacecraft">
+    <img src="../../image.jpg" alt="Shivani">
+  </div>
+  <div id="spacecraft-label">SHIVANI<br>COMMAND</div>
+
+  <!-- Astronaut -->
+  <div id="astronaut">
+    <div class="astro-wrap">
+      <div class="arm-l"></div>
+      <div class="arm-r"></div>
+      <div class="glove-l"></div>
+      <div class="glove-r"></div>
+      <div class="helmet">
+        <div class="visor">
+          <img class="visor-portrait" src="../../image.jpg" alt="">
+        </div>
+      </div>
+      <div class="suit-body">
+        <div class="suit-stripe"></div>
+      </div>
+      <div class="leg-l"></div>
+      <div class="leg-r"></div>
+    </div>
+  </div>
+
+  <!-- Sign -->
+  <div id="sign-wrap">
+    <div id="sign">
+      <div id="tap-hint">tap to read</div>
+      <div id="sign-msg">Loading message...</div>
+      <div id="sign-counter">1 / 6</div>
+    </div>
+  </div>
+
+  <!-- Mission Panel -->
+  <div id="mission-panel">
+    <div class="panel-row"><span class="blink-dot"></span><span class="panel-label">MISSION</span></div>
+    <div class="panel-row"><span class="panel-val" style="font-size:8px;">LOVE DELIVERY</span></div>
+    <div class="panel-row"><span class="blink-dot orange"></span><span class="panel-label">TARGET</span></div>
+    <div class="panel-row"><span class="panel-val" style="font-size:8px;color:#ffd700;">SHIVANI</span></div>
+    <div class="panel-row"><span class="blink-dot red"></span><span class="panel-label">STATUS</span></div>
+    <div class="panel-row"><span class="panel-val" style="font-size:8px;color:#00ff88;">COMPLETE ✓</span></div>
+  </div>
+</div>
+
+<script>
+// Stars
+const sc=document.getElementById('stars-c');
+const sctx=sc.getContext('2d');
+sc.width=window.innerWidth;sc.height=window.innerHeight;
+const stars=Array.from({length:220},()=>({x:Math.random()*sc.width,y:Math.random()*sc.height,r:Math.random()*1.4+0.2,a:Math.random()*0.8+0.1,da:(Math.random()-0.5)*0.005}));
+function drawStars(){sctx.clearRect(0,0,sc.width,sc.height);stars.forEach(s=>{s.a+=s.da;if(s.a<0.1||s.a>0.9)s.da*=-1;sctx.beginPath();sctx.arc(s.x,s.y,s.r,0,Math.PI*2);sctx.fillStyle=`rgba(255,255,255,${s.a})`;sctx.fill();});requestAnimationFrame(drawStars);}
+drawStars();
+
+const messages=[
+  "I would travel to the edge of the universe and back just to be in the same room as you.",
+  "Every star out here reminds me of the way your eyes catch light. There are a lot of stars.",
+  "Mission Control told me to come home. I told them I am home — anywhere you are.",
+  "I've been to zero gravity. Somehow your smile is still the thing that makes me weightless.",
+  "Space is infinite and beautiful. But nothing out here is more beautiful than you.",
+  "I love you, Shivani. That's the whole message. That's the whole mission."
+];
+
+let msgIdx=0;
+const signMsg=document.getElementById('sign-msg');
+const signCounter=document.getElementById('sign-counter');
+const signWrap=document.getElementById('sign-wrap');
+
+function updateSign(){
+  signMsg.style.opacity='0';
+  signMsg.style.transition='opacity 0.3s';
+  setTimeout(()=>{
+    signMsg.textContent=messages[msgIdx];
+    signCounter.textContent=`${msgIdx+1} / ${messages.length}`;
+    signMsg.style.opacity='1';
+  },300);
+}
+
+updateSign();
+
+function nextMsg(){
+  msgIdx=(msgIdx+1)%messages.length;
+  updateSign();
+}
+
+signWrap.addEventListener('click',nextMsg);
+signWrap.addEventListener('touchend',e=>{e.preventDefault();nextMsg();});
+document.getElementById('astronaut').addEventListener('click',nextMsg);
+document.getElementById('astronaut').addEventListener('touchend',e=>{e.preventDefault();nextMsg();});
+
+// Floating debris
+const scene=document.getElementById('scene');
+const debris=['⭐','💫','✨','🛸','💙'];
+function spawnDebris(){
+  const d=document.createElement('div');
+  d.style.cssText=`position:absolute;font-size:${12+Math.random()*8}px;left:${Math.random()*100}%;top:-20px;opacity:0.5;animation:fallDebris ${8+Math.random()*6}s linear forwards;z-index:3;pointer-events:none;`;
+  d.textContent=debris[Math.floor(Math.random()*debris.length)];
+  scene.appendChild(d);
+  setTimeout(()=>d.remove(),15000);
+}
+const debrisStyle=document.createElement('style');
+debrisStyle.textContent='@keyframes fallDebris{from{transform:translateY(0) rotate(0deg);opacity:0.5;}to{transform:translateY(110vh) rotate(360deg);opacity:0;}}';
+document.head.appendChild(debrisStyle);
+setInterval(spawnDebris,2500);
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

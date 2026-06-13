@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Counting Every Second — For Shivani</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:#0d0020;color:#fff;
+    font-family:'Lato',sans-serif;
+    min-height:100vh;overflow-x:hidden;
+    -webkit-tap-highlight-color:transparent;
+  }
+
+  /* Background portrait */
+  .bg-portrait{
+    position:fixed;inset:0;z-index:0;
+    overflow:hidden;
+  }
+  .bg-portrait img{
+    width:100%;height:100%;object-fit:cover;object-position:center top;
+    opacity:0.12;transition:opacity 1.5s ease;
+  }
+  .bg-portrait.revealed img{opacity:0.9;}
+
+  .page{position:relative;z-index:1;padding:40px 20px 60px;max-width:500px;margin:0 auto;}
+
+  /* Header */
+  .header-label{
+    text-align:center;font-size:11px;letter-spacing:4px;color:rgba(255,215,100,0.6);
+    text-transform:uppercase;margin-bottom:8px;
+  }
+  .header-title{
+    text-align:center;font-family:'Playfair Display',serif;font-size:28px;color:#fff;
+    margin-bottom:4px;text-shadow:0 0 20px rgba(255,215,100,0.3);
+  }
+  .header-sub{
+    text-align:center;font-family:'Playfair Display',serif;font-style:italic;
+    font-size:14px;color:rgba(255,215,100,0.7);margin-bottom:40px;
+  }
+
+  /* Timer */
+  .timer-wrap{
+    display:flex;justify-content:center;gap:12px;margin-bottom:16px;
+  }
+  .digit-block{
+    display:flex;flex-direction:column;align-items:center;
+  }
+  .digit-card{
+    width:68px;height:80px;
+    background:linear-gradient(180deg,#1a0a3a,#0d0020);
+    border:1px solid rgba(255,215,100,0.3);
+    border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:38px;font-weight:700;color:#ffd700;
+    font-family:'Lato',sans-serif;
+    box-shadow:0 4px 20px rgba(255,215,100,0.15),inset 0 1px 0 rgba(255,255,255,0.05);
+    position:relative;overflow:hidden;
+    transition:transform 0.15s ease;
+  }
+  .digit-card.flip{transform:scaleY(0.85);}
+  .digit-card::before{
+    content:'';position:absolute;top:50%;left:0;right:0;height:1px;
+    background:rgba(255,215,100,0.1);
+  }
+  .digit-label{font-size:10px;color:rgba(255,215,100,0.5);letter-spacing:2px;
+    text-transform:uppercase;margin-top:6px;}
+
+  /* SVG ring */
+  .ring-wrap{position:relative;width:220px;height:220px;margin:0 auto 20px;display:none;}
+  .ring-wrap svg{position:absolute;inset:0;width:100%;height:100%;}
+
+  /* Target info */
+  .target-info{
+    text-align:center;font-family:'Playfair Display',serif;font-style:italic;
+    font-size:16px;color:rgba(255,255,255,0.7);margin-bottom:40px;line-height:1.7;
+  }
+  .target-date{
+    display:inline-block;background:rgba(255,215,100,0.1);
+    border:1px solid rgba(255,215,100,0.3);
+    padding:6px 18px;border-radius:20px;
+    font-family:'Lato',sans-serif;font-style:normal;
+    font-size:13px;color:#ffd700;letter-spacing:1px;margin-top:8px;
+  }
+
+  /* Reasons */
+  .reasons-section{
+    background:rgba(255,255,255,0.03);
+    border:1px solid rgba(255,215,100,0.15);
+    border-radius:16px;padding:24px 20px;
+    margin-bottom:16px;
+  }
+  .reasons-label{
+    font-size:11px;letter-spacing:3px;color:rgba(255,215,100,0.5);
+    text-transform:uppercase;margin-bottom:16px;text-align:center;
+  }
+  .reason-text{
+    font-family:'Playfair Display',serif;font-style:italic;
+    font-size:18px;color:#fff;text-align:center;line-height:1.7;
+    min-height:60px;
+    transition:opacity 0.5s ease;
+  }
+  .reason-dots{
+    display:flex;justify-content:center;gap:6px;margin-top:14px;
+  }
+  .rdot{width:5px;height:5px;border-radius:50%;background:rgba(255,215,100,0.3);}
+  .rdot.active{background:#ffd700;}
+
+  /* Arrived screen */
+  .arrived-screen{
+    display:none;position:fixed;inset:0;z-index:50;
+    flex-direction:column;align-items:center;justify-content:center;
+    background:rgba(0,0,0,0.7);text-align:center;padding:40px;
+  }
+  .arrived-screen.show{display:flex;}
+  .arrived-screen h1{
+    font-family:'Playfair Display',serif;font-size:32px;color:#ffd700;
+    margin-bottom:16px;text-shadow:0 0 30px rgba(255,215,100,0.5);
+  }
+  .arrived-screen p{
+    font-family:'Playfair Display',serif;font-style:italic;
+    font-size:17px;color:rgba(255,255,255,0.9);line-height:1.8;
+  }
+
+  .canvas-confetti{position:fixed;inset:0;pointer-events:none;z-index:40;}
+</style>
+</head>
+<body>
+
+<div class="bg-portrait" id="bgPortrait">
+  <img src="../../image.jpg" alt="Shivani" id="bgImg">
+</div>
+
+<canvas class="canvas-confetti" id="confettiCanvas"></canvas>
+
+<div class="page">
+  <div class="header-label">counting down to</div>
+  <div class="header-title">The Next Time I See You</div>
+  <div class="header-sub">Every second closer is a second better</div>
+
+  <div class="timer-wrap">
+    <div class="digit-block">
+      <div class="digit-card" id="dDays">00</div>
+      <div class="digit-label">Days</div>
+    </div>
+    <div class="digit-block">
+      <div class="digit-card" id="dHours">00</div>
+      <div class="digit-label">Hours</div>
+    </div>
+    <div class="digit-block">
+      <div class="digit-card" id="dMins">00</div>
+      <div class="digit-label">Mins</div>
+    </div>
+    <div class="digit-block">
+      <div class="digit-card" id="dSecs">00</div>
+      <div class="digit-label">Secs</div>
+    </div>
+  </div>
+
+  <div class="target-info">
+    Until we're together again
+    <br><div class="target-date" id="targetDateLabel">—</div>
+  </div>
+
+  <div class="reasons-section">
+    <div class="reasons-label">While you wait — things I love about you</div>
+    <div class="reason-text" id="reasonText"></div>
+    <div class="reason-dots" id="reasonDots"></div>
+  </div>
+
+  <div style="text-align:center;font-size:12px;color:rgba(255,215,100,0.3);letter-spacing:1px;margin-top:10px;">
+    Refreshes every 10 seconds
+  </div>
+</div>
+
+<div class="arrived-screen" id="arrivedScreen">
+  <h1>It's time ♡</h1>
+  <p>Every moment with you is<br>the moment I've been counting to.</p>
+</div>
+
+<script>
+// TARGET: 7 days from now (change to any date)
+const now = new Date();
+const target = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+
+const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+document.getElementById('targetDateLabel').textContent =
+  monthNames[target.getMonth()] + ' ' + target.getDate() + ', ' + target.getFullYear();
+
+const reasons = [
+  "Her eyes — the way they hold entire worlds",
+  "The sound of her laugh, unguarded and real",
+  "How she makes any room feel warmer",
+  "The way she says my name",
+  "Her kindness — effortless, never performed",
+  "How she notices things no one else does",
+  "The warmth she carries without trying",
+  "Her patience — she gives it to me so generously",
+  "The way she tilts her head when she's listening",
+  "Her strength — quiet, certain, unmovable",
+  "How she loves completely, not halfway",
+  "The way she thinks — deep, careful, brilliant",
+  "Her courage in being exactly who she is",
+  "How she forgives — fully, without keeping score",
+  "The way she lights up talking about things she loves",
+  "Her honesty — gentle but never false",
+  "How she holds space for people she loves",
+  "The way she exists so completely",
+  "Her voice — it could make ordinary words beautiful",
+  "How she makes hard things feel survivable",
+];
+
+let reasonIndex = 0;
+const reasonText = document.getElementById('reasonText');
+const reasonDots = document.getElementById('reasonDots');
+
+// Build dots (show 5 at a time)
+for(let i=0;i<5;i++){
+  const d = document.createElement('div');
+  d.className='rdot'+(i===0?' active':'');
+  reasonDots.appendChild(d);
+}
+
+function showReason() {
+  reasonText.style.opacity='0';
+  setTimeout(()=>{
+    reasonIndex = (reasonIndex+1) % reasons.length;
+    reasonText.textContent = reasons[reasonIndex];
+    reasonText.style.opacity='1';
+    document.querySelectorAll('.rdot').forEach((d,i)=>{
+      d.classList.toggle('active',i===(reasonIndex%5));
+    });
+  },500);
+}
+reasonText.textContent = reasons[0];
+setInterval(showReason, 10000);
+
+// Digit elements
+const dDays=document.getElementById('dDays');
+const dHours=document.getElementById('dHours');
+const dMins=document.getElementById('dMins');
+const dSecs=document.getElementById('dSecs');
+
+function pad(n){return String(n).padStart(2,'0');}
+
+function flipDigit(el, val) {
+  const newVal = pad(val);
+  if(el.textContent !== newVal){
+    el.classList.add('flip');
+    setTimeout(()=>{el.textContent=newVal;el.classList.remove('flip');},150);
+  }
+}
+
+let arrivedFired = false;
+
+function updateCountdown() {
+  const diff = target - new Date();
+  if(diff <= 0){
+    if(!arrivedFired){
+      arrivedFired = true;
+      dDays.textContent=dHours.textContent=dMins.textContent=dSecs.textContent='00';
+      document.getElementById('bgPortrait').classList.add('revealed');
+      document.getElementById('arrivedScreen').classList.add('show');
+      launchConfetti();
+    }
+    return;
+  }
+  const days=Math.floor(diff/86400000);
+  const hours=Math.floor((diff%86400000)/3600000);
+  const mins=Math.floor((diff%3600000)/60000);
+  const secs=Math.floor((diff%60000)/1000);
+  flipDigit(dDays,days);
+  flipDigit(dHours,hours);
+  flipDigit(dMins,mins);
+  flipDigit(dSecs,secs);
+}
+updateCountdown();
+setInterval(updateCountdown,1000);
+
+// Confetti
+const canvas=document.getElementById('confettiCanvas');
+const ctx=canvas.getContext('2d');
+canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+let pieces=[];
+function launchConfetti(){
+  pieces=[];
+  for(let i=0;i<150;i++){
+    pieces.push({
+      x:Math.random()*canvas.width,y:-20,
+      r:Math.random()*5+2,
+      color:['#ffd700','#fff','#ff4d8b','#ffe4b5','#ffa500'][Math.floor(Math.random()*5)],
+      vx:(Math.random()-0.5)*4,vy:Math.random()*4+2,alpha:1,
+      spin:(Math.random()-0.5)*0.2
+    });
+  }
+  animC();
+}
+function animC(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  pieces.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;p.alpha-=0.006;p.vx+=p.spin;
+    if(p.alpha<=0)return;
+    ctx.globalAlpha=p.alpha;ctx.fillStyle=p.color;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+  });
+  ctx.globalAlpha=1;
+  pieces=pieces.filter(p=>p.alpha>0&&p.y<canvas.height);
+  if(pieces.length>0)requestAnimationFrame(animC);
+}
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

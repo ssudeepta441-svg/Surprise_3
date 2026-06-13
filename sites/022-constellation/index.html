@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Shivani Constellation</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#02020e;overflow:hidden;width:100vw;height:100vh;-webkit-tap-highlight-color:transparent;touch-action:none;font-family:'Lato',sans-serif;}
+canvas{position:absolute;inset:0;}
+#ui{position:absolute;inset:0;pointer-events:none;}
+#hint{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);font-size:12px;color:rgba(200,216,232,0.5);letter-spacing:2px;text-transform:uppercase;transition:opacity 1s;}
+#portrait-bg{position:absolute;inset:0;background:center top/cover no-repeat;background-image:url('../../image.jpg');opacity:0;transition:opacity 3s;filter:brightness(0.3) blur(2px);}
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.4s;}
+#overlay.active{opacity:1;pointer-events:all;}
+#msg-card{background:linear-gradient(135deg,#020a1a,#0a1535);border:1px solid rgba(245,200,66,0.3);border-radius:20px;padding:36px 28px;max-width:320px;width:88%;text-align:center;box-shadow:0 0 40px rgba(245,200,66,0.2);}
+#msg-letter{font-family:'Cinzel',serif;font-size:52px;color:#f5c842;margin-bottom:10px;text-shadow:0 0 30px rgba(245,200,66,0.8);}
+#msg-title{font-size:11px;letter-spacing:3px;color:rgba(200,216,232,0.6);text-transform:uppercase;margin-bottom:16px;}
+#msg-text{font-size:14px;color:#c8d8e8;line-height:1.75;}
+#close-btn{margin-top:22px;padding:10px 28px;background:linear-gradient(90deg,#f5c842,#f97316);border:none;border-radius:25px;color:#000;font-size:13px;cursor:pointer;font-weight:700;letter-spacing:1px;}
+#finale{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;opacity:0;pointer-events:none;transition:opacity 2s;z-index:50;}
+#finale.show{opacity:1;}
+#finale-text{font-family:'Cinzel',serif;font-size:22px;color:#f5c842;text-align:center;text-shadow:0 0 20px rgba(245,200,66,0.9);padding:20px;line-height:1.6;}
+</style>
+</head>
+<body>
+<div id="portrait-bg"></div>
+<canvas id="bg"></canvas>
+<canvas id="main"></canvas>
+<div id="ui">
+  <div id="hint">Tap each letter</div>
+  <div id="finale">
+    <div id="finale-text">Every star found its place<br>when it found you.<br><br>I love you, Shivani.</div>
+  </div>
+</div>
+<div id="overlay">
+  <div id="msg-card">
+    <div id="msg-letter"></div>
+    <div id="msg-title">Constellation Message</div>
+    <div id="msg-text"></div>
+    <button id="close-btn" onclick="closeMsg()">Back to the stars</button>
+  </div>
+</div>
+<script>
+const W=window.innerWidth,H=window.innerHeight;
+const bgC=document.getElementById('bg'),bgX=bgC.getContext('2d');
+const mc=document.getElementById('main'),ctx=mc.getContext('2d');
+bgC.width=mc.width=W;bgC.height=mc.height=H;
+
+const letterMsgs={
+  S:"S is for the way you make every room feel warmer. You have a presence that can't be faked — it's just you, and it's everything.",
+  H:"H is for the home you've made in my heart. I didn't know a person could feel like a place, but you do.",
+  I:"I is for the irreplaceable. No one else could ever be you. Not even close. Not even the stars.",
+  V:"V is for every version of you I've fallen for. Sleepy you. Laughing you. Serious you. All of them.",
+  A:"A is for always — as in, I will always choose you. Every day, in every universe.",
+  N:"N is for the nights I replay every conversation we've had, smiling at nothing, thinking of you.",
+  I2:"I is for infinite — which is how long I'd want to do this with you. No end. Just more."
+};
+const letterKeys=['S','H','I','V','A','N','I'];
+const letterColors=['#f5c842','#a78bfa','#60a5fa','#34d399','#fb7185','#f97316','#e879f9'];
+
+// Define letter star patterns (relative coords, will be scaled to fit screen)
+function makeLetterPoints(letter,cx,cy,size){
+  const s=size,h=size*1.4;
+  const pts={
+    S:[[0.3,0],[0.7,0],[0.1,0.15],[0.3,0.45],[0.7,0.45],[0.9,0.6],[0.7,1],[0.3,1]],
+    H:[[0,0],[0,0.45],[0,1],[1,0],[1,0.45],[1,1],[0.5,0.45]],
+    I:[[0.2,0],[0.8,0],[0.5,0],[0.5,1],[0.2,1],[0.8,1]],
+    V:[[0,0],[0.25,0],[0.5,1],[0.75,0],[1,0]],
+    A:[[0.5,0],[0.1,1],[0.9,1],[0.25,0.55],[0.75,0.55]],
+    N:[[0,0],[0,1],[0.5,0.5],[1,0],[1,1]],
+  };
+  const raw=pts[letter==='I2'?'I':letter]||pts['S'];
+  return raw.map(([px,py])=>({x:cx+px*s-s/2,y:cy+py*h-h/2}));
+}
+
+// Layout letters across screen
+const letters=[];
+const LNAMES=['S','H','I','V','A','N','I2'];
+const totalW=W*0.85;
+const startX=W*0.075;
+const spacing=totalW/6;
+const midY=H*0.42;
+const sz=Math.min(spacing*0.5,W*0.07);
+
+LNAMES.forEach((l,i)=>{
+  const cx=startX+i*spacing+spacing*0.5;
+  const pts=makeLetterPoints(l,cx,midY,sz);
+  letters.push({name:l,points:pts,color:letterColors[i],tapped:false,glow:0,visible:false,revealed:false});
+});
+
+// Background stars (random)
+const bgStars=Array.from({length:300},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.2+0.2,a:Math.random()*0.8+0.2,da:(Math.random()-0.5)*0.005}));
+
+// Animated stars moving toward targets
+const animStars=[];
+let phase=0; // 0=scatter, 1=converge, 2=interactive
+let convergeStart=null;
+let allTapped=false;
+let tappedCount=0;
+
+// Create animated stars for each letter
+letters.forEach((letter,li)=>{
+  letter.points.forEach((pt,pi)=>{
+    animStars.push({
+      x:Math.random()*W,
+      y:Math.random()*H,
+      tx:pt.x,ty:pt.y,
+      li,pi,
+      r:2.5,
+      arrived:false,
+      color:letter.color
+    });
+  });
+});
+
+function lerp(a,b,t){return a+(b-a)*t;}
+
+function drawBg(){
+  bgX.clearRect(0,0,W,H);
+  bgStars.forEach(s=>{
+    s.a+=s.da;if(s.a<0.1||s.a>0.9)s.da*=-1;
+    bgX.beginPath();bgX.arc(s.x,s.y,s.r,0,Math.PI*2);
+    bgX.fillStyle=`rgba(200,216,232,${s.a})`;bgX.fill();
+  });
+}
+
+let t=0;
+function draw(){
+  t++;
+  drawBg();
+  ctx.clearRect(0,0,W,H);
+
+  if(phase===1){
+    if(!convergeStart)convergeStart=t;
+    const elapsed=(t-convergeStart)/200;
+    const progress=Math.min(1,elapsed);
+    let arrivedCount=0;
+    animStars.forEach(s=>{
+      s.x=lerp(s.x,s.tx,0.04);
+      s.y=lerp(s.y,s.ty,0.04);
+      const dist=Math.hypot(s.x-s.tx,s.y-s.ty);
+      if(dist<2){s.x=s.tx;s.y=s.ty;s.arrived=true;arrivedCount++;}
+    });
+    if(arrivedCount===animStars.length&&phase===1){phase=2;}
+  }
+
+  // Draw lines between arrived stars in same letter
+  if(phase>=1){
+    letters.forEach((letter,li)=>{
+      const myStars=animStars.filter(s=>s.li===li);
+      const allArrived=myStars.every(s=>s.arrived);
+      if(allArrived){
+        letter.visible=true;
+        // Draw connecting lines
+        ctx.save();
+        const glow=letter.tapped?1:0.4+(Math.sin(t*0.05+li)*0.2);
+        ctx.strokeStyle=`rgba(245,200,66,${glow*0.6})`;
+        ctx.lineWidth=0.8;
+        ctx.setLineDash([3,5]);
+        ctx.shadowColor=letter.color;
+        ctx.shadowBlur=letter.tapped?8:3;
+        ctx.beginPath();
+        myStars.forEach((s,i)=>{if(i===0)ctx.moveTo(s.x,s.y);else ctx.lineTo(s.x,s.y);});
+        ctx.stroke();
+        ctx.restore();
+      }
+    });
+  }
+
+  // Draw stars
+  animStars.forEach(s=>{
+    const letter=letters[s.li];
+    const glow=letter.tapped?1.5:1;
+    ctx.save();
+    ctx.shadowColor=s.color;
+    ctx.shadowBlur=letter.tapped?12:6;
+    ctx.beginPath();
+    ctx.arc(s.x,s.y,s.arrived?3:2,0,Math.PI*2);
+    ctx.fillStyle=letter.tapped?'#fff':s.color;
+    ctx.globalAlpha=s.arrived?1:0.7;
+    ctx.fill();
+    ctx.restore();
+  });
+
+  // Draw letter labels
+  if(phase>=2){
+    letters.forEach((letter,li)=>{
+      if(!letter.visible)return;
+      const myStars=animStars.filter(s=>s.li===li);
+      const mx=myStars.reduce((a,s)=>a+s.x,0)/myStars.length;
+      const my=myStars.reduce((a,s)=>a+s.y,0)/myStars.length-sz*0.8;
+
+      if(letter.glow<(letter.tapped?1:0.7))letter.glow+=0.02;
+      ctx.save();
+      ctx.font=`${letter.tapped?'bold ':''} ${sz*0.9}px Cinzel,serif`;
+      ctx.fillStyle=letter.color;
+      ctx.globalAlpha=letter.glow;
+      ctx.shadowColor=letter.color;
+      ctx.shadowBlur=letter.tapped?25:10;
+      ctx.textAlign='center';
+      ctx.textBaseline='middle';
+      const displayName=letter.name==='I2'?'I':letter.name;
+      ctx.fillText(displayName,mx,my);
+      ctx.restore();
+    });
+  }
+
+  requestAnimationFrame(draw);
+}
+
+// Start: after 2s begin converge
+setTimeout(()=>{phase=1;document.getElementById('hint').style.opacity='0';setTimeout(()=>{document.getElementById('hint').style.opacity='1';},3000);},2000);
+
+draw();
+
+// Hit test on canvas
+mc.addEventListener('click',handleTap);
+mc.addEventListener('touchend',e=>{e.preventDefault();handleTap(e.changedTouches[0]);});
+
+function handleTap(e){
+  if(phase<2)return;
+  const rect=mc.getBoundingClientRect();
+  const tx=e.clientX-rect.left,ty=e.clientY-rect.top;
+
+  letters.forEach((letter,li)=>{
+    if(!letter.visible)return;
+    const myStars=animStars.filter(s=>s.li===li);
+    const mx=myStars.reduce((a,s)=>a+s.x,0)/myStars.length;
+    const my=myStars.reduce((a,s)=>a+s.y,0)/myStars.length-sz*0.8;
+    if(Math.hypot(tx-mx,ty-my)<sz*1.2){
+      showMsg(letter,li);
+    }
+  });
+}
+
+function showMsg(letter,li){
+  const key=letter.name==='I2'?'I2':letter.name;
+  document.getElementById('msg-letter').textContent=letter.name==='I2'?'I':letter.name;
+  document.getElementById('msg-letter').style.color=letter.color;
+  document.getElementById('msg-text').textContent=letterMsgs[key]||letterMsgs['S'];
+  document.getElementById('overlay').classList.add('active');
+  if(!letter.tapped){letter.tapped=true;tappedCount++;if(tappedCount===7)setTimeout(showFinale,1000);}
+}
+
+function closeMsg(){
+  document.getElementById('overlay').classList.remove('active');
+}
+
+function showFinale(){
+  allTapped=true;
+  document.getElementById('portrait-bg').style.opacity='1';
+  document.getElementById('finale').classList.add('show');
+}
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

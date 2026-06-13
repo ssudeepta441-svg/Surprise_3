@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Neon Signs — Shivani</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Righteous&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  background:#0a0808;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  overflow-x:hidden;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  padding:20px;
+  gap:24px;
+}
+
+.room{
+  position:fixed;
+  inset:0;
+  background:radial-gradient(ellipse at center, #1a0a0a 0%, #0a0808 70%);
+  z-index:0;
+}
+
+.scanlines{
+  position:fixed;
+  inset:0;
+  background:repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.15) 2px,
+    rgba(0,0,0,0.15) 4px
+  );
+  pointer-events:none;
+  z-index:50;
+}
+
+.signs-container{
+  position:relative;
+  z-index:10;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:20px;
+  width:100%;
+  max-width:500px;
+}
+
+.neon-sign{
+  font-family:'Righteous',cursive;
+  text-align:center;
+  opacity:0;
+  transition:opacity 0.4s;
+  position:relative;
+  padding:8px 20px;
+  border-radius:4px;
+  letter-spacing:3px;
+}
+
+.neon-sign.on{
+  animation:flicker 0.3s steps(1) forwards, glow-stable 0.5s 0.3s forwards;
+}
+
+@keyframes flicker{
+  0%{opacity:0;}
+  20%{opacity:1;}
+  30%{opacity:0.1;}
+  40%{opacity:1;}
+  60%{opacity:0.3;}
+  70%{opacity:1;}
+  80%{opacity:0.5;}
+  90%{opacity:1;}
+  100%{opacity:1;}
+}
+
+@keyframes glow-stable{
+  to{opacity:1;}
+}
+
+.sign-pink{
+  color:#ff2d78;
+  font-size:clamp(2.5rem,12vw,4.5rem);
+  text-shadow:
+    0 0 5px #ff2d78,
+    0 0 15px #ff2d78,
+    0 0 30px #ff2d78,
+    0 0 60px #ff2d78,
+    0 0 5px #fff;
+}
+
+.sign-cyan{
+  color:#00ffcc;
+  font-size:clamp(1.6rem,8vw,3rem);
+  text-shadow:
+    0 0 5px #00ffcc,
+    0 0 15px #00ffcc,
+    0 0 30px #00ffcc,
+    0 0 60px #00ffcc,
+    0 0 5px #fff;
+}
+
+.sign-amber{
+  color:#ff8c00;
+  font-size:clamp(1.4rem,7vw,2.5rem);
+  text-shadow:
+    0 0 5px #ff8c00,
+    0 0 15px #ff8c00,
+    0 0 30px #ff8c00,
+    0 0 60px #ff8c00,
+    0 0 5px #fff;
+}
+
+.sign-purple{
+  color:#c724ff;
+  font-size:clamp(1.4rem,7vw,2.5rem);
+  text-shadow:
+    0 0 5px #c724ff,
+    0 0 15px #c724ff,
+    0 0 30px #c724ff,
+    0 0 60px #c724ff,
+    0 0 5px #fff;
+}
+
+.sign-big{
+  font-size:clamp(1.1rem,5.5vw,2rem);
+  letter-spacing:2px;
+  padding:10px 16px;
+  border:2px solid currentColor;
+  border-radius:6px;
+}
+
+/* flip sign */
+.flip-sign{
+  perspective:600px;
+  font-family:'Righteous',cursive;
+  font-size:clamp(1rem,4.5vw,1.7rem);
+  letter-spacing:2px;
+  color:#ff8c00;
+}
+
+.flip-inner{
+  position:relative;
+  display:inline-block;
+  transition:transform 0.6s;
+  transform-style:preserve-3d;
+}
+
+.flip-inner.flipped{
+  transform:rotateX(360deg);
+}
+
+.flip-front,.flip-back{
+  backface-visibility:hidden;
+}
+
+.flip-back{
+  position:absolute;
+  top:0;left:0;
+  transform:rotateX(180deg);
+}
+
+/* portrait sign */
+.portrait-sign{
+  position:relative;
+  width:min(240px,60vw);
+  height:min(320px,80vw);
+  opacity:0;
+  transition:opacity 1.2s;
+  margin-top:8px;
+}
+
+.portrait-sign.visible{
+  opacity:1;
+}
+
+.portrait-sign img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center top;
+  display:block;
+  border-radius:4px;
+}
+
+.frosted{
+  position:absolute;
+  inset:0;
+  border-radius:4px;
+  background:rgba(10,8,8,0.35);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  transition:backdrop-filter 1.5s, background 1.5s;
+}
+
+.frosted.clear{
+  background:rgba(10,8,8,0.05);
+  backdrop-filter:blur(2px);
+  -webkit-backdrop-filter:blur(2px);
+}
+
+.portrait-border{
+  position:absolute;
+  inset:-6px;
+  border-radius:8px;
+  box-shadow:
+    0 0 10px #ff2d78,
+    0 0 25px #ff2d78,
+    0 0 50px #ff2d78,
+    inset 0 0 10px rgba(255,45,120,0.3);
+  border:2px solid #ff2d78;
+  animation:portrait-pulse 2s ease-in-out infinite;
+}
+
+@keyframes portrait-pulse{
+  0%,100%{box-shadow: 0 0 10px #ff2d78, 0 0 25px #ff2d78, 0 0 50px #ff2d78, inset 0 0 10px rgba(255,45,120,0.3);}
+  50%{box-shadow: 0 0 15px #ff2d78, 0 0 40px #ff2d78, 0 0 80px #ff2d78, 0 0 20px #c724ff, inset 0 0 15px rgba(255,45,120,0.4);}
+}
+
+.diner-tag{
+  position:fixed;
+  bottom:12px;
+  right:12px;
+  color:#ff8c00;
+  font-family:'Righteous',cursive;
+  font-size:0.75rem;
+  letter-spacing:1px;
+  opacity:0.5;
+  text-shadow:0 0 8px #ff8c00;
+  z-index:20;
+}
+
+.buzz{
+  animation:buzz 0.08s linear infinite;
+}
+
+@keyframes buzz{
+  0%,100%{transform:translateX(0);}
+  25%{transform:translateX(1px);}
+  75%{transform:translateX(-1px);}
+}
+
+.ambient-glow{
+  position:fixed;
+  width:300px;height:300px;
+  border-radius:50%;
+  filter:blur(80px);
+  opacity:0;
+  transition:opacity 1s;
+  pointer-events:none;
+  z-index:1;
+}
+
+.glow-pink{top:20%;left:50%;transform:translateX(-50%);background:#ff2d78;}
+.glow-cyan{bottom:30%;left:10%;background:#00ffcc;}
+.glow-purple{top:40%;right:5%;background:#c724ff;}
+
+</style>
+</head>
+<body>
+<div class="room"></div>
+<div class="scanlines"></div>
+
+<div class="ambient-glow glow-pink" id="glowPink"></div>
+<div class="ambient-glow glow-cyan" id="glowCyan"></div>
+<div class="ambient-glow glow-purple" id="glowPurple"></div>
+
+<div class="signs-container">
+  <div class="neon-sign sign-pink" id="s1">I ♡ YOU</div>
+  <div class="neon-sign sign-cyan" id="s2">SHIVANI</div>
+  <div class="neon-sign sign-amber sign-big" id="s3">ALWAYS</div>
+  <div class="neon-sign sign-purple" id="s4">MY EVERYTHING</div>
+  <div class="neon-sign sign-cyan sign-big" id="s5">COME IN — WE'RE IN LOVE</div>
+
+  <div class="neon-sign sign-amber" id="s6" style="font-family:'Righteous',cursive;font-size:clamp(0.9rem,4vw,1.5rem);letter-spacing:2px;border:2px solid #ff8c00;border-radius:6px;padding:8px 16px;">
+    OPEN 24/7 FOR SHIVANI
+  </div>
+
+  <div class="portrait-sign" id="portraitSign">
+    <img src="../../image.jpg" alt="Shivani">
+    <div class="frosted" id="frosted"></div>
+    <div class="portrait-border"></div>
+  </div>
+</div>
+
+<div class="diner-tag">EST. FOREVER ♡</div>
+
+<script>
+const signs = ['s1','s2','s3','s4','s5','s6'];
+const glows = ['glowPink','glowCyan','glowPurple'];
+let allOn = false;
+
+function turnOnSign(id, delay){
+  setTimeout(()=>{
+    const el = document.getElementById(id);
+    el.classList.add('on');
+    // random buzz for some signs
+    if(Math.random()>0.4){
+      setTimeout(()=>{
+        el.classList.add('buzz');
+        setTimeout(()=>el.classList.remove('buzz'), 200+Math.random()*300);
+      }, delay + 600);
+    }
+  }, delay);
+}
+
+signs.forEach((id,i)=> turnOnSign(id, 800 + i*700));
+
+// Glows fade in
+glows.forEach((id,i)=>{
+  setTimeout(()=>{
+    document.getElementById(id).style.opacity = '0.08';
+  }, 1200 + i*600);
+});
+
+// Portrait fade in after all signs
+const portraitDelay = 800 + signs.length*700 + 800;
+setTimeout(()=>{
+  const ps = document.getElementById('portraitSign');
+  ps.classList.add('visible');
+  setTimeout(()=>{
+    document.getElementById('frosted').classList.add('clear');
+    document.getElementById('glowPink').style.opacity = '0.18';
+    allOn = true;
+  }, 1400);
+}, portraitDelay);
+
+// Flip sign
+let flipped = false;
+const s6 = document.getElementById('s6');
+setTimeout(()=>{
+  setInterval(()=>{
+    flipped = !flipped;
+    s6.style.transform = 'rotateX(90deg)';
+    setTimeout(()=>{
+      s6.textContent = flipped ? 'FOREVER OPEN' : 'OPEN 24/7 FOR SHIVANI';
+      s6.style.transform = 'rotateX(0deg)';
+    }, 400);
+  }, 4000);
+}, portraitDelay + 2000);
+
+// Random ongoing flickers
+setInterval(()=>{
+  if(!allOn) return;
+  const idx = Math.floor(Math.random()*signs.length);
+  const el = document.getElementById(signs[idx]);
+  if(!el) return;
+  const orig = el.style.opacity||'1';
+  const steps = [0.7,1,0.4,1,0.85,1];
+  steps.forEach((v,i)=>{
+    setTimeout(()=>{ el.style.opacity=v; },i*60);
+  });
+  setTimeout(()=>{ el.style.opacity='1'; }, steps.length*60+100);
+}, 2500);
+
+// s6 transition style
+s6.style.transition = 'transform 0.4s ease-in-out';
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Ink Wash – Shivani</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400&family=Playfair+Display:ital,wght@1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;1,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:none;}
+#scene{position:relative;width:100%;height:100%;background:#f5f0e8;overflow:hidden;}
+/* rice paper texture */
+#scene::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");opacity:0.5;z-index:0;}
+#portrait{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;opacity:0;transition:opacity 3s ease;z-index:1;filter:sepia(0.3) contrast(0.9);}
+#canvas{position:absolute;inset:0;z-index:2;pointer-events:none;}
+#haiku-wrap{position:absolute;right:6%;top:20%;z-index:5;text-align:right;opacity:0;transition:opacity 2s ease;pointer-events:none;}
+#haiku-wrap .line{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.1rem;color:#1a0a00;line-height:2;letter-spacing:0.06em;display:block;transform:translateX(20px);opacity:0;transition:opacity 1s ease, transform 1s ease;}
+#haiku-wrap .line.show{opacity:1;transform:translateX(0);}
+/* Red seal */
+#seal{position:absolute;bottom:12%;right:6%;z-index:6;width:60px;height:60px;border-radius:4px;border:3px solid #cc0000;display:flex;align-items:center;justify-content:center;color:#cc0000;font-size:1.8rem;font-family:'Noto Serif SC',serif;opacity:0;transition:opacity 1s ease;transform:rotate(-5deg);background:rgba(245,240,232,0.8);box-shadow:0 2px 12px rgba(200,0,0,0.2);}
+#seal::before{content:'';position:absolute;inset:3px;border:1px solid rgba(204,0,0,0.4);border-radius:2px;}
+#name{position:absolute;bottom:8%;left:6%;z-index:6;opacity:0;transition:opacity 1.5s ease;pointer-events:none;}
+#name p{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:0.9rem;color:rgba(60,30,10,0.7);letter-spacing:0.1em;}
+#tap-prompt{position:absolute;bottom:10%;left:50%;transform:translateX(-50%);z-index:10;text-align:center;transition:opacity 1s;}
+#tap-prompt p{font-family:'Cormorant Garamond',serif;font-size:1rem;color:rgba(60,30,10,0.6);letter-spacing:0.12em;background:rgba(245,240,232,0.7);padding:0.5em 1.5em;border-radius:2em;}
+</style>
+</head>
+<body>
+<div id="scene">
+  <img id="portrait" src="../../image.jpg" alt="Shivani">
+  <canvas id="canvas"></canvas>
+  <div id="haiku-wrap">
+    <span class="line" id="h1">You are the brush stroke</span>
+    <span class="line" id="h2">That changed everything I knew</span>
+    <span class="line" id="h3">Now the canvas breathes</span>
+  </div>
+  <div id="seal">愛</div>
+  <div id="name"><p>Shivani &amp; Sudeepta</p></div>
+  <div id="tap-prompt"><p>Tap to begin the painting</p></div>
+</div>
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const portrait = document.getElementById('portrait');
+const haikuWrap = document.getElementById('haiku-wrap');
+const sealEl = document.getElementById('seal');
+const nameEl = document.getElementById('name');
+const tapPrompt = document.getElementById('tap-prompt');
+const h1 = document.getElementById('h1');
+const h2 = document.getElementById('h2');
+const h3 = document.getElementById('h3');
+
+let started = false;
+let strokeCount = 0;
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+
+// Bezier ink stroke
+function drawInkStroke(x1, y1, x2, y2, width, alpha) {
+  const cpx = (x1 + x2) / 2 + (Math.random() - 0.5) * 80;
+  const cpy = (y1 + y2) / 2 + (Math.random() - 0.5) * 60;
+
+  // Gradient stroke: dark center, lighter edges
+  const len = Math.hypot(x2 - x1, y2 - y1);
+  const steps = Math.max(20, Math.floor(len / 8));
+
+  for (let i = 0; i < steps; i++) {
+    const t = i / steps;
+    const t2 = (i + 1) / steps;
+    const mx = (1-t)*(1-t)*x1 + 2*(1-t)*t*cpx + t*t*x2;
+    const my = (1-t)*(1-t)*y1 + 2*(1-t)*t*cpy + t*t*y2;
+    const mx2 = (1-t2)*(1-t2)*x1 + 2*(1-t2)*t2*cpx + t2*t2*x2;
+    const my2 = (1-t2)*(1-t2)*y1 + 2*(1-t2)*t2*cpy + t2*t2*y2;
+
+    // width varies along stroke
+    const wt = width * (0.5 + Math.sin(t * Math.PI) * 0.5);
+    const grad = ctx.createRadialGradient(mx, my, 0, mx, my, wt);
+    const a = alpha * (0.5 + Math.sin(t * Math.PI) * 0.5);
+    grad.addColorStop(0, `rgba(26,10,0,${a})`);
+    grad.addColorStop(0.5, `rgba(26,10,0,${a * 0.5})`);
+    grad.addColorStop(1, `rgba(26,10,0,0)`);
+    ctx.beginPath();
+    ctx.moveTo(mx, my);
+    ctx.lineTo(mx2, my2);
+    ctx.lineWidth = wt * 2;
+    ctx.strokeStyle = `rgba(26,10,0,${a * 0.6})`;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(mx, my, wt * 0.5, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+  }
+}
+
+const W = canvas.width;
+const H = canvas.height;
+
+// Stroke definitions: covering the portrait shape
+const strokes = [
+  // broad background washes
+  { x1: 0.1, y1: 0.05, x2: 0.9, y2: 0.15, w: 60, a: 0.06 },
+  { x1: 0.0, y1: 0.2, x2: 1.0, y2: 0.3, w: 80, a: 0.05 },
+  { x1: 0.05, y1: 0.4, x2: 0.95, y2: 0.5, w: 70, a: 0.06 },
+  { x1: 0.1, y1: 0.6, x2: 0.9, y2: 0.7, w: 75, a: 0.05 },
+  { x1: 0.0, y1: 0.8, x2: 1.0, y2: 0.9, w: 80, a: 0.06 },
+  // head/face strokes
+  { x1: 0.35, y1: 0.05, x2: 0.65, y2: 0.08, w: 40, a: 0.12 }, // top hair
+  { x1: 0.2, y1: 0.1, x2: 0.4, y2: 0.35, w: 30, a: 0.1 },  // left face
+  { x1: 0.6, y1: 0.1, x2: 0.8, y2: 0.35, w: 30, a: 0.1 },  // right face
+  { x1: 0.3, y1: 0.08, x2: 0.7, y2: 0.06, w: 35, a: 0.15 }, // forehead
+  // eye area
+  { x1: 0.28, y1: 0.22, x2: 0.45, y2: 0.24, w: 15, a: 0.2 },
+  { x1: 0.55, y1: 0.22, x2: 0.72, y2: 0.24, w: 15, a: 0.2 },
+  // nose
+  { x1: 0.47, y1: 0.27, x2: 0.5, y2: 0.38, w: 8, a: 0.18 },
+  // lips
+  { x1: 0.35, y1: 0.42, x2: 0.65, y2: 0.44, w: 12, a: 0.2 },
+  // neck/shoulder
+  { x1: 0.42, y1: 0.55, x2: 0.58, y2: 0.62, w: 25, a: 0.12 },
+  { x1: 0.1, y1: 0.62, x2: 0.45, y2: 0.68, w: 35, a: 0.1 },
+  { x1: 0.55, y1: 0.62, x2: 0.9, y2: 0.68, w: 35, a: 0.1 },
+  // body
+  { x1: 0.15, y1: 0.68, x2: 0.5, y2: 0.85, w: 50, a: 0.08 },
+  { x1: 0.5, y1: 0.68, x2: 0.85, y2: 0.85, w: 50, a: 0.08 },
+  { x1: 0.1, y1: 0.85, x2: 0.9, y2: 0.95, w: 60, a: 0.07 },
+];
+
+let si = 0;
+function drawNextStroke() {
+  if (si >= strokes.length) {
+    revealPortrait();
+    return;
+  }
+  const s = strokes[si];
+  drawInkStroke(s.x1 * W, s.y1 * H, s.x2 * W, s.y2 * H, s.w, s.a);
+  si++;
+  strokeCount++;
+
+  if (strokeCount === 5) portrait.style.opacity = '0.3';
+  if (strokeCount === 10) portrait.style.opacity = '0.6';
+
+  const delay = 200 + Math.random() * 400;
+  setTimeout(drawNextStroke, delay);
+}
+
+function revealPortrait() {
+  portrait.style.opacity = '0.8';
+  // Fade canvas strokes to near-transparent
+  setTimeout(() => {
+    canvas.style.opacity = '0.4';
+    haikuWrap.style.opacity = '1';
+    setTimeout(() => { h1.classList.add('show'); }, 300);
+    setTimeout(() => { h2.classList.add('show'); }, 900);
+    setTimeout(() => { h3.classList.add('show'); }, 1600);
+    setTimeout(() => { sealEl.style.opacity = '1'; nameEl.style.opacity = '1'; }, 2400);
+  }, 800);
+}
+
+function startPainting() {
+  if (started) return;
+  started = true;
+  tapPrompt.style.opacity = '0';
+  drawNextStroke();
+}
+
+document.addEventListener('click', startPainting);
+document.addEventListener('touchstart', startPainting, { passive: true });
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>The Shivani Sessions</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Dancing+Script:wght@600;700&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#1a1008;overflow:hidden;width:100vw;height:100vh;touch-action:manipulation;font-family:'Playfair Display',serif}
+
+.scene{width:100%;height:100vh;display:flex;flex-direction:column;align-items:center;position:relative;overflow:hidden}
+
+/* PLAYER WOOD SURFACE */
+.player-surface{width:min(95vw,380px);margin-top:3vh;background:linear-gradient(135deg,#5a3010,#8b5213,#6b3a18,#8b5213);border-radius:12px;padding:20px 16px 24px;box-shadow:0 8px 40px rgba(0,0,0,0.6),inset 0 1px 0 rgba(255,255,255,0.1);position:relative}
+.player-surface::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(0,0,0,0.08) 0px,rgba(0,0,0,0.08) 1px,transparent 1px,transparent 8px);border-radius:12px;pointer-events:none}
+
+/* RECORD AREA */
+.record-area{position:relative;width:min(70vw,260px);height:min(70vw,260px);margin:0 auto;cursor:pointer}
+
+/* RECORD */
+.record{width:100%;height:100%;border-radius:50%;background:#111;position:relative;box-shadow:0 4px 20px rgba(0,0,0,0.8),inset 0 0 0 1px rgba(255,255,255,0.05)}
+.record.spinning{animation:spin 3s linear infinite}
+@keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+
+/* GROOVES */
+.groove{position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,0.04)}
+
+/* LABEL */
+.label{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:35%;height:35%;border-radius:50%;background:radial-gradient(circle,#f97316,#ea580c,#c2410c);display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 0 15px rgba(249,115,22,0.4)}
+.label-inner{text-align:center;padding:4px}
+.label-side{font-size:7px;font-weight:bold;color:rgba(255,255,255,0.9);letter-spacing:0.5px;display:block;line-height:1.3}
+.label-title{font-size:6px;color:rgba(255,255,255,0.75);display:block;margin-top:2px;font-style:italic}
+.label-dot{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:6px;height:6px;border-radius:50%;background:#222;z-index:10}
+
+/* NEEDLE ARM */
+.needle-wrap{position:absolute;top:-5px;right:-15px;width:80px;height:80px;transform-origin:10px 10px;transition:transform 0.8s ease}
+.needle-arm{position:absolute;top:0;left:0;width:60px;height:3px;background:linear-gradient(90deg,#c0c0c0,#a0a0a0);border-radius:2px;transform-origin:0 50%;transform:rotate(30deg)}
+.needle-head{position:absolute;top:-3px;right:-4px;width:8px;height:8px;border-radius:50%;background:#888}
+.needle-tip{position:absolute;bottom:-8px;right:-2px;width:2px;height:12px;background:#666;border-radius:1px}
+.needle-wrap.playing{transform:rotate(0deg)}
+.needle-wrap.resting{transform:rotate(35deg)}
+
+/* CONTROLS */
+.controls{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:16px}
+.ctrl-btn{background:rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.15);color:#fde68a;padding:10px 20px;border-radius:20px;font-family:'Dancing Script',cursive;font-size:16px;cursor:pointer;transition:all 0.2s}
+.ctrl-btn:active{background:rgba(253,230,138,0.2);transform:scale(0.97)}
+.ctrl-btn.active{background:rgba(249,115,22,0.3);border-color:rgba(249,115,22,0.6)}
+.play-btn{width:50px;height:50px;border-radius:50%;background:radial-gradient(circle,#f97316,#c2410c);border:none;color:#fff;font-size:18px;cursor:pointer;box-shadow:0 0 20px rgba(249,115,22,0.4);transition:all 0.2s;display:flex;align-items:center;justify-content:center}
+.play-btn:active{transform:scale(0.95)}
+.play-btn.playing{background:radial-gradient(circle,#ef4444,#991b1b)}
+
+/* LYRICS */
+.lyrics-area{width:min(95vw,380px);flex:1;padding:16px;overflow:hidden;position:relative}
+.lyrics-line{position:absolute;left:16px;right:16px;text-align:center;color:rgba(253,230,138,0);font-style:italic;font-size:clamp(13px,3.5vw,17px);line-height:1.6;transition:all 0.8s ease;transform:translateY(20px)}
+.lyrics-line.visible{color:rgba(253,230,138,0.9);transform:translateY(0)}
+.lyrics-line.fading{color:rgba(253,230,138,0);transform:translateY(-20px)}
+
+.side-label{text-align:center;margin-top:4px;color:rgba(253,230,138,0.4);font-family:'Caveat',cursive;font-size:13px}
+
+/* AMBIENT GLOW */
+.ambient{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:300px;height:150px;background:radial-gradient(ellipse,rgba(249,115,22,0.08),transparent);pointer-events:none}
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="player-surface">
+    <!-- RECORD AREA -->
+    <div class="record-area">
+      <div class="record" id="record">
+        <!-- Grooves will be added by JS -->
+        <div class="label" id="label">
+          <div class="label-inner">
+            <span class="label-side" id="labelSide">SIDE A</span>
+            <span class="label-title" id="labelTitle">SHIVANI<br>SESSIONS</span>
+          </div>
+          <div class="label-dot"></div>
+        </div>
+      </div>
+      <!-- NEEDLE -->
+      <div class="needle-wrap resting" id="needle">
+        <div class="needle-arm">
+          <div class="needle-head"></div>
+          <div class="needle-tip"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-label" id="currentSide">SIDE A — THE SHIVANI SESSIONS — Produced with Love by Sudeepta — Running time: ∞</div>
+
+    <!-- CONTROLS -->
+    <div class="controls">
+      <button class="ctrl-btn" id="sideBtn" onclick="flipSide()">⟳ Flip</button>
+      <button class="play-btn" id="playBtn" onclick="togglePlay()">▶</button>
+      <button class="ctrl-btn" id="restartBtn" onclick="restartLyrics()">↺</button>
+    </div>
+  </div>
+
+  <!-- LYRICS -->
+  <div class="lyrics-area" id="lyricsArea">
+    <div class="lyrics-line" id="lyricsLine">Press ▶ to play</div>
+  </div>
+
+  <div class="ambient"></div>
+</div>
+
+<script>
+// Build grooves
+const record=document.getElementById('record');
+for(let i=6;i<40;i+=2){
+  const g=document.createElement('div');
+  g.className='groove';
+  const size=i+'%';
+  g.style.cssText=`width:${size};height:${size};top:${(100-i)/2}%;left:${(100-i)/2}%`;
+  record.appendChild(g);
+}
+// Re-append label so it's on top
+record.appendChild(document.getElementById('label'));
+
+const lyricsA=[
+  "She walks in and the whole room adjusts.",
+  "Like the light knows where to go.",
+  "",
+  "I have tried to describe you a thousand times.",
+  "Every word falls short.",
+  "Every sentence apologises.",
+  "",
+  "You are the kind of warmth",
+  "that stays in the walls long after you've left.",
+  "",
+  "I notice everything.",
+  "The way you read.",
+  "The way you pause before you answer.",
+  "The way you care — quietly, thoroughly.",
+  "",
+  "If I had to choose one thing",
+  "to carry with me through every version of my life —",
+  "",
+  "it would be the memory of you",
+  "looking at me like I was worth looking at.",
+  "",
+  "— Sudeepta",
+];
+
+const lyricsB=[
+  "Fifty promises. Side B.",
+  "",
+  "I promise to always tell you when something is beautiful.",
+  "Especially you.",
+  "",
+  "I promise to stay up too late with you",
+  "talking about things that matter.",
+  "",
+  "I promise to remember the small things —",
+  "how you take your tea,",
+  "what makes you quiet,",
+  "what makes you laugh.",
+  "",
+  "I promise to love you",
+  "in the ordinary days too.",
+  "Not just the good ones.",
+  "",
+  "I promise this:",
+  "You will never wonder if you're loved.",
+  "Not by me. Not ever.",
+  "",
+  "— Sudeepta ♡",
+];
+
+let isPlaying=false;
+let currentSide='A';
+let lyricsTimeout=null;
+let currentLyricIdx=0;
+let currentLyrics=lyricsA;
+let lyricsActive=false;
+
+const lyricsLine=document.getElementById('lyricsLine');
+const needle=document.getElementById('needle');
+const rec=document.getElementById('record');
+const playBtn=document.getElementById('playBtn');
+
+function togglePlay(){
+  if(isPlaying){
+    pause();
+  } else {
+    play();
+  }
+}
+
+function play(){
+  isPlaying=true;
+  rec.classList.add('spinning');
+  needle.classList.remove('resting');
+  needle.classList.add('playing');
+  playBtn.textContent='⏸';
+  playBtn.classList.add('playing');
+  if(!lyricsActive){startLyrics();}
+}
+
+function pause(){
+  isPlaying=false;
+  rec.classList.remove('spinning');
+  needle.classList.remove('playing');
+  needle.classList.add('resting');
+  playBtn.textContent='▶';
+  playBtn.classList.remove('playing');
+  clearTimeout(lyricsTimeout);
+}
+
+function startLyrics(){
+  lyricsActive=true;
+  currentLyricIdx=0;
+  showNextLyric();
+}
+
+function showNextLyric(){
+  if(!isPlaying)return;
+  if(currentLyricIdx>=currentLyrics.length){
+    lyricsActive=false;
+    return;
+  }
+  const line=currentLyrics[currentLyricIdx];
+  currentLyricIdx++;
+  if(line===''){
+    lyricsTimeout=setTimeout(showNextLyric,800);
+    return;
+  }
+  // Fade out current
+  lyricsLine.classList.remove('visible');
+  lyricsLine.classList.add('fading');
+  setTimeout(()=>{
+    lyricsLine.textContent=line;
+    lyricsLine.classList.remove('fading');
+    lyricsLine.classList.add('visible');
+    lyricsTimeout=setTimeout(showNextLyric,line.length>50?3000:2200);
+  },400);
+}
+
+function restartLyrics(){
+  clearTimeout(lyricsTimeout);
+  lyricsActive=false;
+  currentLyricIdx=0;
+  if(isPlaying)startLyrics();
+}
+
+function flipSide(){
+  const wasPlaying=isPlaying;
+  if(isPlaying)pause();
+  rec.style.transition='transform 0.6s ease';
+  rec.style.transform='rotateY(90deg)';
+  setTimeout(()=>{
+    currentSide=currentSide==='A'?'B':'A';
+    currentLyrics=currentSide==='A'?lyricsA:lyricsB;
+    lyricsActive=false;
+    currentLyricIdx=0;
+    document.getElementById('labelSide').textContent='SIDE '+currentSide;
+    document.getElementById('labelTitle').textContent=currentSide==='A'?'SHIVANI\nSESSIONS':'50 PROMISES\n(Instrumentals)';
+    document.getElementById('currentSide').textContent=currentSide==='A'?'SIDE A — THE SHIVANI SESSIONS — Produced with Love by Sudeepta — Running time: ∞':'B-SIDE: 50 Promises (Instrumentals) ♡';
+    lyricsLine.textContent='Press ▶ to play';
+    lyricsLine.classList.remove('visible','fading');
+    rec.style.transform='rotateY(0deg)';
+    if(wasPlaying)play();
+  },400);
+}
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

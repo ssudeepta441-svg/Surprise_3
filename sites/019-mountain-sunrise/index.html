@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>For Shivani — Mountain Sunrise</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Lato:wght@300;400&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: pan-y;
+    font-family: 'Lato', sans-serif;
+    background: #1e293b;
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    width: 100%;
+    height: 100svh;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  /* Sky */
+  .sky {
+    position: absolute; inset: 0;
+    z-index: 1;
+    transition: background 1.5s ease;
+  }
+  .sky.phase-0 { background: #1e293b; }
+  .sky.phase-1 { background: linear-gradient(180deg, #1e293b 0%, #4a1942 50%, #7c2d52 100%); }
+  .sky.phase-2 { background: linear-gradient(180deg, #1e293b 0%, #7c2d52 30%, #ea580c 65%, #fde68a 90%, #fbbf24 100%); }
+  .sky.phase-3 { background: linear-gradient(180deg, #334155 0%, #b45309 25%, #f97316 50%, #fde68a 75%, #fed7aa 100%); }
+  .sky.phase-4 { background: linear-gradient(180deg, #60a5fa 0%, #fb923c 40%, #fde68a 70%, #fef3c7 100%); }
+
+  /* Mountains — back layer */
+  .mountain-back {
+    position: absolute;
+    bottom: 30%;
+    left: 0; right: 0;
+    height: 45%;
+    clip-path: polygon(0% 100%, 8% 55%, 16% 70%, 24% 40%, 32% 65%, 40% 25%, 48% 55%, 56% 30%, 64% 60%, 72% 35%, 80% 58%, 88% 42%, 96% 65%, 100% 50%, 100% 100%);
+    transition: background 1.5s ease, opacity 1.5s ease;
+    z-index: 2;
+    opacity: 0;
+  }
+  .mountain-back.phase-0 { opacity: 0; background: #1e293b; }
+  .mountain-back.phase-1 { opacity: 1; background: #2d1b4e; }
+  .mountain-back.phase-2 { opacity: 1; background: #3d2060; }
+  .mountain-back.phase-3 { opacity: 1; background: linear-gradient(180deg, #4a2560 0%, #6d3a7a 100%); }
+  .mountain-back.phase-4 { opacity: 1; background: linear-gradient(180deg, #374151 0%, #4b5563 100%); }
+
+  /* Mountains — front layer */
+  .mountain-front {
+    position: absolute;
+    bottom: 20%;
+    left: 0; right: 0;
+    height: 50%;
+    clip-path: polygon(0% 100%, 5% 60%, 12% 80%, 20% 45%, 28% 72%, 35% 35%, 42% 62%, 50% 20%, 58% 55%, 65% 38%, 72% 68%, 80% 40%, 87% 65%, 94% 50%, 100% 70%, 100% 100%);
+    transition: background 1.5s ease, opacity 1.5s ease;
+    z-index: 3;
+    opacity: 0;
+  }
+  .mountain-front.phase-0 { opacity: 0; background: #1e293b; }
+  .mountain-front.phase-1 { opacity: 1; background: #1a1028; }
+  .mountain-front.phase-2 { opacity: 1; background: #1e1630; }
+  .mountain-front.phase-3 { opacity: 1; background: #24183c; }
+  .mountain-front.phase-4 { opacity: 1; background: linear-gradient(180deg, #1e293b 0%, #334155 100%); }
+
+  /* Ground */
+  .ground {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 22%;
+    background: #1e293b;
+    transition: background 1.5s ease;
+    z-index: 4;
+  }
+  .ground.phase-3 { background: #0f172a; }
+  .ground.phase-4 { background: #0f172a; }
+
+  /* SUN / Portrait */
+  .sun-wrap {
+    position: absolute;
+    left: 50%; bottom: 22%;
+    transform: translateX(-50%) translateY(150%);
+    z-index: 5;
+    transition: transform 2s cubic-bezier(0.22,1,0.36,1), opacity 1s ease;
+    opacity: 0;
+    width: min(160px, 44vw);
+    height: min(160px, 44vw);
+  }
+  .sun-wrap.risen {
+    transform: translateX(-50%) translateY(-20%);
+    opacity: 1;
+  }
+  .sun-glow {
+    position: absolute;
+    inset: -30px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(251,191,36,0.6) 20%, rgba(234,88,12,0.3) 50%, transparent 70%);
+    animation: glowPulse 3s ease-in-out infinite;
+  }
+  @keyframes glowPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+  .light-rays {
+    position: absolute;
+    inset: -60px;
+    border-radius: 50%;
+    background: conic-gradient(
+      rgba(253,230,138,0.4) 0deg, transparent 12deg,
+      rgba(253,230,138,0.3) 24deg, transparent 36deg,
+      rgba(253,230,138,0.4) 48deg, transparent 60deg,
+      rgba(253,230,138,0.3) 72deg, transparent 84deg,
+      rgba(253,230,138,0.4) 96deg, transparent 108deg,
+      rgba(253,230,138,0.3) 120deg, transparent 132deg,
+      rgba(253,230,138,0.4) 144deg, transparent 156deg,
+      rgba(253,230,138,0.3) 168deg, transparent 180deg,
+      rgba(253,230,138,0.4) 192deg, transparent 204deg,
+      rgba(253,230,138,0.3) 216deg, transparent 228deg,
+      rgba(253,230,138,0.4) 240deg, transparent 252deg,
+      rgba(253,230,138,0.3) 264deg, transparent 276deg,
+      rgba(253,230,138,0.4) 288deg, transparent 300deg,
+      rgba(253,230,138,0.3) 312deg, transparent 324deg,
+      rgba(253,230,138,0.4) 336deg, transparent 348deg
+    );
+    animation: raysRotate 15s linear infinite;
+    opacity: 0;
+    transition: opacity 1.5s;
+  }
+  .light-rays.show { opacity: 1; }
+  @keyframes raysRotate { to { transform: rotate(360deg); } }
+
+  .sun-img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    border-radius: 50%;
+    border: 4px solid rgba(253,230,138,0.7);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Sky text */
+  .phase-label {
+    position: absolute;
+    top: 20px; left: 0; right: 0;
+    text-align: center;
+    z-index: 10;
+    font-size: 11px;
+    letter-spacing: 0.35em;
+    color: rgba(255,255,255,0.6);
+    text-transform: uppercase;
+    transition: opacity 0.5s;
+  }
+  .tap-hint {
+    position: absolute;
+    bottom: 28px; left: 0; right: 0;
+    text-align: center;
+    z-index: 10;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    color: rgba(255,255,255,0.5);
+    animation: tapHintPulse 2s ease-in-out infinite;
+  }
+  @keyframes tapHintPulse { 0%,100%{opacity:0.3} 50%{opacity:0.8} }
+
+  /* SKYWRITING MESSAGE */
+  .skywrite-section {
+    background: linear-gradient(180deg, #60a5fa 0%, #93c5fd 50%, #bfdbfe 100%);
+    padding: 60px 28px 80px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .skywrite-msg {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(22px, 7vw, 36px);
+    color: rgba(30,41,59,0.85);
+    line-height: 1.6;
+    margin-bottom: 20px;
+    position: relative;
+    z-index: 1;
+  }
+  /* SVG path draw-in effect */
+  .skywrite-svg {
+    width: 100%;
+    max-width: 400px;
+    height: 60px;
+    overflow: visible;
+    margin: 0 auto 10px;
+    display: block;
+  }
+  .draw-path {
+    fill: none;
+    stroke: rgba(30,41,59,0.6);
+    stroke-width: 2;
+    stroke-dasharray: 500;
+    stroke-dashoffset: 500;
+    animation: drawSkyline 3s 1.5s ease forwards;
+  }
+  @keyframes drawSkyline { to { stroke-dashoffset: 0; } }
+
+  .skywrite-sub {
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    color: rgba(30,41,59,0.55);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* MESSAGES */
+  .messages-section {
+    background: linear-gradient(180deg, #bfdbfe 0%, #1e293b 100%);
+    padding: 60px 28px 80px;
+  }
+  .msg-card {
+    max-width: 440px;
+    margin: 0 auto 24px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 10px;
+    padding: 26px 22px;
+    text-align: center;
+  }
+  .msg-icon { font-size: 22px; margin-bottom: 10px; }
+  .msg-text {
+    font-family: 'Lato', sans-serif;
+    font-size: 16px;
+    color: rgba(255,255,255,0.85);
+    line-height: 1.8;
+    font-weight: 300;
+  }
+
+  .finale {
+    background: #0f172a;
+    padding: 60px 28px 80px;
+    text-align: center;
+  }
+  .finale-text {
+    font-family: 'Cinzel', serif;
+    font-size: 15px;
+    letter-spacing: 0.2em;
+    color: #fde68a;
+    line-height: 2;
+    margin-bottom: 16px;
+  }
+  .finale-sub {
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    color: rgba(253,230,138,0.5);
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero" id="hero" onclick="advancePhase()">
+  <div class="sky phase-0" id="sky"></div>
+  <div class="mountain-back phase-0" id="mtBack"></div>
+  <div class="mountain-front phase-0" id="mtFront"></div>
+  <div class="ground" id="ground"></div>
+
+  <div class="sun-wrap" id="sunWrap">
+    <div class="light-rays" id="lightRays"></div>
+    <div class="sun-glow"></div>
+    <img class="sun-img" src="../../image.jpg" alt="Shivani">
+  </div>
+
+  <div class="phase-label" id="phaseLabel">Dark before dawn — tap to begin</div>
+  <div class="tap-hint" id="tapHint">tap anywhere ↓</div>
+</section>
+
+<!-- SKYWRITING -->
+<section class="skywrite-section">
+  <div class="skywrite-msg">"She is my sunrise — every single morning."</div>
+  <svg class="skywrite-svg" viewBox="0 0 400 60">
+    <path class="draw-path" d="M10,50 Q50,10 100,40 Q150,5 200,35 Q250,0 300,30 Q350,10 390,25"/>
+  </svg>
+  <div class="skywrite-sub">sky-written for Shivani</div>
+</section>
+
+<!-- MESSAGES -->
+<section class="messages-section">
+  <div class="msg-card">
+    <div class="msg-icon">🌄</div>
+    <div class="msg-text">Every morning I wake up thinking of you. That is what a sunrise does — it makes you think of the most beautiful thing you know.</div>
+  </div>
+  <div class="msg-card">
+    <div class="msg-icon">⛰️</div>
+    <div class="msg-text">I have climbed every mountain of doubt, fear, and uncertainty. At the top of each one — I still chose you. Every time.</div>
+  </div>
+  <div class="msg-card">
+    <div class="msg-icon">🌅</div>
+    <div class="msg-text">The mountains are patient. They have seen a billion sunrises. I would wait a billion more — as long as you are the one rising.</div>
+  </div>
+</section>
+
+<!-- FINALE -->
+<section class="finale">
+  <div class="finale-text">
+    SHE IS MY SUNRISE<br>
+    EVERY SINGLE MORNING
+  </div>
+  <div class="finale-sub">— Sudeepta, at the summit</div>
+</section>
+
+<script>
+let phase = 0;
+const labels = [
+  'Dark before dawn — tap to begin',
+  'The mountain stirs...',
+  'A glow on the horizon',
+  'She rises...',
+  'Golden hour — she is here'
+];
+
+function advancePhase() {
+  if (phase >= 4) return;
+  phase++;
+
+  const sky = document.getElementById('sky');
+  const mtBack = document.getElementById('mtBack');
+  const mtFront = document.getElementById('mtFront');
+  const ground = document.getElementById('ground');
+  const sunWrap = document.getElementById('sunWrap');
+  const lightRays = document.getElementById('lightRays');
+  const label = document.getElementById('phaseLabel');
+  const tapHint = document.getElementById('tapHint');
+
+  // Remove previous phase classes
+  for (let i = 0; i <= 4; i++) {
+    sky.classList.remove('phase-' + i);
+    mtBack.classList.remove('phase-' + i);
+    mtFront.classList.remove('phase-' + i);
+    ground.classList.remove('phase-' + i);
+  }
+  sky.classList.add('phase-' + phase);
+  mtBack.classList.add('phase-' + phase);
+  mtFront.classList.add('phase-' + phase);
+  ground.classList.add('phase-' + phase);
+
+  label.textContent = labels[phase];
+
+  if (phase === 3) {
+    sunWrap.classList.add('risen');
+  }
+  if (phase === 4) {
+    lightRays.classList.add('show');
+    tapHint.style.opacity = '0';
+    label.style.opacity = '0';
+    // Auto-scroll to skywriting
+    setTimeout(() => {
+      document.querySelector('.skywrite-section').scrollIntoView({ behavior: 'smooth' });
+    }, 2500);
+  }
+}
+
+// Auto-start sequence
+setTimeout(() => advancePhase(), 1200);
+setTimeout(() => advancePhase(), 2800);
+setTimeout(() => advancePhase(), 4500);
+setTimeout(() => advancePhase(), 6500);
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

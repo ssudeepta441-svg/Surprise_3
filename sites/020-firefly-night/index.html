@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>For Shivani — Firefly Night</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;1,300;1,500&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: #020a02;
+    font-family: 'Lato', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #firefly-canvas {
+    position: fixed; inset: 0;
+    z-index: 1;
+    touch-action: none;
+  }
+
+  /* Meadow silhouette */
+  .meadow {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 25%;
+    background: #020a02;
+    clip-path: polygon(0% 100%, 0% 40%, 3% 20%, 6% 40%, 9% 15%, 12% 35%, 15% 10%, 18% 30%, 21% 50%, 24% 20%, 27% 42%, 30% 12%, 33% 35%, 36% 8%, 39% 28%, 42% 50%, 45% 18%, 48% 40%, 51% 15%, 54% 38%, 57% 5%, 60% 28%, 63% 45%, 66% 12%, 69% 35%, 72% 20%, 75% 42%, 78% 8%, 81% 32%, 84% 18%, 87% 40%, 90% 12%, 93% 35%, 96% 20%, 100% 40%, 100% 100%);
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  /* Top sky gradient */
+  .sky-bg {
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse at 50% 30%, #0f172a 0%, #020a02 60%);
+    z-index: 0;
+  }
+
+  /* Stars */
+  .stars-bg {
+    position: fixed; inset: 0;
+    z-index: 0;
+    background-image:
+      radial-gradient(circle, rgba(163,230,53,0.3) 0.5px, transparent 0.5px),
+      radial-gradient(circle, rgba(200,216,245,0.4) 0.5px, transparent 0.5px);
+    background-size: 90px 90px, 70px 70px;
+    background-position: 5px 10px, 40px 35px;
+  }
+
+  /* Counter */
+  .counter {
+    position: fixed;
+    top: 20px; right: 20px;
+    z-index: 20;
+    color: rgba(163,230,53,0.7);
+    font-size: 12px;
+    letter-spacing: 0.2em;
+  }
+
+  /* Hint */
+  .hint {
+    position: fixed;
+    bottom: 30%; left: 0; right: 0;
+    text-align: center;
+    z-index: 20;
+    color: rgba(163,230,53,0.5);
+    font-size: 12px;
+    letter-spacing: 0.25em;
+    animation: hintPulse 2.5s ease-in-out infinite;
+    pointer-events: none;
+    transition: opacity 0.5s;
+  }
+  @keyframes hintPulse { 0%,100%{opacity:0.2} 50%{opacity:0.7} }
+  .hint.hide { opacity: 0; }
+
+  /* Message overlay */
+  #msg-overlay {
+    position: fixed;
+    inset: 0; z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+    background: rgba(2,10,2,0.85);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s;
+  }
+  #msg-overlay.show { opacity: 1; pointer-events: auto; }
+  .msg-box {
+    max-width: 340px;
+    width: 100%;
+    text-align: center;
+    padding: 36px 28px;
+    border: 1px solid rgba(163,230,53,0.3);
+    border-radius: 12px;
+    background: rgba(15,23,42,0.95);
+    box-shadow: 0 0 60px rgba(132,204,22,0.2);
+  }
+  .msg-glow {
+    width: 50px; height: 50px;
+    border-radius: 50%;
+    margin: 0 auto 16px;
+    animation: glowPulse 2s ease-in-out infinite;
+  }
+  @keyframes glowPulse { 0%,100%{transform:scale(1);opacity:0.8} 50%{transform:scale(1.2);opacity:1} }
+  .msg-num {
+    font-size: 10px;
+    letter-spacing: 0.35em;
+    color: #84cc16;
+    margin-bottom: 10px;
+  }
+  .msg-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 20px;
+    color: #e0f7fa;
+    line-height: 1.8;
+    margin-bottom: 20px;
+  }
+  .msg-close {
+    background: transparent;
+    border: 1px solid rgba(163,230,53,0.4);
+    color: #84cc16;
+    padding: 9px 24px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 0.25em;
+    cursor: pointer;
+    font-family: 'Lato', sans-serif;
+  }
+
+  /* Final portrait overlay */
+  #final-overlay {
+    position: fixed;
+    inset: 0; z-index: 40;
+    background: #020a02;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.5s ease;
+    padding: 28px;
+  }
+  #final-overlay.show { opacity: 1; pointer-events: auto; }
+  .final-glow {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 40%, rgba(132,204,22,0.15) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .final-img {
+    width: min(220px, 60vw);
+    height: min(300px, 80vw);
+    object-fit: cover;
+    object-position: center top;
+    border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+    border: 3px solid rgba(132,204,22,0.4);
+    box-shadow: 0 0 0 15px rgba(132,204,22,0.08), 0 0 60px rgba(132,204,22,0.25);
+    position: relative;
+    z-index: 1;
+    animation: portraitGlow 3s ease-in-out infinite;
+  }
+  @keyframes portraitGlow {
+    0%,100% { box-shadow: 0 0 0 15px rgba(132,204,22,0.08), 0 0 60px rgba(132,204,22,0.2); }
+    50% { box-shadow: 0 0 0 25px rgba(132,204,22,0.12), 0 0 100px rgba(132,204,22,0.35); }
+  }
+  .final-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px;
+    color: #a3e635;
+    margin-top: 20px;
+    letter-spacing: 0.15em;
+    position: relative;
+    z-index: 1;
+    text-shadow: 0 0 20px rgba(163,230,53,0.5);
+  }
+  .final-msg {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 16px;
+    color: rgba(224,247,250,0.8);
+    text-align: center;
+    margin-top: 16px;
+    line-height: 1.8;
+    max-width: 320px;
+    position: relative;
+    z-index: 1;
+  }
+  .final-sub {
+    margin-top: 14px;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: rgba(132,204,22,0.6);
+    position: relative;
+    z-index: 1;
+  }
+  .final-tap {
+    margin-top: 30px;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    color: rgba(255,255,255,0.3);
+    position: relative;
+    z-index: 1;
+    animation: hintPulse 2.5s ease-in-out infinite;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="sky-bg"></div>
+<div class="stars-bg"></div>
+<canvas id="firefly-canvas"></canvas>
+<div class="meadow"></div>
+
+<div class="counter" id="counter">0 / 10</div>
+<div class="hint" id="hint">tap a firefly to catch it</div>
+
+<!-- Message overlay -->
+<div id="msg-overlay">
+  <div class="msg-box">
+    <div class="msg-glow" id="msgGlow"></div>
+    <div class="msg-num" id="msgNum">FIREFLY 1</div>
+    <div class="msg-text" id="msgText"></div>
+    <button class="msg-close" onclick="closeMsg()">release it</button>
+  </div>
+</div>
+
+<!-- Final portrait overlay -->
+<div id="final-overlay">
+  <div class="final-glow"></div>
+  <img class="final-img" src="../../image.jpg" alt="Shivani">
+  <div class="final-name">Shivani</div>
+  <div class="final-msg">"Each light is a reason I love you — there are more than I can count."</div>
+  <div class="final-sub">— Sudeepta, catching fireflies for you</div>
+  <div class="final-tap" onclick="document.getElementById('final-overlay').style.opacity='0'">tap to return to the meadow</div>
+</div>
+
+<script>
+const canvas = document.getElementById('firefly-canvas');
+const ctx = canvas.getContext('2d');
+let W = canvas.width = window.innerWidth;
+let H = canvas.height = window.innerHeight;
+window.addEventListener('resize', () => { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; });
+
+const MESSAGES = [
+  "You are kind in a world that forgets how.",
+  "Your laugh rewrites any bad day.",
+  "You see goodness in people — and because of that, they find it.",
+  "The way you care — quietly, completely — it undoes me.",
+  "You are home. Wherever you are is where I want to be.",
+  "You are brave in all the ways that matter.",
+  "Being with you feels like summer evenings that never end.",
+  "You make the ordinary feel like a gift.",
+  "I chose you. Every day. Without question.",
+  "Each light is a reason I love you — there are more than I can count."
+];
+
+const GLOW_COLORS = [
+  {r:132,g:204,b:22},
+  {r:163,g:230,b:53},
+  {r:250,g:204,b:21},
+  {r:132,g:204,b:22},
+  {r:217,g:249,b:157},
+  {r:163,g:230,b:53},
+  {r:250,g:204,b:21},
+  {r:132,g:204,b:22},
+  {r:163,g:230,b:53},
+  {r:250,g:204,b:21}
+];
+
+const meadowH = H * 0.25;
+
+const fireflies = [];
+let caughtCount = 0;
+let frameNum = 0;
+let activeMsgIdx = -1;
+
+for (let i = 0; i < 10; i++) {
+  fireflies.push({
+    x: W * (0.1 + Math.random() * 0.8),
+    y: H * (0.08 + Math.random() * 0.62),
+    vx: (Math.random() - 0.5) * 0.8,
+    vy: (Math.random() - 0.5) * 0.5,
+    blinkPhase: Math.random() * Math.PI * 2,
+    blinkSpeed: 0.03 + Math.random() * 0.03,
+    caught: false,
+    id: i,
+    color: GLOW_COLORS[i],
+    size: 3 + Math.random() * 2
+  });
+}
+
+// Ripple effects
+const ripples = [];
+
+function addRipple(x, y, color) {
+  ripples.push({ x, y, r: 0, maxR: 60, color });
+}
+
+function drawFirefly(f) {
+  if (f.caught) return;
+  const opacity = 0.4 + 0.6 * Math.abs(Math.sin(f.blinkPhase));
+  const { r, g, b } = f.color;
+
+  // Glow
+  const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.size * 8);
+  grad.addColorStop(0, `rgba(${r},${g},${b},${opacity * 0.7})`);
+  grad.addColorStop(0.4, `rgba(${r},${g},${b},${opacity * 0.3})`);
+  grad.addColorStop(1, 'transparent');
+  ctx.beginPath();
+  ctx.arc(f.x, f.y, f.size * 8, 0, Math.PI * 2);
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Core
+  ctx.beginPath();
+  ctx.arc(f.x, f.y, f.size, 0, Math.PI * 2);
+  ctx.fillStyle = `rgba(${r},${g},${b},${opacity})`;
+  ctx.fill();
+}
+
+function animate() {
+  frameNum++;
+  ctx.clearRect(0, 0, W, H);
+
+  // Ripples
+  for (let i = ripples.length - 1; i >= 0; i--) {
+    const rp = ripples[i];
+    rp.r += 2;
+    const op = 1 - rp.r / rp.maxR;
+    if (op <= 0) { ripples.splice(i, 1); continue; }
+    const { r, g, b } = rp.color;
+    ctx.beginPath();
+    ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(${r},${g},${b},${op * 0.8})`;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  fireflies.forEach(f => {
+    if (f.caught) return;
+    f.blinkPhase += f.blinkSpeed;
+    // Drift
+    f.x += f.vx + Math.sin(frameNum * 0.01 + f.id) * 0.3;
+    f.y += f.vy + Math.cos(frameNum * 0.008 + f.id * 1.3) * 0.2;
+    // Bounce off edges (keeping above meadow)
+    if (f.x < 20 || f.x > W - 20) f.vx *= -1;
+    if (f.y < 30 || f.y > H - meadowH - 20) f.vy *= -1;
+    drawFirefly(f);
+  });
+
+  requestAnimationFrame(animate);
+}
+animate();
+
+function findClosestFirefly(tx, ty) {
+  let closest = null, minDist = 60;
+  fireflies.forEach(f => {
+    if (f.caught) return;
+    const d = Math.hypot(f.x - tx, f.y - ty);
+    if (d < minDist) { minDist = d; closest = f; }
+  });
+  return closest;
+}
+
+function handleTap(e) {
+  e.preventDefault();
+  const touch = e.touches ? e.touches[0] : e;
+  const x = touch.clientX, y = touch.clientY;
+
+  const f = findClosestFirefly(x, y);
+  if (!f) return;
+
+  f.caught = true;
+  caughtCount++;
+  addRipple(f.x, f.y, f.color);
+
+  const isLast = caughtCount === 10;
+
+  document.getElementById('hint').classList.add('hide');
+  document.getElementById('counter').textContent = caughtCount + ' / 10';
+
+  if (isLast) {
+    // Show portrait
+    setTimeout(() => {
+      document.getElementById('final-overlay').classList.add('show');
+    }, 600);
+    return;
+  }
+
+  // Show message
+  const { r, g, b } = f.color;
+  const glowEl = document.getElementById('msgGlow');
+  glowEl.style.background = `radial-gradient(circle, rgba(${r},${g},${b},0.8) 0%, rgba(${r},${g},${b},0.3) 60%, transparent 100%)`;
+  document.getElementById('msgNum').textContent = 'FIREFLY ' + caughtCount;
+  document.getElementById('msgText').textContent = MESSAGES[f.id];
+  activeMsgIdx = f.id;
+  document.getElementById('msg-overlay').classList.add('show');
+}
+
+function closeMsg() {
+  document.getElementById('msg-overlay').classList.remove('show');
+}
+
+canvas.addEventListener('touchstart', handleTap, { passive: false });
+canvas.addEventListener('click', handleTap);
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

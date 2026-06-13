@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Sketch Reveal – Shivani</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,400;1,700&family=Caveat:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;1,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:none;}
+#scene{position:relative;width:100%;height:100%;background:#fffef5;overflow:hidden;}
+/* paper texture */
+#scene::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 28px,rgba(180,160,120,0.06) 29px),repeating-linear-gradient(90deg,transparent,transparent 28px,rgba(180,160,120,0.04) 29px);z-index:0;}
+#portrait{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;filter:grayscale(1) sepia(0.5) brightness(0.9);opacity:0;transition:opacity 2s ease, filter 2s ease;z-index:1;}
+#svg-layer{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;}
+#progress{position:absolute;top:6%;left:50%;transform:translateX(-50%);z-index:10;font-family:'Caveat',cursive;font-size:1.4rem;color:#2d2d2d;letter-spacing:0.05em;opacity:0;transition:opacity 0.5s;}
+#message{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);z-index:10;text-align:center;width:90%;opacity:0;transition:opacity 2s ease;pointer-events:none;}
+#message p{font-family:'Playfair Display',serif;font-style:italic;font-size:1.1rem;color:#2d2d2d;line-height:1.7;background:rgba(255,254,245,0.85);padding:1em 1.5em;border-radius:0.5em;border-left:3px solid #a08060;}
+#message .sub{font-family:'Caveat',cursive;font-size:1.1rem;color:#8a6040;margin-top:0.5em;display:block;}
+#tap-hint{position:absolute;bottom:20%;left:50%;transform:translateX(-50%);z-index:10;font-family:'Caveat',cursive;font-size:1.3rem;color:rgba(80,60,40,0.6);letter-spacing:0.08em;transition:opacity 0.5s;}
+</style>
+</head>
+<body>
+<div id="scene">
+  <img id="portrait" src="../../image.jpg" alt="Shivani" crossorigin="anonymous">
+  <svg id="svg-layer" viewBox="0 0 100 178" preserveAspectRatio="xMidYMid slice"></svg>
+  <div id="progress">Drawing... 0%</div>
+  <div id="tap-hint">Tap to begin drawing</div>
+  <div id="message">
+    <p>"Drawn from memory. From love.<br>From 1000 moments of seeing your face."</p>
+    <span class="sub">— Sudeepta</span>
+  </div>
+</div>
+<script>
+const portrait = document.getElementById('portrait');
+const svgLayer = document.getElementById('svg-layer');
+const progressEl = document.getElementById('progress');
+const messageEl = document.getElementById('message');
+const tapHint = document.getElementById('tap-hint');
+
+// Portrait sketch paths (simplified human portrait shapes)
+const sketchPaths = [
+  // outer head shape
+  "M 50,8 C 38,8 28,15 25,27 C 22,38 21,48 22,58 C 23,68 26,78 32,85 C 36,90 42,94 50,95 C 58,94 64,90 68,85 C 74,78 77,68 78,58 C 79,48 78,38 75,27 C 72,15 62,8 50,8 Z",
+  // left eye brow
+  "M 34,35 C 36,32 39,31 42,31 C 45,31 47,32 48,34",
+  // right eye brow
+  "M 52,34 C 53,32 55,31 58,31 C 61,31 64,32 66,35",
+  // left eye
+  "M 35,40 C 37,38 40,37 43,37 C 46,37 48,38 49,40 C 48,42 46,43 43,43 C 40,43 37,42 35,40 Z",
+  // left pupil
+  "M 40,40 C 40,38 44,38 44,40 C 44,42 40,42 40,40 Z",
+  // right eye
+  "M 51,40 C 52,38 55,37 58,37 C 61,37 63,38 65,40 C 63,42 61,43 58,43 C 55,43 52,42 51,40 Z",
+  // right pupil
+  "M 56,40 C 56,38 60,38 60,40 C 60,42 56,42 56,40 Z",
+  // nose bridge
+  "M 50,43 C 49,48 48,53 47,57",
+  // nose
+  "M 47,57 C 45,59 43,60 42,60 C 43,62 46,63 50,63 C 54,63 57,62 58,60 C 57,60 55,59 53,57",
+  // upper lip
+  "M 42,68 C 44,65 47,63 50,63 C 53,63 56,65 58,68 C 55,66 52,65 50,65 C 48,65 45,66 42,68 Z",
+  // lower lip
+  "M 42,68 C 44,72 47,74 50,74 C 53,74 56,72 58,68",
+  // chin
+  "M 42,74 C 43,80 46,84 50,86 C 54,84 57,80 58,74",
+  // left cheek
+  "M 25,55 C 25,60 27,65 30,68 C 33,63 32,55 30,50",
+  // right cheek
+  "M 75,55 C 75,60 73,65 70,68 C 67,63 68,55 70,50",
+  // hair top
+  "M 25,27 C 28,15 38,7 50,6 C 62,7 72,15 75,27 C 70,20 62,15 50,15 C 38,15 30,20 25,27 Z",
+  // hair left side
+  "M 25,27 C 22,35 20,50 20,65 C 20,75 22,82 25,87 C 22,80 20,70 18,60 C 16,50 18,38 22,28",
+  // hair right side
+  "M 75,27 C 78,35 80,50 80,65 C 80,75 78,82 75,87 C 78,80 80,70 82,60 C 84,50 82,38 78,28",
+  // neck left
+  "M 42,95 C 40,100 39,108 40,115",
+  // neck right
+  "M 58,95 C 60,100 61,108 60,115",
+  // shoulders
+  "M 40,115 C 30,118 15,125 5,135 C 10,130 20,125 32,120",
+  "M 60,115 C 70,118 85,125 95,135 C 90,130 80,125 68,120",
+  // collar
+  "M 40,115 C 44,120 47,125 50,127 C 53,125 56,120 60,115",
+  // ear left
+  "M 25,50 C 22,50 20,53 20,57 C 20,61 22,64 25,63",
+  // ear right
+  "M 75,50 C 78,50 80,53 80,57 C 80,61 78,64 75,63",
+  // hair detail lines
+  "M 35,15 C 33,20 31,28 30,35",
+  "M 42,12 C 41,18 40,25 40,32",
+  "M 50,10 C 50,16 50,23 50,30",
+  "M 58,12 C 59,18 60,25 60,32",
+  "M 65,15 C 67,20 69,28 70,35",
+  // smile lines
+  "M 36,72 C 37,75 38,76 40,76",
+  "M 64,72 C 63,75 62,76 60,76",
+];
+
+let currentPath = 0;
+let animating = false;
+let started = false;
+
+function setPathLength(path) {
+  const len = path.getTotalLength();
+  path.style.strokeDasharray = len;
+  path.style.strokeDashoffset = len;
+  return len;
+}
+
+function buildSVGPaths() {
+  sketchPaths.forEach((d, i) => {
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', d);
+    // slightly imperfect: tiny random transform
+    const jitter = (Math.random() - 0.5) * 0.4;
+    const jitter2 = (Math.random() - 0.5) * 0.4;
+    path.setAttribute('transform', `translate(${jitter},${jitter2})`);
+    path.style.fill = 'none';
+    path.style.stroke = '#2d2d2d';
+    path.style.strokeWidth = (0.4 + Math.random() * 0.3).toFixed(2);
+    path.style.strokeLinecap = 'round';
+    path.style.strokeLinejoin = 'round';
+    path.style.opacity = (0.7 + Math.random() * 0.3).toFixed(2);
+    const len = setPathLength(path);
+    svgLayer.appendChild(path);
+  });
+}
+
+buildSVGPaths();
+const svgPaths = Array.from(svgLayer.querySelectorAll('path'));
+
+function animatePath(index, callback) {
+  if (index >= svgPaths.length) { callback && callback(); return; }
+  const path = svgPaths[index];
+  const len = parseFloat(path.style.strokeDasharray);
+  const duration = Math.max(300, len * 8);
+  path.style.transition = `stroke-dashoffset ${duration}ms linear`;
+  requestAnimationFrame(() => {
+    path.style.strokeDashoffset = '0';
+  });
+  setTimeout(() => {
+    currentPath = index + 1;
+    const pct = Math.round((currentPath / svgPaths.length) * 100);
+    progressEl.textContent = `Drawing... ${pct}%`;
+    progressEl.style.opacity = '1';
+    callback && callback();
+  }, duration + 50);
+}
+
+function runAnimation() {
+  if (animating) return;
+  animating = true;
+  tapHint.style.opacity = '0';
+  portrait.style.opacity = '0.15';
+
+  let i = 0;
+  function next() {
+    if (i >= svgPaths.length) {
+      // all drawn
+      setTimeout(() => {
+        portrait.style.filter = 'grayscale(0) sepia(0) brightness(1)';
+        portrait.style.opacity = '1';
+        svgPaths.forEach(p => { p.style.opacity = '0.15'; });
+        progressEl.textContent = 'Drawing complete.';
+        setTimeout(() => {
+          progressEl.style.opacity = '0';
+          messageEl.style.opacity = '1';
+        }, 1500);
+      }, 800);
+      return;
+    }
+    animatePath(i, () => { i++; next(); });
+  }
+  next();
+}
+
+document.addEventListener('click', () => { if (!started) { started = true; runAnimation(); } });
+document.addEventListener('touchstart', () => { if (!started) { started = true; runAnimation(); } }, { passive: true });
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>12 Frames — Shivani</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@300;400;500;600;700;800;900&family=Bebas+Neue&family=Caveat:wght@400;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #000;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  /* ── Stage ── */
+  .stage {
+    position: fixed; inset: 0; overflow: hidden;
+  }
+
+  /* ── Frame ── */
+  .frame {
+    position: absolute; inset: 0;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.5s ease;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .frame.active { opacity: 1; pointer-events: all; }
+
+  /* Portrait treatments */
+  .portrait-layer {
+    position: absolute; inset: 0; overflow: hidden;
+  }
+  .portrait-layer img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: center top;
+  }
+
+  /* ── Per-frame styles ── */
+
+  /* F1: Deep pink — centered portrait, white text overlay */
+  .f1 { background: #d63384; }
+  .f1 .portrait-layer img { opacity: 0.55; mix-blend-mode: luminosity; }
+  .f1 .portrait-layer::after { content:''; position:absolute;inset:0;background:linear-gradient(to bottom, rgba(214,51,132,0.4), rgba(214,51,132,0.7)); }
+
+  /* F2: Midnight blue — split layout, portrait left column */
+  .f2 { background: #0d1b3e; }
+  .f2 .portrait-layer { right: 40%; }
+  .f2 .portrait-layer img { opacity: 0.7; filter: saturate(0.6) contrast(1.1); }
+  .f2 .portrait-layer::after { content:''; position:absolute;inset:0;background:linear-gradient(to right, transparent 60%, #0d1b3e 100%); }
+
+  /* F3: Forest green — portrait with green grade */
+  .f3 { background: #0d3320; }
+  .f3 .portrait-layer img { opacity: 0.5; filter: hue-rotate(80deg) saturate(0.5); }
+  .f3 .portrait-layer::after { content:''; position:absolute;inset:0;background:rgba(13,51,32,0.45); }
+
+  /* F4: Warm cream — full portrait, minimal overlay */
+  .f4 { background: #faf3e8; }
+  .f4 .portrait-layer img { opacity: 0.85; filter: sepia(0.2) contrast(1.05); }
+  .f4 .portrait-layer::after { content:''; position:absolute;inset:0;background:linear-gradient(to bottom, rgba(250,243,232,0.1), rgba(250,243,232,0.5) 100%); }
+
+  /* F5: Pure black — portrait small, centered, white border */
+  .f5 { background: #000; }
+  .f5 .portrait-layer { inset: 15% 20%; border: 2px solid rgba(255,255,255,0.3); }
+  .f5 .portrait-layer img { filter: grayscale(100%) contrast(1.2); }
+
+  /* F6: Coral — diagonal clip */
+  .f6 { background: #ff6b6b; }
+  .f6 .portrait-layer img { opacity: 0.5; mix-blend-mode: multiply; }
+  .f6 .portrait-layer::after { content:''; position:absolute;inset:0;background:linear-gradient(135deg, transparent 40%, rgba(255,107,107,0.8) 100%); }
+
+  /* F7: Lavender — portrait with purple grade */
+  .f7 { background: #7b6fd4; }
+  .f7 .portrait-layer img { opacity: 0.45; filter: hue-rotate(200deg) saturate(0.7); }
+  .f7 .portrait-layer::after { content:''; position:absolute;inset:0;background:rgba(123,111,212,0.4); }
+
+  /* F8: Gold — portrait with warm overlay */
+  .f8 { background: #c9a240; }
+  .f8 .portrait-layer img { opacity: 0.55; filter: sepia(0.5) saturate(1.2); }
+  .f8 .portrait-layer::after { content:''; position:absolute;inset:0;background:rgba(180,130,0,0.35); }
+
+  /* F9: Slate — portrait with cool gray */
+  .f9 { background: #3d4f6b; }
+  .f9 .portrait-layer img { opacity: 0.5; filter: grayscale(50%) contrast(1.1); }
+  .f9 .portrait-layer::after { content:''; position:absolute;inset:0;background:rgba(61,79,107,0.45); }
+
+  /* F10: Crimson — portrait with red grade */
+  .f10 { background: #9b1c1c; }
+  .f10 .portrait-layer img { opacity: 0.5; filter: saturate(0.7) contrast(1.1); }
+  .f10 .portrait-layer::after { content:''; position:absolute;inset:0;background:rgba(155,28,28,0.45); }
+
+  /* F11: White — high key portrait */
+  .f11 { background: #ffffff; }
+  .f11 .portrait-layer img { opacity: 0.35; filter: contrast(0.9) brightness(1.2); }
+  .f11 .portrait-layer::after { content:''; position:absolute;inset:0;background:rgba(255,255,255,0.4); }
+
+  /* F12: Grand finale gradient */
+  .f12 { background: linear-gradient(135deg, #fc5c7d, #6a82fb); }
+  .f12 .portrait-layer img { opacity: 0.45; mix-blend-mode: soft-light; }
+  .f12 .portrait-layer::after { content:''; position:absolute;inset:0;background:transparent; }
+
+  /* ── Text elements ── */
+  .frame-text {
+    position: relative; z-index: 10;
+    pointer-events: none;
+    width: 100%; padding: 0 24px;
+  }
+
+  /* Text style A: Big centered */
+  .text-big-center {
+    text-align: center;
+  }
+  .text-big-center .main-line {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 11vw, 56px);
+    font-weight: 900; color: #fff;
+    line-height: 1.1; font-style: italic;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.3);
+  }
+  .text-big-center .sub-line {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(11px, 3.5vw, 14px);
+    font-weight: 400; color: rgba(255,255,255,0.75);
+    letter-spacing: 4px; text-transform: uppercase;
+    margin-top: 12px;
+  }
+
+  /* Text style B: Bottom left */
+  .text-bottom-left {
+    position: absolute; bottom: 16vh; left: 24px; right: 24px; z-index:10;
+  }
+  .text-bottom-left .main-line {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(36px, 12vw, 64px);
+    color: #fff; letter-spacing: 3px; line-height: 1;
+  }
+  .text-bottom-left .sub-line {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(12px, 3.8vw, 15px); color: rgba(255,255,255,0.7);
+    margin-top: 8px; line-height: 1.5;
+  }
+
+  /* Text style C: Handwritten centered */
+  .text-hand-center {
+    text-align: center;
+  }
+  .text-hand-center .main-line {
+    font-family: 'Caveat', cursive;
+    font-size: clamp(32px, 11vw, 52px); font-weight: 700;
+    color: #fff; line-height: 1.2;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.2);
+  }
+
+  /* Text style D: Full screen, tiny text center */
+  .text-minimal-center {
+    text-align: center;
+  }
+  .text-minimal-center .main-line {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(11px, 3.5vw, 14px); font-weight: 300;
+    color: rgba(255,255,255,0.8); letter-spacing: 6px; text-transform: uppercase;
+    line-height: 2;
+  }
+
+  /* Text style E: Dark on light (frame 4, 11) */
+  .text-dark .main-line {
+    color: #1a1410 !important;
+    text-shadow: none !important;
+  }
+  .text-dark .sub-line { color: rgba(0,0,0,0.55) !important; }
+
+  /* Text style F: Right aligned */
+  .text-right {
+    text-align: right;
+    position: absolute; right: 24px; top: 50%; transform: translateY(-50%); left: 50%; z-index:10;
+  }
+  .text-right .main-line {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(18px, 6vw, 28px); font-weight: 800;
+    color: #fff; line-height: 1.3;
+  }
+  .text-right .sub-line {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(12px, 4vw, 16px); font-style: italic;
+    color: rgba(255,255,255,0.7); margin-top: 10px; line-height: 1.5;
+  }
+
+  /* ── FINALE elements (F12) ── */
+  .finale-overlay {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    z-index: 20; text-align: center; padding: 0 28px;
+    gap: 16px;
+  }
+  .finale-heart {
+    font-size: 72px;
+    animation: heartFinale 1.4s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px rgba(255,255,255,0.5));
+  }
+  @keyframes heartFinale {
+    0%,100% { transform: scale(1); }
+    14% { transform: scale(1.18); }
+    28% { transform: scale(1); }
+    42% { transform: scale(1.1); }
+    56% { transform: scale(1); }
+  }
+  .finale-text-main {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 9.5vw, 44px);
+    font-weight: 900; font-style: italic; color: #fff;
+    line-height: 1.2; text-shadow: 0 2px 20px rgba(0,0,0,0.2);
+  }
+  .finale-text-sub {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(13px, 4vw, 16px); font-weight: 400;
+    color: rgba(255,255,255,0.85); line-height: 1.6;
+  }
+  .finale-from {
+    font-family: 'Caveat', cursive;
+    font-size: clamp(16px, 5vw, 22px); color: rgba(255,255,255,0.7);
+    margin-top: 8px;
+  }
+
+  /* ── HUD overlays ── */
+  /* Frame counter */
+  .frame-counter {
+    position: fixed; top: 20px; right: 16px; z-index: 500;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.6);
+    letter-spacing: 2px; pointer-events: none;
+    text-shadow: 0 1px 6px rgba(0,0,0,0.5);
+    background: rgba(0,0,0,0.25); padding: 4px 10px; border-radius: 20px;
+  }
+
+  /* Progress bar */
+  .progress-bar-wrap {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+    height: 3px; background: rgba(255,255,255,0.15);
+    pointer-events: none;
+  }
+  .progress-bar-fill {
+    height: 100%; width: 0%; background: rgba(255,255,255,0.7);
+    transition: width 0.05s linear;
+    box-shadow: 0 0 8px rgba(255,255,255,0.4);
+  }
+
+  /* Pause indicator */
+  .pause-icon {
+    position: fixed; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 600; pointer-events: none;
+    opacity: 0; transition: opacity 0.3s;
+    background: rgba(0,0,0,0.4); border-radius: 50%;
+    width: 60px; height: 60px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; color: rgba(255,255,255,0.8);
+    backdrop-filter: blur(4px);
+  }
+  .pause-icon.show { opacity: 1; }
+
+  /* Tap hint */
+  .tap-hint-hud {
+    position: fixed; bottom: 18px; left: 50%;
+    transform: translateX(-50%);
+    z-index: 500; pointer-events: none;
+    font-family: 'Inter', sans-serif;
+    font-size: 10px; color: rgba(255,255,255,0.4);
+    letter-spacing: 3px; text-transform: uppercase;
+    white-space: nowrap;
+    animation: hintFade 3s ease 1.5s both;
+  }
+  @keyframes hintFade {
+    0%,60% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HUD -->
+<div class="progress-bar-wrap">
+  <div class="progress-bar-fill" id="progressFill"></div>
+</div>
+<div class="frame-counter" id="frameCounter">01 / 12</div>
+<div class="pause-icon" id="pauseIcon">⏸</div>
+<div class="tap-hint-hud">Tap to pause</div>
+
+<div class="stage" id="stage">
+
+  <!-- FRAME 1: Deep pink -->
+  <div class="frame f1 active" id="frame-0">
+    <div class="portrait-layer"><img src="../../image.jpg" alt="Shivani"></div>
+    <div class="frame-text text-big-center">
+      <div class="main-line">Beautiful</div>
+      <div class="sub-line">in every version of every day</div>
+    </div>
+  </div>
+
+  <!-- FRAME 2: Midnight blue -->
+  <div class="frame f2" id="frame-1">
+    <div class="portrait-layer"><img src="../../image.jpg" alt="Shivani"></div>
+    <div class="text-right">
+      <div class="main-line">She fills<br>the quiet<br>moments.</div>
+      <div class="sub-line">Even when she's not there.</div>
+    </div>
+  </div>
+
+  <!-- FRAME 3: Forest green -->
+  <div class="frame f3" id="frame-2">
+    <div class="portrait-layer"><img src="../../image.jpg" alt="Shivani"></div>
+    <div class="frame-text text-hand-center">
+      <div class="main-line">She makes<br>everything<br>greener.</div>
+    </div>
+  </div>
+
+  <!-- FRAME 4: Warm cream -->
+  <div class="frame f4" id="frame-3">
+    <div class="portrait-layer"><img src="../../image.jpg" alt="Shivani"></div>
+    <div class="frame-text text-big-center text-dark">
+      <div class="main-line">Warmth</div>
+      <div class="sub-line">she is the definition of it</div>
+    </div>
+  </div>
+
+  <!-- FRAME 5: Pure black -->
+  <div class="frame f5" id="frame-4">
+    <div class="portrait-layer"><img src="../../image.jpg" alt="Shivani"></div>
+    <div class="frame-text text-minimal-center">
+      <div class="main-line">Everything stands still<br>when she laughs.</div>
+    </div>
+  </div>
+
+  <!-- FRAME 6: Coral -->
+  <div class="frame f6" id="frame-5">
+    <div class="portrait-layer"><img src="../../image.jpg" alt="Shivani"></div>
+    <div class="text-bottom-left">
+      <div class="main-line">Alive.</div>
+      <div class="sub-line">That's how she makes you feel.</div>
+    </div>
+  </div>
+
+  <!-- FRAME 7: Lavender -->
+  <div class="frame f7" id="frame-6">
+    <div class="portrait-layer"><img src="../../image.jpg" alt="Shivani"></div>
+    <div class="frame-text text-big-center">
+      <div class="main-line">Dreaming<br>of her</div>
+      <div class="sub-line">even when I'm wide awake</div>
+    </div>
+  </div>
+
+  <!-- FRAME 8: Gold -->
+  <div class="frame f8" id="frame-7">
+    <div class="portrait-layer"><img src="../../image.jpg" alt="Shivani"></div>
+    <div class="frame-text text-big-center">
+      <div class="main-line" style="font-family:'Bebas Neue',sans-serif;font-size:clamp(48px,16vw,80px);letter-spacing:4px;font-style:normal;">GOLD</div>
+      <div class="sub-line">She is rarer than all of it.</div>
+    </div>
+  </div>
+
+  <!-- FRAME 9: Slate -->
+  <div class="frame f9" id="frame-8">
+    <div class="portrait-layer"><img src="../../image.jpg" alt="Shivani"></div>
+    <div class="frame-text text-minimal-center">
+      <div class="main-line">Steady.<br>Kind.<br>Everything I need.</div>
+    </div>
+  </div>
+
+  <!-- FRAME 10: Crimson -->
+  <div class="frame f10" id="frame-9">
+    <div class="portrait-layer"><img src="../../image.jpg" alt="Shivani"></div>
+    <div class="frame-text text-big-center">
+      <div class="main-line">Every time.</div>
+      <div class="sub-line">I would choose her every single time.</div>
+    </div>
+  </div>
+
+  <!-- FRAME 11: White -->
+  <div class="frame f11" id="frame-10">
+    <div class="portrait-layer"><img src="../../image.jpg" alt="Shivani"></div>
+    <div class="frame-text text-big-center text-dark">
+      <div class="main-line">Shivani.</div>
+      <div class="sub-line" style="color:rgba(0,0,0,0.4);">just her name is enough.</div>
+    </div>
+  </div>
+
+  <!-- FRAME 12: Grand finale gradient -->
+  <div class="frame f12" id="frame-11">
+    <div class="portrait-layer"><img src="../../image.jpg" alt="Shivani"></div>
+    <div class="finale-overlay">
+      <div class="finale-heart">💕</div>
+      <div class="finale-text-main">And I'd choose you<br>in every one.</div>
+      <div class="finale-text-sub">In every frame. In every universe.<br>In every version of this story.</div>
+      <div class="finale-from">— with everything, Sudeepta</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const TOTAL = 12;
+  const FRAME_DURATION = 3000;
+
+  const frames = document.querySelectorAll('.frame');
+  const counter = document.getElementById('frameCounter');
+  const progressFill = document.getElementById('progressFill');
+  const pauseIcon = document.getElementById('pauseIcon');
+
+  let current = 0;
+  let paused = false;
+  let timer = null;
+  let elapsed = 0;
+  let startTime = null;
+  let progressTimer = null;
+
+  function showFrame(idx) {
+    frames[current].classList.remove('active');
+    current = idx % TOTAL;
+    frames[current].classList.add('active');
+    counter.textContent = String(current + 1).padStart(2,'0') + ' / ' + String(TOTAL).padStart(2,'0');
+  }
+
+  function startProgress() {
+    clearInterval(progressTimer);
+    startTime = Date.now() - elapsed;
+    progressTimer = setInterval(() => {
+      if (paused) return;
+      const now = Date.now();
+      elapsed = now - startTime;
+      const pct = Math.min(100, (elapsed / FRAME_DURATION) * 100);
+      progressFill.style.width = pct + '%';
+      if (elapsed >= FRAME_DURATION) {
+        clearInterval(progressTimer);
+        progressFill.style.width = '0%';
+        elapsed = 0;
+        showFrame(current + 1);
+        startProgress();
+      }
+    }, 30);
+  }
+
+  // Start
+  startProgress();
+
+  // Tap to pause/unpause
+  document.getElementById('stage').addEventListener('click', () => {
+    paused = !paused;
+    pauseIcon.classList.toggle('show', paused);
+    if (!paused) {
+      // Resume — adjust startTime
+      startTime = Date.now() - elapsed;
+    }
+  });
+
+  // Prevent default scroll
+  document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

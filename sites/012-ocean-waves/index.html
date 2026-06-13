@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>For Shivani — Ocean Waves</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; min-height: 100vh;
+    background: #0a4a6e;
+    font-family: 'Lato', sans-serif;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: pan-y;
+  }
+
+  /* HERO — Beach Scene */
+  .hero {
+    position: relative;
+    width: 100%;
+    height: 100svh;
+    overflow: hidden;
+  }
+  .hero-img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    z-index: 1;
+  }
+  .hero-sky {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg,
+      #0a4a6e 0%, #1a6b8a 20%, #ff7043 55%, #ff8a65 70%, #fff8e1 85%, #e0f7fa 100%);
+    opacity: 0.82;
+    z-index: 2;
+  }
+  .glow-ring {
+    position: absolute;
+    top: 30%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,112,67,0.5) 0%, rgba(255,138,101,0.2) 50%, transparent 70%);
+    z-index: 3;
+    animation: glowPulse 3s ease-in-out infinite;
+  }
+  @keyframes glowPulse { 0%,100%{transform:translate(-50%,-50%) scale(1)} 50%{transform:translate(-50%,-50%) scale(1.12)} }
+
+  /* Wave SVG */
+  .wave-container {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 120px;
+    z-index: 5;
+    overflow: hidden;
+  }
+  .wave-svg { width: 200%; height: 100%; animation: waveMove 6s linear infinite; }
+  @keyframes waveMove { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+  .wave-svg2 { animation-duration: 9s; opacity: 0.6; animation-direction: reverse; }
+  .wave-svg3 { animation-duration: 4s; opacity: 0.4; }
+
+  .hero-text {
+    position: absolute;
+    top: 50%;
+    left: 50%; transform: translate(-50%, -50%);
+    z-index: 6;
+    text-align: center;
+    color: #fff;
+  }
+  .hero-title { font-family: 'Playfair Display', serif; font-size: 42px; font-weight: 400; text-shadow: 0 2px 20px rgba(10,74,110,0.6); }
+  .hero-sub { font-size: 13px; letter-spacing: 0.3em; opacity: 0.85; margin-top: 8px; }
+  .hero-hint { font-size: 11px; letter-spacing: 0.25em; opacity: 0.65; margin-top: 24px; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:0.35} 50%{opacity:0.8} }
+
+  /* BOTTLES SECTION */
+  .bottles-section {
+    background: linear-gradient(180deg, #0a4a6e 0%, #083550 100%);
+    padding: 60px 24px 80px;
+  }
+  .section-label {
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 0.35em;
+    color: #e0f7fa;
+    opacity: 0.7;
+    margin-bottom: 40px;
+    text-transform: uppercase;
+  }
+  .bottles-row {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+    flex-wrap: wrap;
+    max-width: 480px;
+    margin: 0 auto 60px;
+  }
+
+  /* CSS Bottle */
+  .bottle-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    animation: bottleBob 3s ease-in-out infinite;
+  }
+  .bottle-wrap:nth-child(2) { animation-delay: -1s; }
+  .bottle-wrap:nth-child(3) { animation-delay: -2s; }
+  @keyframes bottleBob {
+    0%,100%{ transform: translateY(0) rotate(-3deg) }
+    50%{ transform: translateY(-12px) rotate(3deg) }
+  }
+  .bottle-wrap.opened { animation: none; }
+
+  .bottle {
+    position: relative;
+    width: 52px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .bottle-cork {
+    width: 16px; height: 14px;
+    background: #b5835a;
+    border-radius: 3px 3px 0 0;
+    position: relative;
+    z-index: 2;
+    transition: transform 0.5s cubic-bezier(0.34,1.56,0.64,1), opacity 0.4s;
+  }
+  .bottle-neck {
+    width: 18px; height: 24px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.3) 0%, rgba(150,230,220,0.7) 40%, rgba(100,200,190,0.8) 100%);
+    border-radius: 2px;
+  }
+  .bottle-body {
+    width: 48px; height: 70px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.2) 0%, rgba(130,210,200,0.6) 30%, rgba(80,190,180,0.75) 70%, rgba(60,160,150,0.6) 100%);
+    border-radius: 8px 8px 12px 12px;
+    border: 1px solid rgba(255,255,255,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .bottle-label {
+    width: 32px; height: 40px;
+    background: rgba(255,248,225,0.9);
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    border: 1px solid rgba(255,138,101,0.5);
+  }
+  .bottle-num {
+    font-size: 10px;
+    color: #e0f7fa;
+    margin-top: 8px;
+    letter-spacing: 0.2em;
+    opacity: 0.7;
+  }
+
+  /* Message reveal */
+  .bottle-message {
+    max-width: 340px;
+    margin: 0 auto 40px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+    pointer-events: none;
+  }
+  .bottle-message.visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .message-scroll {
+    background: #fff8e1;
+    border: 1px solid rgba(255,112,67,0.3);
+    border-radius: 6px;
+    padding: 24px 22px;
+    position: relative;
+  }
+  .message-scroll::before, .message-scroll::after {
+    content: '';
+    display: block;
+    height: 12px;
+    background: linear-gradient(90deg, #d4a96a, #f5d9a8, #d4a96a);
+    border-radius: 4px;
+    margin: 0 -22px;
+  }
+  .message-scroll::before { margin-bottom: 16px; }
+  .message-scroll::after { margin-top: 16px; }
+  .msg-text {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 17px;
+    color: #0a4a6e;
+    line-height: 1.8;
+    text-align: center;
+  }
+  .msg-from {
+    text-align: right;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: #ff7043;
+    margin-top: 12px;
+  }
+
+  /* SHORE LETTER */
+  .shore-section {
+    background: #fff8e1;
+    padding: 60px 24px 80px;
+  }
+  .shore-title {
+    text-align: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: #0a4a6e;
+    margin-bottom: 8px;
+  }
+  .shore-divider {
+    width: 60px; height: 2px;
+    background: linear-gradient(90deg, transparent, #ff7043, transparent);
+    margin: 0 auto 32px;
+  }
+  .shore-letter {
+    max-width: 420px;
+    margin: 0 auto;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 16px;
+    line-height: 2;
+    color: #0a4a6e;
+    text-align: center;
+  }
+  .shore-sig {
+    text-align: center;
+    margin-top: 28px;
+    font-size: 22px;
+    font-family: 'Playfair Display', serif;
+    color: #ff7043;
+  }
+  .wave-bottom {
+    margin-top: 40px;
+    overflow: hidden;
+    line-height: 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <img class="hero-img" src="../../image.jpg" alt="Shivani">
+  <div class="hero-sky"></div>
+  <div class="glow-ring"></div>
+
+  <!-- Waves -->
+  <div class="wave-container">
+    <svg class="wave-svg" viewBox="0 0 1440 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,60 C240,100 480,20 720,60 C960,100 1200,20 1440,60 L1440,120 L0,120 Z" fill="rgba(10,74,110,0.8)"/>
+      <path d="M1440,60 C1200,100 960,20 720,60 C480,100 240,20 0,60 L0,120 L1440,120 Z" fill="rgba(10,74,110,0.8)"/>
+    </svg>
+    <svg class="wave-svg wave-svg2" viewBox="0 0 1440 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="position:absolute;bottom:0;left:0;right:0;">
+      <path d="M0,40 C360,80 720,0 1080,40 C1260,60 1380,30 1440,40 L1440,120 L0,120 Z" fill="rgba(224,247,250,0.4)"/>
+      <path d="M1440,40 C1080,80 720,0 360,40 C180,60 60,30 0,40 L0,120 L1440,120 Z" fill="rgba(224,247,250,0.4)"/>
+    </svg>
+  </div>
+
+  <div class="hero-text">
+    <div class="hero-title">Shivani</div>
+    <div class="hero-sub">message in a bottle</div>
+    <div class="hero-hint">scroll down ↓</div>
+  </div>
+</section>
+
+<!-- BOTTLES -->
+<section class="bottles-section">
+  <div class="section-label">Three Bottles Washed Ashore</div>
+
+  <div class="bottles-row">
+    <div class="bottle-wrap" id="bwrap1" onclick="uncork(1)">
+      <div class="bottle">
+        <div class="bottle-cork" id="cork1"></div>
+        <div class="bottle-neck"></div>
+        <div class="bottle-body">
+          <div class="bottle-label">💌</div>
+        </div>
+      </div>
+      <div class="bottle-num">I</div>
+    </div>
+    <div class="bottle-wrap" id="bwrap2" onclick="uncork(2)">
+      <div class="bottle">
+        <div class="bottle-cork" id="cork2"></div>
+        <div class="bottle-neck"></div>
+        <div class="bottle-body">
+          <div class="bottle-label">🌊</div>
+        </div>
+      </div>
+      <div class="bottle-num">II</div>
+    </div>
+    <div class="bottle-wrap" id="bwrap3" onclick="uncork(3)">
+      <div class="bottle">
+        <div class="bottle-cork" id="cork3"></div>
+        <div class="bottle-neck"></div>
+        <div class="bottle-body">
+          <div class="bottle-label">❤️</div>
+        </div>
+      </div>
+      <div class="bottle-num">III</div>
+    </div>
+  </div>
+
+  <div class="bottle-message" id="msg1">
+    <div class="message-scroll">
+      <p class="msg-text">"You are my tide — I always return to you."</p>
+      <div class="msg-from">— found drifting, miles from shore</div>
+    </div>
+  </div>
+  <div class="bottle-message" id="msg2">
+    <div class="message-scroll">
+      <p class="msg-text">"Lost at sea until I found you. Now every current leads me home."</p>
+      <div class="msg-from">— sealed with hope</div>
+    </div>
+  </div>
+  <div class="bottle-message" id="msg3">
+    <div class="message-scroll">
+      <p class="msg-text">"Message delivered: all my love — every wave, every shore, every tide."</p>
+      <div class="msg-from">— Sudeepta</div>
+    </div>
+  </div>
+</section>
+
+<!-- SHORE LETTER -->
+<section class="shore-section">
+  <div class="shore-title">A Letter From The Shore</div>
+  <div class="shore-divider"></div>
+  <div class="shore-letter">
+    The ocean knows something I've always felt:<br>
+    no matter how far the water travels,<br>
+    it returns.<br><br>
+    I am the ocean.<br>
+    You are the shore.<br>
+    And I will keep returning to you<br>
+    in every life, in every form,<br>
+    until the sea runs dry.<br><br>
+    Which is to say — never.
+  </div>
+  <div class="shore-sig">— Sudeepta 🌊</div>
+</section>
+
+<script>
+const msgs = {1: false, 2: false, 3: false};
+
+function uncork(n) {
+  if (msgs[n]) return;
+  msgs[n] = true;
+
+  const wrap = document.getElementById('bwrap' + n);
+  const cork = document.getElementById('cork' + n);
+  const msg = document.getElementById('msg' + n);
+
+  wrap.classList.add('opened');
+  cork.style.transform = 'translateY(-30px) rotate(30deg)';
+  cork.style.opacity = '0';
+
+  setTimeout(() => {
+    msg.classList.add('visible');
+    msg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 400);
+}
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

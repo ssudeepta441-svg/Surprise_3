@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Stardust — You</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lato:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#000;overflow:hidden;width:100vw;height:100vh;-webkit-tap-highlight-color:transparent;touch-action:none;font-family:'Lato',sans-serif;}
+#main-canvas{position:absolute;inset:0;z-index:5;}
+#off-canvas{display:none;}
+#ui{position:absolute;inset:0;z-index:10;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:60px;}
+#assemble-btn{pointer-events:all;padding:14px 40px;background:linear-gradient(90deg,rgba(255,100,150,0.15),rgba(100,100,255,0.15));border:1px solid rgba(255,255,255,0.2);border-radius:30px;color:rgba(255,255,255,0.8);font-family:'Cinzel',serif;font-size:14px;letter-spacing:3px;cursor:pointer;text-transform:uppercase;transition:all 0.3s;backdrop-filter:blur(4px);}
+#assemble-btn:active{transform:scale(0.97);}
+#assemble-btn.hidden{opacity:0;pointer-events:none;}
+#msg-overlay{position:absolute;top:30px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;opacity:0;transition:opacity 1.2s;max-width:90vw;}
+#msg-overlay.show{opacity:1;}
+#msg-text{font-family:'Cinzel',serif;font-size:14px;color:#fff;letter-spacing:1px;text-shadow:0 0 20px rgba(255,200,150,0.8);line-height:1.7;padding:0 20px;}
+#progress-ring{position:absolute;bottom:115px;left:50%;transform:translateX(-50%);pointer-events:none;}
+#final-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;opacity:0;transition:opacity 2s;pointer-events:none;}
+#final-msg.show{opacity:1;pointer-events:all;}
+#final-text{font-family:'Cinzel',serif;font-size:14px;color:#fff;text-align:center;padding:20px;letter-spacing:1px;line-height:1.8;text-shadow:0 0 20px rgba(255,200,150,0.9);max-width:320px;background:rgba(0,0,0,0.7);border-radius:16px;border:1px solid rgba(255,200,150,0.2);}
+#love-btn{margin-top:16px;padding:12px 32px;background:linear-gradient(90deg,rgba(255,100,150,0.3),rgba(200,100,255,0.3));border:1px solid rgba(255,200,150,0.4);border-radius:25px;color:rgba(255,255,255,0.9);font-size:13px;cursor:pointer;letter-spacing:2px;font-family:'Cinzel',serif;pointer-events:all;}
+</style>
+</head>
+<body>
+<canvas id="off-canvas"></canvas>
+<canvas id="main-canvas"></canvas>
+<div id="ui">
+  <div id="msg-overlay">
+    <div id="msg-text"></div>
+  </div>
+  <div id="progress-ring">
+    <svg id="prog-svg" width="60" height="60" style="opacity:0.6;">
+      <circle cx="30" cy="30" r="24" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="3"/>
+      <circle id="prog-circle" cx="30" cy="30" r="24" fill="none" stroke="#f5c842" stroke-width="3" stroke-dasharray="150.8" stroke-dashoffset="150.8" stroke-linecap="round" transform="rotate(-90 30 30)"/>
+    </svg>
+  </div>
+  <button id="assemble-btn" onclick="startAssemble()">Assemble</button>
+  <div id="final-msg">
+    <div id="final-text">
+      "We are all stardust —<br>but you are the most beautiful<br>arrangement of it<br>I have ever seen."<br><br>
+      I love you, Shivani.
+    </div>
+    <button id="love-btn" onclick="document.getElementById('final-msg').style.opacity='0.3'">I love you too</button>
+  </div>
+</div>
+<script>
+const W=window.innerWidth,H=window.innerHeight;
+const offC=document.getElementById('off-canvas');
+const mc=document.getElementById('main-canvas');
+mc.width=W;mc.height=H;
+
+// Determine particle canvas size (portrait sized, centered)
+const PW=Math.min(W*0.75,280);
+const PH=PW*1.4;
+const PX=(W-PW)/2;
+const PY=(H-PH)/2;
+
+offC.width=PW;offC.height=PH;
+const offCtx=offC.getContext('2d');
+const ctx=mc.getContext('2d');
+
+const progressCircle=document.getElementById('prog-circle');
+const circumference=150.8;
+
+// Messages at assembly milestones
+const milestoneMessages=[
+  {pct:0.25,text:"Finding you\namong the stardust..."},
+  {pct:0.5,text:"You're taking\nshape, like you\nalways do..."},
+  {pct:0.75,text:"Almost there —\nyou're beautiful\nbeyond words."},
+  {pct:1.0,text:"There you are.\nThere you are."},
+];
+
+let particles=[];
+let assembling=false;
+let started=false;
+let completionPct=0;
+let milestonesShown=new Set();
+let frameCount=0;
+const msgEl=document.getElementById('msg-text');
+const msgOverlay=document.getElementById('msg-overlay');
+
+const img=new Image();
+img.crossOrigin='anonymous';
+img.src='../../image.jpg';
+img.onload=initParticles;
+img.onerror=initParticlesFallback;
+
+function initParticles(){
+  offCtx.drawImage(img,0,0,PW,PH);
+  let imageData;
+  try{imageData=offCtx.getImageData(0,0,PW,PH);}
+  catch(e){initParticlesFallback();return;}
+  const data=imageData.data;
+  const step=4;
+  for(let y=0;y<PH;y+=step){
+    for(let x=0;x<PW;x+=step){
+      const idx=(y*PW+x)*4;
+      const r=data[idx],g=data[idx+1],b=data[idx+2],a=data[idx+3];
+      if(a<30)continue;
+      const brightness=(r+g+b)/3;
+      if(brightness<15)continue;
+      particles.push({
+        tx:PX+x,ty:PY+y,
+        x:Math.random()*W,y:Math.random()*H,
+        vx:0,vy:0,
+        r:Math.random()*1.5+0.8,
+        color:`rgb(${r},${g},${b})`,
+        arrived:false,
+        speed:0.04+Math.random()*0.03
+      });
+    }
+  }
+  // Limit particles for performance
+  if(particles.length>3000){
+    const skip=Math.ceil(particles.length/3000);
+    particles=particles.filter((_,i)=>i%skip===0);
+  }
+  animate();
+}
+
+function initParticlesFallback(){
+  // Fallback: create particles with warm skin/dark hair colors
+  const colors=['#d4956a','#c07850','#a05830','#2a1a0a','#1a0a04','#e8b090','#f0c090'];
+  for(let y=0;y<PH;y+=4){
+    for(let x=0;x<PW;x+=4){
+      const topHalf=y<PH*0.35;
+      const c=topHalf?colors[Math.floor(Math.random()*colors.length)]:colors[Math.floor(Math.random()*4)];
+      particles.push({
+        tx:PX+x,ty:PY+y,
+        x:Math.random()*W,y:Math.random()*H,
+        vx:0,vy:0,
+        r:Math.random()*1.5+0.8,
+        color:c,arrived:false,
+        speed:0.04+Math.random()*0.03
+      });
+    }
+  }
+  if(particles.length>2500)particles=particles.filter((_,i)=>i%Math.ceil(particles.length/2500)===0);
+  animate();
+}
+
+function startAssemble(){
+  if(started)return;
+  started=true;
+  assembling=true;
+  document.getElementById('assemble-btn').classList.add('hidden');
+}
+
+function animate(){
+  requestAnimationFrame(animate);
+  frameCount++;
+  ctx.clearRect(0,0,W,H);
+
+  // Soft background glow
+  const grad=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*0.6);
+  grad.addColorStop(0,'rgba(80,20,40,0.08)');
+  grad.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=grad;
+  ctx.fillRect(0,0,W,H);
+
+  let arrivedCount=0;
+  particles.forEach(p=>{
+    if(assembling&&!p.arrived){
+      p.x+=(p.tx-p.x)*p.speed;
+      p.y+=(p.ty-p.y)*p.speed;
+      if(Math.abs(p.x-p.tx)<1&&Math.abs(p.y-p.ty)<1){p.x=p.tx;p.y=p.ty;p.arrived=true;}
+    }
+    if(p.arrived)arrivedCount++;
+    // Random drift before assembling
+    if(!assembling){
+      p.x+=Math.sin(frameCount*0.01+p.ty*0.005)*0.3;
+      p.y+=Math.cos(frameCount*0.008+p.tx*0.004)*0.3;
+      p.x=Math.max(0,Math.min(W,p.x));
+      p.y=Math.max(0,Math.min(H,p.y));
+    }
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=p.color;
+    ctx.globalAlpha=p.arrived?0.9:0.6;
+    ctx.fill();
+    ctx.globalAlpha=1;
+  });
+
+  if(assembling&&particles.length>0){
+    const pct=arrivedCount/particles.length;
+    completionPct=pct;
+
+    // Progress ring
+    const offset=circumference-(circumference*pct);
+    progressCircle.style.strokeDashoffset=offset;
+
+    // Milestone messages
+    milestoneMessages.forEach(m=>{
+      if(pct>=m.pct&&!milestonesShown.has(m.pct)){
+        milestonesShown.add(m.pct);
+        showMessage(m.text);
+        if(m.pct>=1.0){
+          setTimeout(showFinal,1500);
+          document.getElementById('prog-svg').style.opacity='0';
+        }
+      }
+    });
+  }
+}
+
+function showMessage(text){
+  msgEl.textContent=text;
+  msgOverlay.classList.add('show');
+  setTimeout(()=>msgOverlay.classList.remove('show'),2500);
+}
+
+function showFinal(){
+  document.getElementById('final-msg').classList.add('show');
+}
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

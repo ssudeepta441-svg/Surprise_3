@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, maximum-scale=1, user-scalable=no">
+<title>Sudeepta's Homepage 4 Shivani!!! :)</title>
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{
+  background:#000;
+  color:#ff00ff;
+  font-family:'Comic Neue','Comic Sans MS',cursive;
+  overflow-x:hidden;
+  min-height:100vh;
+}
+/* Rainbow text */
+.rainbow span:nth-child(1){color:#ff0000;}
+.rainbow span:nth-child(2){color:#ff6600;}
+.rainbow span:nth-child(3){color:#ffff00;}
+.rainbow span:nth-child(4){color:#00ff00;}
+.rainbow span:nth-child(5){color:#00ffff;}
+.rainbow span:nth-child(6){color:#0088ff;}
+.rainbow span:nth-child(7){color:#ff00ff;}
+.rainbow span:nth-child(8){color:#ff0000;}
+.rainbow span:nth-child(9){color:#ff6600;}
+.rainbow span:nth-child(10){color:#ffff00;}
+.rainbow span:nth-child(11){color:#00ff00;}
+.rainbow span:nth-child(12){color:#00ffff;}
+.rainbow span:nth-child(13){color:#0088ff;}
+.rainbow span:nth-child(14){color:#ff00ff;}
+.rainbow span:nth-child(15){color:#ff0000;}
+.rainbow span:nth-child(16){color:#ff6600;}
+.rainbow span:nth-child(17){color:#ffff00;}
+.rainbow span:nth-child(18){color:#00ff00;}
+.rainbow span:nth-child(19){color:#00ffff;}
+.rainbow span:nth-child(20){color:#0088ff;}
+
+/* Blink animation */
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+.blink{animation:blink 1s infinite;}
+
+/* Sparkle animation */
+@keyframes sparkle{0%{opacity:1;transform:scale(1);}50%{opacity:0.5;transform:scale(1.3);}100%{opacity:1;transform:scale(1);}}
+.sparkle{display:inline-block;animation:sparkle 0.8s infinite;}
+
+/* Construction animation */
+@keyframes constructBob{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
+.construct-anim{display:inline-block;animation:constructBob 0.5s infinite;}
+
+/* Neon glow */
+.neon-magenta{
+  color:#ff00ff;
+  text-shadow:0 0 5px #ff00ff,0 0 10px #ff00ff,0 0 20px #ff00ff,0 0 40px #ff00ff;
+}
+.neon-cyan{
+  color:#00ffff;
+  text-shadow:0 0 5px #00ffff,0 0 10px #00ffff,0 0 20px #00ffff;
+}
+.neon-yellow{
+  color:#ffff00;
+  text-shadow:0 0 5px #ffff00,0 0 10px #ffff00;
+}
+.neon-orange{
+  color:#ff6600;
+  text-shadow:0 0 5px #ff6600,0 0 10px #ff6600;
+}
+
+/* Navigation bar */
+.navbar{
+  background:#1a0033;
+  border-top:3px solid #ff00ff;
+  border-bottom:3px solid #ff00ff;
+  padding:8px 0;
+  text-align:center;
+}
+.navbar a{
+  color:#ffff00;
+  text-decoration:none;
+  font-weight:bold;
+  font-size:14px;
+  padding:0 12px;
+  border-right:1px solid #ff00ff;
+  text-shadow:0 0 5px #ffff00;
+}
+.navbar a:last-child{border-right:none;}
+.navbar a:hover{color:#ff00ff;text-shadow:0 0 10px #ff00ff;}
+
+/* HR dividers */
+hr.neon{
+  border:none;
+  height:3px;
+  background:linear-gradient(90deg,transparent,#ff00ff,#00ffff,#ff00ff,transparent);
+  margin:15px 0;
+  box-shadow:0 0 8px #ff00ff;
+}
+hr.star-divider{
+  border:none;
+  height:20px;
+  background:transparent;
+  text-align:center;
+  display:block;
+  margin:10px 0;
+  position:relative;
+}
+
+.star-div{
+  text-align:center;
+  font-size:16px;
+  letter-spacing:6px;
+  color:#ffff00;
+  text-shadow:0 0 5px #ffff00;
+  margin:10px 0;
+}
+
+/* Main wrapper */
+.main-wrap{
+  max-width:600px;
+  margin:0 auto;
+  padding:10px;
+}
+
+/* Welcome header */
+.welcome-header{
+  text-align:center;
+  background:#0a0014;
+  border:3px solid #ff00ff;
+  box-shadow:0 0 20px #ff00ff, inset 0 0 20px rgba(255,0,255,0.1);
+  padding:20px 10px;
+  margin:10px 0;
+}
+.site-title{
+  font-size:clamp(16px,5vw,26px);
+  font-weight:bold;
+  letter-spacing:2px;
+  line-height:1.4;
+}
+.under-construction{
+  margin:10px 0;
+  font-size:clamp(14px,4vw,18px);
+  font-weight:bold;
+}
+
+/* Portrait section */
+.portrait-box{
+  text-align:center;
+  margin:15px 0;
+  border:4px double #00ffff;
+  padding:10px;
+  background:#050010;
+  box-shadow:0 0 15px #00ffff;
+}
+.portrait-box img{
+  width:180px;
+  height:240px;
+  object-fit:cover;
+  object-position:center top;
+  border:3px solid #ff00ff;
+  display:block;
+  margin:0 auto;
+  box-shadow:0 0 15px #ff00ff;
+}
+.portrait-caption{
+  font-size:12px;
+  color:#ff6600;
+  margin-top:8px;
+  text-shadow:0 0 5px #ff6600;
+  font-style:italic;
+}
+
+/* Visitor counter */
+.visitor-counter{
+  border:3px solid #ffff00;
+  padding:10px;
+  text-align:center;
+  background:#0a0800;
+  box-shadow:0 0 10px #ffff00;
+  margin:15px 0;
+  font-size:clamp(12px,3.5vw,15px);
+}
+.counter-digits{
+  font-size:clamp(20px,6vw,32px);
+  font-weight:bold;
+  color:#ff6600;
+  letter-spacing:4px;
+  text-shadow:0 0 10px #ff6600;
+  font-family:monospace;
+}
+.visitor-heart{
+  color:#ff00ff;
+  font-size:14px;
+  margin-top:5px;
+  font-style:italic;
+}
+
+/* Section headers */
+.section-hdr{
+  font-size:clamp(16px,5vw,22px);
+  font-weight:bold;
+  text-align:center;
+  background:#1a0033;
+  border:2px solid #00ffff;
+  padding:8px;
+  margin:20px 0 10px;
+  letter-spacing:3px;
+  box-shadow:0 0 10px #00ffff;
+}
+
+/* About section */
+.about-text{
+  background:#050010;
+  border:2px solid #ff00ff;
+  padding:15px;
+  font-size:clamp(12px,3.5vw,14px);
+  line-height:1.8;
+  color:#ff00ff;
+  letter-spacing:0.5px;
+}
+.about-text p{margin-bottom:10px;}
+
+/* Gallery section - table based */
+.gallery-table{
+  width:100%;
+  border-collapse:collapse;
+  border:2px solid #ff6600;
+}
+.gallery-table td{
+  border:1px solid #ff6600;
+  padding:8px;
+  text-align:center;
+  vertical-align:middle;
+  background:#0a0500;
+  font-size:clamp(12px,3.5vw,14px);
+}
+.gallery-item{
+  padding:8px;
+}
+.gallery-emoji{
+  font-size:clamp(28px,8vw,40px);
+  display:block;
+  margin-bottom:5px;
+}
+.gallery-label{
+  color:#ffff00;
+  font-size:clamp(10px,3vw,12px);
+  text-shadow:0 0 5px #ffff00;
+}
+
+/* Guestbook */
+.guestbook{
+  background:#050010;
+  border:2px solid #ff6600;
+  padding:10px;
+  margin:10px 0;
+}
+.guestbook-entry{
+  border-bottom:1px dashed #ff00ff;
+  padding:8px 0;
+  font-size:clamp(11px,3.3vw,13px);
+}
+.guestbook-entry:last-child{border-bottom:none;}
+.entry-name{color:#00ffff;font-weight:bold;}
+.entry-date{color:#888;font-size:11px;}
+.entry-msg{color:#ff00ff;margin-top:3px;}
+.entry-hearts{color:#ff00ff;font-size:14px;}
+
+/* Guestbook form */
+.gb-form{
+  margin-top:10px;
+  background:#0a0014;
+  padding:10px;
+  border:1px dashed #ff00ff;
+}
+.gb-form input,.gb-form textarea{
+  width:100%;
+  background:#000;
+  border:1px solid #ff00ff;
+  color:#ff00ff;
+  font-family:'Comic Neue','Comic Sans MS',cursive;
+  padding:5px;
+  margin:4px 0;
+  font-size:13px;
+}
+.gb-form textarea{height:60px;resize:none;}
+.gb-btn{
+  background:#ff00ff;
+  color:#000;
+  border:none;
+  padding:6px 16px;
+  font-family:'Comic Neue','Comic Sans MS',cursive;
+  font-weight:bold;
+  cursor:pointer;
+  font-size:13px;
+  margin-top:5px;
+  box-shadow:0 0 10px #ff00ff;
+}
+
+/* Links section */
+.links-list{
+  list-style:none;
+  padding:0;
+}
+.links-list li{
+  padding:10px 8px;
+  border-bottom:1px dashed #00ffff;
+  font-size:clamp(12px,3.5vw,14px);
+}
+.links-list a{
+  color:#00ffff;
+  text-decoration:none;
+  text-shadow:0 0 5px #00ffff;
+}
+.links-list a:hover{color:#ff00ff;}
+.link-desc{color:#888;font-size:11px;margin-top:3px;}
+
+/* Footer */
+.footer{
+  text-align:center;
+  padding:20px 10px;
+  border-top:3px solid #ff00ff;
+  margin-top:20px;
+  font-size:clamp(10px,3vw,12px);
+}
+.best-viewed{
+  color:#888;
+  font-size:11px;
+  margin-top:8px;
+}
+
+/* Scrolling marquee fallback styling */
+marquee{
+  color:#00ffff;
+  font-weight:bold;
+  font-size:clamp(12px,3.5vw,15px);
+  padding:5px 0;
+}
+
+/* Hit counter animation */
+@keyframes countUp{
+  0%{content:"000000";}
+  100%{content:"000001";}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP MARQUEE -->
+<marquee behavior="scroll" direction="left" scrollamount="4" style="background:#1a0033;padding:4px 0;border-bottom:2px solid #ff00ff;">
+  ★★★ WELCOME TO SUDEEPTA'S HOMEPAGE ★★★ MADE WITH LOVE 4 SHIVANI ★★★ BEST VIEWED IN 800x600 ★★★ NETSCAPE NAVIGATOR 4.0 ★★★ PLEASE SIGN MY GUESTBOOK ★★★ U R VISITOR #000001 ★★★
+</marquee>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="#about">About</a>
+  <a href="#gallery">Gallery</a>
+  <a href="#guestbook">Guestbook</a>
+  <a href="#links">Links</a>
+</nav>
+
+<div class="main-wrap">
+
+  <!-- WELCOME HEADER -->
+  <div class="welcome-header">
+    <div class="site-title neon-magenta">✨ Welcome to ✨</div>
+    <div class="site-title rainbow" style="margin:8px 0;">
+      <span>S</span><span>u</span><span>d</span><span>e</span><span>e</span><span>p</span><span>t</span><span>a</span><span>'</span><span>s</span>
+      <span> </span><span>H</span><span>o</span><span>m</span><span>e</span><span>p</span><span>a</span><span>g</span><span>e</span><span>!</span>
+    </div>
+    <div class="site-title neon-cyan">4 Shivani 💕</div>
+
+    <div class="under-construction">
+      <span class="construct-anim">🚧</span>
+      <span class="neon-yellow blink"> UNDER CONSTRUCTION </span>
+      <span class="construct-anim">🚧</span>
+    </div>
+
+    <div style="font-size:12px;color:#888;margin-top:8px;">
+      Last updated: ??? / Still always updating my love for u / Hits: ∞
+    </div>
+  </div>
+
+  <!-- VISITOR COUNTER -->
+  <div class="visitor-counter">
+    <div style="color:#ffff00;font-weight:bold;margin-bottom:5px;letter-spacing:2px;">★ VISITOR COUNTER ★</div>
+    <div class="counter-digits" id="counterDigits">000001</div>
+    <div class="visitor-heart blink">
+      💕 You are visitor #000001 — You are ALWAYS visitor #1 to my heart 💕
+    </div>
+  </div>
+
+  <hr class="neon">
+  <div class="star-div">✦ ★ ✦ ★ ✦ ★ ✦ ★ ✦ ★ ✦</div>
+  <hr class="neon">
+
+  <!-- ABOUT SECTION -->
+  <div id="about">
+    <div class="section-hdr neon-cyan">⭐ ABOUT THIS PAGE ⭐</div>
+
+    <div class="portrait-box">
+      <img src="../../image.jpg" alt="Shivani">
+      <div class="portrait-caption">✨ The Most Beautiful Person On The Internet ✨</div>
+    </div>
+
+    <div class="about-text">
+      <p>
+        <span class="neon-magenta">heyyy!!</span> welcome 2 my kewl webpage!! my name is
+        <span class="neon-cyan">Sudeepta</span> n i made this site
+        4 the most special person in the whole world —
+        <span class="neon-yellow">Shivani!!!</span> 💖
+      </p>
+      <p>
+        this site is dedikated 2 her bcuz she is literally
+        <span class="rainbow"><span>t</span><span>h</span><span>e</span><span> </span><span>b</span><span>e</span><span>s</span><span>t</span></span>
+        n i want the whole internet 2 kno it!! 🌐
+      </p>
+      <p>
+        <span class="neon-orange">FAVE THINGS:</span> her smile ⭐ her laugh ⭐ her everything ⭐
+      </p>
+      <p>
+        <span class="blink neon-magenta">★ SHE IS MY HOMEPAGE. MY START PAGE. MY EVERYTHING. ★</span>
+      </p>
+      <p style="color:#888;font-size:11px;">
+        browser req: a heart that is open / plug-ins: love installed ✓ / java: feelings enabled ✓
+      </p>
+    </div>
+  </div>
+
+  <div class="star-div">✦ ★ ✦ ★ ✦ ★ ✦ ★ ✦ ★ ✦</div>
+
+  <!-- GALLERY SECTION -->
+  <div id="gallery">
+    <div class="section-hdr neon-orange">🖼️ MY GALLERY 🖼️</div>
+
+    <table class="gallery-table">
+      <tr>
+        <td class="gallery-item">
+          <span class="gallery-emoji sparkle">💖</span>
+          <div class="gallery-label">My Heart</div>
+        </td>
+        <td class="gallery-item">
+          <span class="gallery-emoji sparkle">🌟</span>
+          <div class="gallery-label">Her Smile</div>
+        </td>
+        <td class="gallery-item">
+          <span class="gallery-emoji sparkle">🦋</span>
+          <div class="gallery-label">Her Laugh</div>
+        </td>
+      </tr>
+      <tr>
+        <td class="gallery-item">
+          <span class="gallery-emoji sparkle">🌸</span>
+          <div class="gallery-label">Her Grace</div>
+        </td>
+        <td class="gallery-item">
+          <span class="gallery-emoji sparkle">💫</span>
+          <div class="gallery-label">Our Moments</div>
+        </td>
+        <td class="gallery-item">
+          <span class="gallery-emoji sparkle">🎵</span>
+          <div class="gallery-label">Our Songs</div>
+        </td>
+      </tr>
+    </table>
+
+    <div style="text-align:center;margin-top:10px;font-size:11px;color:#888;">
+      [more pix cumming soon!! stay tuned!! bookmark this page!!!]
+    </div>
+  </div>
+
+  <hr class="neon">
+
+  <!-- GUESTBOOK SECTION -->
+  <div id="guestbook">
+    <div class="section-hdr neon-magenta">📝 GUESTBOOK 📝</div>
+    <div style="text-align:center;font-size:12px;color:#888;margin-bottom:10px;">
+      please sign!! it means so much 2 me!! 💖
+    </div>
+
+    <div class="guestbook">
+      <div class="guestbook-entry">
+        <div><span class="entry-name">admin</span> <span class="entry-date">| 01/01/1996 | 11:11pm</span></div>
+        <div class="entry-msg">u 2 r cute 😊 best page on the net!!!</div>
+        <div class="entry-hearts">♥♥♥</div>
+      </div>
+      <div class="guestbook-entry">
+        <div><span class="entry-name">webmaster</span> <span class="entry-date">| 02/14/1996 | 12:00am</span></div>
+        <div class="entry-msg">thx 4 visiting!!! this is so sweet omg</div>
+        <div class="entry-hearts">♥♥♥♥♥</div>
+      </div>
+      <div class="guestbook-entry">
+        <div><span class="entry-name">geocities_fan</span> <span class="entry-date">| 03/22/1996 | 08:23pm</span></div>
+        <div class="entry-msg">awwww i wish sum1 made a site 4 me!!! shivani is so lucky!!!</div>
+        <div class="entry-hearts">♥♥</div>
+      </div>
+      <div class="guestbook-entry">
+        <div><span class="entry-name">internet_explorer</span> <span class="entry-date">| 04/07/1996 | 03:45pm</span></div>
+        <div class="entry-msg">best use of html ive ever seen. 10/10 would bookmark again</div>
+        <div class="entry-hearts">♥♥♥♥</div>
+      </div>
+      <div id="gb-entries"></div>
+    </div>
+
+    <div class="gb-form">
+      <div style="color:#ffff00;font-weight:bold;margin-bottom:8px;font-size:13px;">✍️ Sign the Guestbook!!</div>
+      <input type="text" id="gb-name" placeholder="ur name/handle" maxlength="20">
+      <textarea id="gb-msg" placeholder="leave a sweet message!! (keep it kewl)"></textarea>
+      <button class="gb-btn" onclick="signGuestbook()">💾 SIGN IT!!</button>
+    </div>
+  </div>
+
+  <div class="star-div">✦ ★ ✦ ★ ✦ ★ ✦ ★ ✦ ★ ✦</div>
+
+  <!-- LINKS SECTION -->
+  <div id="links">
+    <div class="section-hdr neon-yellow">🔗 MY FAVE WEBSITES 🔗</div>
+
+    <ul class="links-list">
+      <li>
+        <a href="#">❤️ Shivani's Heart ❤️</a>
+        <div class="link-desc">the most beautiful place on the internet. go visit NOW.</div>
+      </li>
+      <li>
+        <a href="#">💖 Sudeepta &amp; Shivani Forever 💖</a>
+        <div class="link-desc">our love story. chapter 1 of infinity.</div>
+      </li>
+      <li>
+        <a href="#">🌟 The Shivani Fan Club 🌟</a>
+        <div class="link-desc">founded by: Sudeepta. members: Sudeepta. president: Sudeepta. 4ever.</div>
+      </li>
+      <li>
+        <a href="#">🎵 Songs That Make Me Think Of Her 🎵</a>
+        <div class="link-desc">aka: every song. literally every single one.</div>
+      </li>
+      <li>
+        <a href="#">✨ My Other Fave Page ✨</a>
+        <div class="link-desc">just kidding. there is no other page. this is the only page that matters.</div>
+      </li>
+    </ul>
+
+    <div style="text-align:center;margin-top:15px;font-size:13px;color:#ff00ff;text-shadow:0 0 5px #ff00ff;">
+      <span class="blink">⬆️ all links lead back 2 her ⬆️</span>
+    </div>
+  </div>
+
+  <hr class="neon">
+
+  <!-- BOTTOM MARQUEE -->
+  <marquee behavior="scroll" direction="right" scrollamount="3" style="background:#0a0014;padding:4px 0;border:1px solid #00ffff;margin:10px 0;">
+    💕 SHIVANI IS THE BEST 💕 MADE WITH ❤️ BY SUDEEPTA 💕 NO HOTLINKING PLZ 💕 THIS SITE IS BEST VIEWED WITH LOVE 💕
+  </marquee>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="neon-magenta" style="font-size:14px;font-weight:bold;">
+      ★ Sudeepta's Homepage 4 Shivani ★
+    </div>
+    <div style="color:#00ffff;margin:8px 0;font-size:13px;">
+      Est. 1996 (in my heart) — Running since: always
+    </div>
+    <div style="color:#ff6600;font-size:12px;">
+      © Sudeepta Productions — All Rights Reserved — Shivani Gets Everything Tho
+    </div>
+    <div class="best-viewed">
+      Best viewed in: ❤️ Netscape Navigator 4.0 ❤️ | Resolution: 800×600 | Colors: True Love
+    </div>
+    <div style="margin-top:12px;font-size:11px;color:#555;">
+      This site is powered by: pure feelings &amp; dial-up internet
+    </div>
+
+    <div style="margin-top:15px;">
+      <a href="#" style="margin:0 5px;">
+        <img src="https://via.placeholder.com/88x31/ff00ff/000000?text=SHIVANI" alt="Shivani button"
+          style="image-rendering:pixelated;border:1px solid #ff00ff;" onerror="this.style.display='none'">
+      </a>
+    </div>
+
+    <div style="margin-top:10px;" class="rainbow">
+      <span>I</span><span> </span><span>L</span><span>O</span><span>V</span><span>E</span>
+      <span> </span><span>Y</span><span>O</span><span>U</span>
+      <span> </span><span>S</span><span>H</span><span>I</span><span>V</span><span>A</span><span>N</span><span>I</span>
+      <span>!</span><span>!</span>
+    </div>
+  </div>
+
+</div><!-- end main-wrap -->
+
+<!-- BOTTOM MARQUEE 2 -->
+<marquee behavior="scroll" direction="left" scrollamount="5" style="background:#1a0033;padding:4px 0;border-top:2px solid #ff00ff;margin-top:5px;">
+  🌟 come back soon!! 🌟 bookmark this page!! 🌟 tell ur frenz!! 🌟 shivani is the best!! 🌟 sudeepta loves her 4ever!! 🌟
+</marquee>
+
+<script>
+// Visitor counter fun
+let count = 1;
+const el = document.getElementById('counterDigits');
+function animateCounter(){
+  setTimeout(()=>{
+    el.textContent = String(count).padStart(6,'0');
+  },1200);
+}
+animateCounter();
+
+// Guestbook sign
+function signGuestbook(){
+  const name = document.getElementById('gb-name').value.trim();
+  const msg = document.getElementById('gb-msg').value.trim();
+  if(!name||!msg){alert('plz fill in both fields!! ty!!');return;}
+  const now = new Date();
+  const dateStr = `${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')}/${now.getFullYear()}`;
+  const container = document.getElementById('gb-entries');
+  const entry = document.createElement('div');
+  entry.className = 'guestbook-entry';
+  entry.innerHTML = `
+    <div><span class="entry-name">${escapeHtml(name)}</span> <span class="entry-date">| ${dateStr} | just now</span></div>
+    <div class="entry-msg">${escapeHtml(msg)}</div>
+    <div class="entry-hearts">♥♥♥</div>
+  `;
+  container.appendChild(entry);
+  document.getElementById('gb-name').value = '';
+  document.getElementById('gb-msg').value = '';
+  alert('ty 4 signing!! u r so kewl!! 💖');
+}
+function escapeHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

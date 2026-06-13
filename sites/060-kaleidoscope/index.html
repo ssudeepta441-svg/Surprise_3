@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Kaleidoscope — Shivani</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Montserrat:wght@300;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  width:100vw;height:100vh;
+  background:#000;
+  overflow:hidden;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+#kaleCanvas{
+  position:fixed;
+  top:0;left:0;
+  z-index:1;
+  cursor:pointer;
+}
+
+/* Portrait reveal */
+.portrait-reveal{
+  position:fixed;
+  inset:0;
+  z-index:10;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  background:rgba(0,0,0,0);
+  opacity:0;
+  transition:opacity 1.2s;
+  pointer-events:none;
+  gap:20px;
+}
+
+.portrait-reveal.show{
+  opacity:1;
+  pointer-events:all;
+  background:rgba(0,0,0,0.7);
+}
+
+.portrait-reveal img{
+  width:min(240px,60vw);
+  height:min(320px,80vw);
+  object-fit:cover;
+  object-position:center top;
+  display:block;
+  border-radius:12px;
+  border:2px solid rgba(255,255,255,0.3);
+  box-shadow:0 0 30px rgba(200,100,255,0.4);
+  transform:scale(0.9);
+  transition:transform 1.2s cubic-bezier(0.175,0.885,0.32,1.275);
+}
+
+.portrait-reveal.show img{
+  transform:scale(1);
+}
+
+.portrait-msg{
+  font-family:'Playfair Display',serif;
+  font-style:italic;
+  color:#fff;
+  font-size:clamp(0.9rem,4vw,1.3rem);
+  text-align:center;
+  max-width:min(300px,80vw);
+  line-height:1.6;
+  text-shadow:0 0 20px rgba(200,100,255,0.6);
+  padding:0 20px;
+  opacity:0;
+  transition:opacity 0.8s 0.6s;
+}
+
+.portrait-reveal.show .portrait-msg{opacity:1;}
+
+.return-hint{
+  font-family:'Montserrat',sans-serif;
+  font-size:0.65rem;
+  letter-spacing:3px;
+  color:rgba(255,255,255,0.4);
+  text-transform:uppercase;
+  opacity:0;
+  transition:opacity 0.8s 1.2s;
+}
+
+.portrait-reveal.show .return-hint{opacity:1;}
+
+/* Speed indicator */
+.speed-hint{
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:20;
+  font-family:'Montserrat',sans-serif;
+  font-size:0.6rem;
+  letter-spacing:3px;
+  color:rgba(255,255,255,0.4);
+  text-transform:uppercase;
+  animation:hintFade 3s 1.5s forwards;
+  opacity:0;
+  pointer-events:none;
+  white-space:nowrap;
+}
+
+@keyframes hintFade{
+  0%{opacity:0;}10%{opacity:1;}80%{opacity:1;}100%{opacity:0;}
+}
+
+.speed-badge{
+  position:fixed;
+  top:14px;
+  right:14px;
+  z-index:20;
+  font-family:'Montserrat',sans-serif;
+  font-size:0.6rem;
+  letter-spacing:2px;
+  color:rgba(255,255,255,0.3);
+  text-transform:uppercase;
+  pointer-events:none;
+  transition:color 0.3s;
+}
+</style>
+</head>
+<body>
+
+<canvas id="kaleCanvas"></canvas>
+
+<div class="portrait-reveal" id="portraitReveal">
+  <img src="../../image.jpg" alt="Shivani">
+  <div class="portrait-msg">
+    "You are the most beautiful pattern I've ever seen — and I never want to look away."
+  </div>
+  <div class="return-hint">TAP TO RETURN</div>
+</div>
+
+<div class="speed-hint" id="speedHint">TAP TO CHANGE SPEED</div>
+<div class="speed-badge" id="speedBadge">SLOW</div>
+
+<script>
+const canvas = document.getElementById('kaleCanvas');
+const ctx = canvas.getContext('2d');
+const portraitReveal = document.getElementById('portraitReveal');
+const speedBadge = document.getElementById('speedBadge');
+
+let W, H, SIZE;
+let offCanvas, offCtx;
+let imgLoaded = false;
+const img = new Image();
+
+function resize(){
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+  SIZE = Math.min(W, H);
+}
+resize();
+window.addEventListener('resize', resize);
+
+// Offscreen canvas for image
+offCanvas = document.createElement('canvas');
+offCtx = offCanvas.getContext('2d');
+
+img.onload = ()=>{
+  imgLoaded = true;
+  offCanvas.width = img.naturalWidth;
+  offCanvas.height = img.naturalHeight;
+  offCtx.drawImage(img, 0, 0);
+};
+img.src = '../../image.jpg';
+
+// State
+const SPEEDS = [0.003, 0.01, 0.025];
+const SPEED_LABELS = ['SLOW','MEDIUM','FAST'];
+let speedIdx = 0;
+let angle = 0;
+const SEGMENTS = 8;
+let revealing = false;
+let revealed = false;
+let revealProgress = 0; // 0=kaleido, 1=portrait
+let startRevealTime = null;
+const REVEAL_DURATION = 2000;
+let autoRevealTriggered = false;
+
+function drawKaleidoscope(){
+  if(!imgLoaded) return;
+
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#000';
+  ctx.fillRect(0,0,W,H);
+
+  const cx = W/2, cy = H/2;
+  const radius = SIZE*0.52;
+
+  // Source triangle size
+  const srcR = Math.min(offCanvas.width, offCanvas.height)*0.5;
+  const segAngle = (Math.PI*2)/SEGMENTS;
+
+  // Draw each segment
+  for(let seg=0;seg<SEGMENTS;seg++){
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(seg*segAngle);
+
+    // Clip to pie slice
+    ctx.beginPath();
+    ctx.moveTo(0,0);
+    ctx.arc(0,0,radius,0,segAngle);
+    ctx.closePath();
+    ctx.clip();
+
+    // Mirror every other segment
+    if(seg%2===1){
+      ctx.scale(-1,1);
+      ctx.rotate(-segAngle);
+    }
+
+    // Transform to sample from the image
+    const scale = radius/srcR;
+    ctx.scale(scale, scale);
+    ctx.rotate(angle);
+    ctx.translate(-offCanvas.width/2, -offCanvas.height/2);
+
+    ctx.globalAlpha = 1 - revealProgress*0.7;
+    ctx.drawImage(offCanvas, 0, 0);
+
+    ctx.restore();
+  }
+
+  // Fade overlay for reveal
+  if(revealProgress > 0){
+    ctx.fillStyle = `rgba(0,0,0,${revealProgress*0.8})`;
+    ctx.fillRect(0,0,W,H);
+  }
+}
+
+let lastTs = 0;
+function loop(ts){
+  const dt = (ts-lastTs)/1000;
+  lastTs = ts;
+
+  if(!revealed){
+    angle += SPEEDS[speedIdx];
+    drawKaleidoscope();
+  }
+
+  // Auto-reveal after 10s
+  if(!autoRevealTriggered && ts > 10000){
+    autoRevealTriggered = true;
+    startReveal();
+  }
+
+  requestAnimationFrame(loop);
+}
+
+function startReveal(){
+  revealing = true;
+  startRevealTime = performance.now();
+
+  function animReveal(ts){
+    const elapsed = ts - startRevealTime;
+    revealProgress = Math.min(1, elapsed/REVEAL_DURATION);
+    drawKaleidoscope();
+
+    if(revealProgress < 1){
+      requestAnimationFrame(animReveal);
+    } else {
+      revealed = true;
+      portraitReveal.classList.add('show');
+    }
+  }
+  requestAnimationFrame(animReveal);
+}
+
+function returnToKaleidoscope(){
+  portrayed = false;
+  revealed = false;
+  revealing = false;
+  revealProgress = 0;
+  portraitReveal.classList.remove('show');
+
+  // Animate back
+  const startTs = performance.now();
+  function animBack(ts){
+    const elapsed = ts - startTs;
+    const prog = Math.min(1, elapsed/REVEAL_DURATION);
+    revealProgress = 1-prog;
+    drawKaleidoscope();
+    if(prog < 1) requestAnimationFrame(animBack);
+    else { revealProgress = 0; revealed = false; }
+  }
+  requestAnimationFrame(animBack);
+}
+
+// Tap handling
+canvas.addEventListener('click', handleTap);
+canvas.addEventListener('touchend', e=>{ e.preventDefault(); handleTap(); },{passive:false});
+
+portraitReveal.addEventListener('click', returnToKaleidoscope);
+portraitReveal.addEventListener('touchend', e=>{
+  e.preventDefault();
+  returnToKaleidoscope();
+},{passive:false});
+
+function handleTap(){
+  if(revealing || revealed) return;
+  // Cycle speed
+  speedIdx = (speedIdx+1)%SPEEDS.length;
+  speedBadge.textContent = SPEED_LABELS[speedIdx];
+  speedBadge.style.color = speedIdx===2 ? 'rgba(255,150,80,0.6)' : 'rgba(255,255,255,0.3)';
+}
+
+requestAnimationFrame(loop);
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

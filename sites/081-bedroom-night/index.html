@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Good Night, Shivani</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{--brightness:0.08;--lamp-glow:0}
+  body{background:#0d0a08;font-family:'Inter',sans-serif;overflow:hidden;width:100vw;height:100vh;touch-action:manipulation}
+
+  /* ROOM */
+  .room{position:relative;width:100%;height:100vh;background:#0d0a08;transition:background 1.2s ease}
+  .room.lit{background:#1a1008}
+
+  /* CEILING */
+  .ceiling{position:absolute;top:0;left:0;right:0;height:12vh;background:rgba(15,10,5,0.95);border-bottom:1px solid rgba(100,60,20,calc(var(--brightness)*3))}
+
+  /* WINDOW */
+  .window{position:absolute;top:8vh;left:5vw;width:32vw;height:28vh;background:linear-gradient(180deg,#0d1f3c 0%,#1e3a5f 50%,#0d1f3c 100%);border:3px solid rgba(139,90,43,calc(0.3+var(--brightness)*2));border-radius:4px;overflow:hidden;box-shadow:inset 0 0 20px rgba(30,58,95,0.5)}
+  .window-cross{position:absolute;top:0;left:50%;width:3px;height:100%;background:rgba(139,90,43,0.6);transform:translateX(-50%)}
+  .window-cross-h{position:absolute;top:40%;left:0;width:100%;height:3px;background:rgba(139,90,43,0.6)}
+  .window-stars{position:absolute;top:0;left:0;width:100%;height:60%}
+  .star{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;opacity:0;animation:twinkle-star 3s infinite}
+  @keyframes twinkle-star{0%,100%{opacity:0.2}50%{opacity:0.8}}
+  .rain-line{position:absolute;width:1px;background:linear-gradient(180deg,transparent,rgba(150,180,220,0.4),transparent);animation:rain-fall linear infinite}
+  @keyframes rain-fall{0%{transform:translateY(-20px)}100%{transform:translateY(28vh)}}
+
+  /* WALLS */
+  .wall-left{position:absolute;top:0;bottom:0;left:0;width:6vw;background:rgba(20,13,8,0.8)}
+  .wall-right{position:absolute;top:0;bottom:0;right:0;width:8vw;background:rgba(20,13,8,0.8)}
+
+  /* FLOOR */
+  .floor{position:absolute;bottom:0;left:0;right:0;height:20vh;background:linear-gradient(180deg,rgba(40,25,10,calc(var(--brightness)*5)) 0%,rgba(60,35,12,calc(var(--brightness)*4)) 100%);border-top:2px solid rgba(80,50,20,calc(var(--brightness)*3))}
+
+  /* BED */
+  .bed{position:absolute;bottom:18vh;right:5vw;width:45vw;height:30vh}
+  .bed-headboard{position:absolute;top:0;left:5%;width:90%;height:35%;background:linear-gradient(180deg,rgba(80,40,15,calc(0.2+var(--brightness)*3)),rgba(60,30,10,calc(0.15+var(--brightness)*2)));border-radius:8px 8px 0 0;border-top:2px solid rgba(120,70,25,calc(var(--brightness)*4))}
+  .bed-body{position:absolute;top:30%;left:0;width:100%;height:70%;background:linear-gradient(180deg,rgba(100,70,40,calc(0.15+var(--brightness)*2)),rgba(70,45,20,calc(0.1+var(--brightness)*2)));border-radius:4px}
+  .pillow{position:absolute;top:32%;width:35%;height:20%;background:rgba(200,180,160,calc(0.05+var(--brightness)*2));border-radius:8px}
+  .pillow:first-child{left:8%}
+  .pillow:last-child{right:8%}
+
+  /* BEDSIDE TABLE */
+  .bedside-table{position:absolute;bottom:18vh;left:8vw;width:16vw;height:14vh;background:linear-gradient(180deg,rgba(80,50,20,calc(0.15+var(--brightness)*3)),rgba(60,35,12,calc(0.1+var(--brightness)*2)));border-radius:4px;border-top:1px solid rgba(120,80,30,calc(var(--brightness)*3))}
+
+  /* LAMP */
+  .lamp-group{position:absolute;bottom:calc(18vh + 12vh);left:10vw;cursor:pointer;transition:all 0.5s}
+  .lamp-shade{width:8vw;height:6vw;background:linear-gradient(180deg,rgba(200,150,50,calc(0.3+var(--brightness)*5)),rgba(240,180,60,calc(0.4+var(--brightness)*6)));clip-path:polygon(10% 0%,90% 0%,100% 100%,0% 100%);border-radius:0 0 4px 4px;transition:all 1s;position:relative}
+  .lamp-shade::after{content:'';position:absolute;bottom:-2px;left:-5%;width:110%;height:3px;background:rgba(180,120,40,0.8);border-radius:2px}
+  .lamp-glow{position:absolute;top:100%;left:50%;transform:translateX(-50%);width:20vw;height:15vw;background:radial-gradient(ellipse,rgba(245,158,11,calc(var(--brightness)*6)) 0%,transparent 70%);pointer-events:none;transition:all 1s}
+  .lamp-stem{position:absolute;top:100%;left:50%;transform:translateX(-50%);width:2px;height:3vh;background:rgba(150,100,40,calc(0.5+var(--brightness)*2));transition:all 1s}
+  .lamp-base{position:absolute;top:calc(100% + 3vh);left:50%;transform:translateX(-50%);width:5vw;height:1.5vw;background:rgba(120,80,30,calc(0.4+var(--brightness)*3));border-radius:50%;transition:all 1s}
+  .click-hint{position:absolute;top:-30px;left:50%;transform:translateX(-50%);color:rgba(245,158,11,0.6);font-size:10px;white-space:nowrap;animation:pulse-hint 2s infinite;pointer-events:none}
+  @keyframes pulse-hint{0%,100%{opacity:0.4}50%{opacity:1}}
+
+  /* PORTRAIT */
+  .portrait-frame{position:absolute;bottom:calc(18vh + 14.5vh);left:10.5vw;width:13vw;opacity:0;transition:opacity 1.5s ease 0.5s;pointer-events:none}
+  .portrait-frame.visible{opacity:1}
+  .portrait-img{width:100%;aspect-ratio:9/16;object-fit:cover;object-position:center top;border:2px solid rgba(200,160,80,0.7);border-radius:3px}
+
+  /* FAIRY LIGHTS */
+  .fairy-string{position:absolute;width:100%;top:5vh;left:0;height:20px;pointer-events:none}
+  .fairy-string-2{top:18vh}
+  .string-line{position:absolute;top:8px;left:0;right:0;height:1px;background:rgba(180,140,60,0.2)}
+  .bulb{position:absolute;width:6px;height:8px;border-radius:50% 50% 40% 40%;background:rgba(253,230,138,0);top:0;transition:background 0.5s;box-shadow:0 0 0px rgba(253,230,138,0)}
+  .bulb.on{animation:fairy-twinkle 2s infinite alternate}
+  @keyframes fairy-twinkle{0%{opacity:0.6;box-shadow:0 0 4px 2px rgba(253,230,138,0.6)}100%{opacity:1;box-shadow:0 0 8px 3px rgba(253,230,138,0.9)}}
+
+  /* PHONE */
+  .phone-screen{position:absolute;bottom:calc(18vh + 5vh);right:18vw;width:7vw;height:5vw;background:rgba(30,58,95,calc(0.1+var(--brightness)*2));border-radius:3px;opacity:calc(0.2+var(--brightness)*3);transition:all 1s}
+
+  /* MESSAGES OVERLAY */
+  .messages-overlay{position:fixed;bottom:0;left:0;right:0;top:0;pointer-events:none;z-index:50}
+  .messages-panel{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(90vw,380px);max-height:70vh;display:flex;flex-direction:column;gap:4px;justify-content:flex-end;padding-bottom:20px;pointer-events:auto}
+
+  .imessage-header{position:fixed;top:0;left:50%;transform:translateX(-50%);width:min(90vw,380px);background:rgba(18,18,20,0.95);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:40px 16px 12px;display:none;z-index:60;border-bottom:1px solid rgba(255,255,255,0.08)}
+  .imessage-header.visible{display:flex;align-items:center;gap:10px}
+  .contact-avatar{width:36px;height:36px;border-radius:50%;overflow:hidden;border:2px solid rgba(42,130,239,0.6)}
+  .contact-avatar img{width:100%;height:100%;object-fit:cover;object-position:center top}
+  .contact-info{flex:1}
+  .contact-name{color:#fff;font-size:15px;font-weight:600}
+  .contact-sub{color:rgba(255,255,255,0.5);font-size:11px}
+
+  .bubble-wrap{width:100%;display:flex;opacity:0;transform:translateY(20px);transition:opacity 0.4s,transform 0.4s}
+  .bubble-wrap.from-me{justify-content:flex-end}
+  .bubble-wrap.from-them{justify-content:flex-start}
+  .bubble-wrap.show{opacity:1;transform:translateY(0)}
+
+  .bubble{max-width:75%;padding:10px 14px;border-radius:18px;font-size:14px;line-height:1.4;color:#fff}
+  .from-me .bubble{background:#2a82ef;border-bottom-right-radius:4px}
+  .from-them .bubble{background:#2a2a2c;border-bottom-left-radius:4px}
+
+  .timestamp{text-align:center;color:rgba(255,255,255,0.35);font-size:11px;margin:6px 0}
+
+  .typing-indicator{display:flex;align-items:center;padding:10px 14px;background:#2a2a2c;border-radius:18px;border-bottom-left-radius:4px;width:60px;opacity:0;transition:opacity 0.3s}
+  .typing-indicator.show{opacity:1}
+  .dot{width:7px;height:7px;background:rgba(255,255,255,0.5);border-radius:50%;margin:0 2px;animation:typing-bounce 1.2s infinite}
+  .dot:nth-child(2){animation-delay:0.2s}
+  .dot:nth-child(3){animation-delay:0.4s}
+  @keyframes typing-bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+
+  .photo-bubble{max-width:75%;border-radius:18px;overflow:hidden;border-bottom-right-radius:4px}
+  .photo-bubble img{width:100%;display:block;object-fit:cover;object-position:center top;aspect-ratio:9/16}
+  .photo-caption{background:#2a82ef;color:#fff;font-size:13px;padding:8px 12px;border-radius:0 0 18px 4px}
+
+  /* STATUS BAR */
+  .status-bar{position:fixed;top:0;left:0;right:0;height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100;pointer-events:none}
+  .status-time{color:rgba(253,230,138,0.5);font-size:12px;font-weight:500}
+  .status-icons{display:flex;gap:4px;align-items:center}
+  .status-icons span{color:rgba(253,230,138,0.5);font-size:10px}
+
+  /* AMBIENT LIGHT OVERLAY */
+  .ambient{position:fixed;top:0;left:0;right:0;bottom:0;background:radial-gradient(ellipse at 15% 70%,rgba(245,158,11,calc(var(--brightness)*0.15)) 0%,transparent 60%);pointer-events:none;transition:all 1s;z-index:1}
+
+  .fade-guide{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);color:rgba(253,230,138,0.5);font-size:12px;text-align:center;animation:fade-up 3s ease forwards;z-index:200}
+  @keyframes fade-up{0%{opacity:0;transform:translateX(-50%) translateY(10px)}20%{opacity:1;transform:translateX(-50%) translateY(0)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-10px)}}
+</style>
+</head>
+<body>
+<div class="status-bar">
+  <span class="status-time" id="statusTime">2:47 AM</span>
+  <div class="status-icons"><span>●●●</span><span>WiFi</span><span>🔋</span></div>
+</div>
+
+<div class="room" id="room">
+  <div class="ambient"></div>
+
+  <!-- FAIRY LIGHTS -->
+  <div class="fairy-string" id="string1"><div class="string-line"></div></div>
+  <div class="fairy-string fairy-string-2" id="string2"><div class="string-line"></div></div>
+
+  <!-- WINDOW -->
+  <div class="window">
+    <div class="window-cross"></div>
+    <div class="window-cross-h"></div>
+    <div class="window-stars" id="stars"></div>
+  </div>
+
+  <!-- CEILING -->
+  <div class="ceiling"></div>
+
+  <!-- BEDSIDE TABLE + LAMP -->
+  <div class="bedside-table"></div>
+
+  <div class="lamp-group" id="lamp">
+    <div class="click-hint" id="clickHint">tap to turn on</div>
+    <div class="lamp-shade">
+      <div class="lamp-glow"></div>
+    </div>
+    <div class="lamp-stem"></div>
+    <div class="lamp-base"></div>
+  </div>
+
+  <!-- PORTRAIT ON TABLE -->
+  <div class="portrait-frame" id="portrait">
+    <img src="../../image.jpg" alt="Shivani" class="portrait-img">
+  </div>
+
+  <!-- BED -->
+  <div class="bed">
+    <div class="bed-headboard"></div>
+    <div class="bed-body">
+      <div class="pillow"></div>
+      <div class="pillow" style="right:8%"></div>
+    </div>
+  </div>
+
+  <!-- PHONE GLOW -->
+  <div class="phone-screen"></div>
+
+  <!-- WALL RIGHT DECOR -->
+  <div style="position:absolute;top:30vh;right:8vw;width:12vw;height:15vh;background:rgba(80,50,20,calc(0.05+var(--brightness)*2));border:1px solid rgba(120,80,30,calc(var(--brightness)*3));border-radius:3px;transition:all 1s"></div>
+</div>
+
+<!-- iMESSAGE HEADER -->
+<div class="imessage-header" id="msgHeader">
+  <div class="contact-avatar"><img src="../../image.jpg" alt="Shivani"></div>
+  <div class="contact-info">
+    <div class="contact-name">Shivani 💕</div>
+    <div class="contact-sub">iMessage</div>
+  </div>
+</div>
+
+<!-- MESSAGES OVERLAY -->
+<div class="messages-overlay">
+  <div class="messages-panel" id="messagesPanel">
+    <div class="typing-indicator" id="typing">
+      <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    </div>
+  </div>
+</div>
+
+<div class="fade-guide" id="guide">Dark room... something glows in the corner</div>
+
+<script>
+  // Status time
+  function updateTime(){
+    const now=new Date();
+    const h=now.getHours();const m=now.getMinutes();
+    const ampm=h>=12?'PM':'AM';const h12=h%12||12;
+    document.getElementById('statusTime').textContent=`${h12}:${m.toString().padStart(2,'0')} ${ampm}`;
+  }
+  updateTime();setInterval(updateTime,30000);
+
+  // Build fairy lights
+  function buildLights(containerId, count){
+    const el=document.getElementById(containerId);
+    for(let i=0;i<count;i++){
+      const b=document.createElement('div');
+      b.className='bulb';
+      b.style.left=(i/(count-1)*96+2)+'%';
+      b.style.top=Math.sin(i*0.5)*6+'px';
+      b.style.animationDelay=(Math.random()*3)+'s';
+      el.appendChild(b);
+    }
+  }
+  buildLights('string1',22);
+  buildLights('string2',18);
+
+  // Build stars
+  const starsEl=document.getElementById('stars');
+  for(let i=0;i<15;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    s.style.left=Math.random()*100+'%';
+    s.style.top=Math.random()*100+'%';
+    s.style.animationDelay=Math.random()*4+'s';
+    starsEl.appendChild(s);
+  }
+
+  // Build rain
+  const win=document.querySelector('.window');
+  for(let i=0;i<8;i++){
+    const r=document.createElement('div');
+    r.className='rain-line';
+    r.style.left=Math.random()*100+'%';
+    r.style.height=(20+Math.random()*30)+'px';
+    r.style.animationDuration=(0.6+Math.random()*0.4)+'s';
+    r.style.animationDelay=(-Math.random()*2)+'s';
+    win.appendChild(r);
+  }
+
+  // LAMP CLICK
+  let lampOn=false;
+  document.getElementById('lamp').addEventListener('click',function(){
+    if(lampOn)return;
+    lampOn=true;
+    document.getElementById('clickHint').style.display='none';
+    // Increase brightness CSS var
+    let bVal=0.08;
+    const target=0.45;
+    const interval=setInterval(()=>{
+      bVal+=0.02;
+      if(bVal>=target){bVal=target;clearInterval(interval);}
+      document.documentElement.style.setProperty('--brightness',bVal);
+    },60);
+
+    // Room class
+    document.getElementById('room').classList.add('lit');
+
+    // Light up bulbs
+    const bulbs=document.querySelectorAll('.bulb');
+    bulbs.forEach((b,i)=>{
+      setTimeout(()=>{
+        b.classList.add('on');
+        b.style.background='rgba(253,230,138,1)';
+      },i*80);
+    });
+
+    // Portrait visible
+    setTimeout(()=>{
+      document.getElementById('portrait').classList.add('visible');
+    },1200);
+
+    // Start messages
+    setTimeout(startMessages,2200);
+  });
+
+  const messages=[
+    {type:'time',text:'2:47 AM'},
+    {type:'sent',text:"Still awake?"},
+    {type:'typing',delay:2000},
+    {type:'received',text:"Can't sleep either 😊"},
+    {type:'typing',delay:1800},
+    {type:'sent',text:"I was lying here thinking about you"},
+    {type:'typing',delay:2200},
+    {type:'received',text:"What were you thinking? 🥺"},
+    {type:'typing',delay:1500},
+    {type:'sent',text:"How lucky I am. Genuinely. Like it hits me at the quietest moments."},
+    {type:'typing',delay:2500},
+    {type:'sent',text:"You have this way of making everything feel safe."},
+    {type:'typing',delay:3000},
+    {type:'received',text:"Sudeepta... 💕"},
+    {type:'typing',delay:1800},
+    {type:'sent',text:"I saw your photo and had to send it to you — because even in photos, you're breathtaking."},
+    {type:'photo',caption:"This is my favourite photo of you 🌹"},
+  ];
+
+  function startMessages(){
+    document.getElementById('msgHeader').classList.add('visible');
+    const panel=document.getElementById('messagesPanel');
+    const typingEl=document.getElementById('typing');
+    let delay=0;
+
+    messages.forEach((msg,idx)=>{
+      if(msg.type==='time'){
+        delay+=200;
+        setTimeout(()=>{
+          const t=document.createElement('div');
+          t.className='timestamp';t.textContent=msg.text;
+          panel.insertBefore(t,typingEl);
+        },delay);
+      } else if(msg.type==='typing'){
+        delay+=500;
+        const d=delay;
+        const dur=msg.delay||1500;
+        setTimeout(()=>{typingEl.classList.add('show')},d);
+        setTimeout(()=>{typingEl.classList.remove('show')},d+dur);
+        delay+=dur+200;
+      } else if(msg.type==='sent'||msg.type==='received'){
+        delay+=100;
+        setTimeout(()=>{
+          const wrap=document.createElement('div');
+          wrap.className='bubble-wrap '+(msg.type==='sent'?'from-me':'from-them');
+          const b=document.createElement('div');
+          b.className='bubble';b.textContent=msg.text;
+          wrap.appendChild(b);
+          panel.insertBefore(wrap,typingEl);
+          requestAnimationFrame(()=>requestAnimationFrame(()=>wrap.classList.add('show')));
+          panel.scrollTop=panel.scrollHeight;
+        },delay);
+        delay+=400;
+      } else if(msg.type==='photo'){
+        delay+=200;
+        setTimeout(()=>{
+          const wrap=document.createElement('div');
+          wrap.className='bubble-wrap from-me';
+          wrap.style.justifyContent='flex-end';
+          const pb=document.createElement('div');
+          pb.className='photo-bubble';
+          const img=document.createElement('img');
+          img.src='../../image.jpg';img.alt='Shivani';
+          const cap=document.createElement('div');
+          cap.className='photo-caption';cap.textContent=msg.caption;
+          pb.appendChild(img);pb.appendChild(cap);
+          wrap.appendChild(pb);
+          panel.insertBefore(wrap,typingEl);
+          requestAnimationFrame(()=>requestAnimationFrame(()=>wrap.classList.add('show')));
+        },delay);
+      }
+    });
+  }
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

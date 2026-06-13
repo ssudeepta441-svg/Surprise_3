@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Loud Colors — Shivani</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900;300&family=Playfair+Display:ital&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  width:100vw;height:100vh;
+  overflow:hidden;
+  background:#0a0015;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+/* Shapes container */
+#shapesLayer{
+  position:fixed;
+  inset:0;
+  z-index:1;
+  overflow:hidden;
+}
+
+.block{
+  position:absolute;
+  opacity:0;
+  border-radius:var(--br,4px);
+  animation:slideBlock var(--dur,0.7s) var(--delay,0s) cubic-bezier(0.175,0.885,0.32,1.275) forwards;
+}
+
+@keyframes slideBlock{
+  from{opacity:0;transform:translate(var(--tx,0),var(--ty,0)) scale(0.4) rotate(var(--rot,0deg));}
+  to{opacity:1;transform:translate(0,0) scale(1) rotate(var(--rot,0deg));}
+}
+
+/* Drift animation for blocks after appearing */
+@keyframes drift{
+  0%,100%{transform:translate(0,0) rotate(var(--rot,0deg)) scale(1);}
+  33%{transform:translate(var(--dx,5px),var(--dy,3px)) rotate(calc(var(--rot,0deg) + 3deg)) scale(1.02);}
+  66%{transform:translate(calc(var(--dx,-5px)*-0.5),var(--dy,-3px)) rotate(calc(var(--rot,0deg) - 2deg)) scale(0.99);}
+}
+
+/* Memphis patterns */
+.pattern-dots{
+  background-image:radial-gradient(circle,rgba(255,255,255,0.5) 2px,transparent 2px);
+  background-size:16px 16px;
+}
+
+.pattern-stripes{
+  background-image:repeating-linear-gradient(
+    45deg,
+    rgba(0,0,0,0.15),
+    rgba(0,0,0,0.15) 4px,
+    transparent 4px,
+    transparent 14px
+  );
+}
+
+.pattern-zigzag{
+  background-image:
+    linear-gradient(135deg,rgba(0,0,0,0.1) 25%,transparent 25%) -10px 0,
+    linear-gradient(225deg,rgba(0,0,0,0.1) 25%,transparent 25%) -10px 0,
+    linear-gradient(315deg,rgba(0,0,0,0.1) 25%,transparent 25%),
+    linear-gradient(45deg,rgba(0,0,0,0.1) 25%,transparent 25%);
+  background-size:20px 20px;
+}
+
+/* Portrait center */
+.portrait-wrap{
+  position:relative;
+  z-index:20;
+  width:min(200px,50vw);
+  height:min(280px,70vw);
+  opacity:0;
+  transition:opacity 1s;
+}
+
+.portrait-wrap.show{opacity:1;}
+
+.portrait-wrap img{
+  width:100%;height:100%;
+  object-fit:cover;
+  object-position:center top;
+  display:block;
+  border:8px solid #fff;
+  box-shadow:
+    0 0 0 4px #ff006e,
+    0 0 30px rgba(255,0,110,0.4),
+    0 0 60px rgba(255,0,110,0.2);
+}
+
+/* Message */
+.message{
+  position:fixed;
+  bottom:24px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:30;
+  text-align:center;
+  padding:12px 20px;
+  background:rgba(0,0,0,0.7);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  border:2px solid rgba(255,255,255,0.15);
+  border-radius:8px;
+  max-width:min(340px,90vw);
+  opacity:0;
+  transition:opacity 1s;
+}
+
+.message.show{opacity:1;}
+
+.message p{
+  font-family:'Playfair Display',serif;
+  font-style:italic;
+  color:#fff;
+  font-size:clamp(0.85rem,3.8vw,1.1rem);
+  line-height:1.5;
+}
+
+.message p span{
+  color:#ffd60a;
+  font-style:normal;
+}
+</style>
+</head>
+<body>
+
+<div id="shapesLayer"></div>
+
+<div class="portrait-wrap" id="portraitWrap">
+  <img src="../../image.jpg" alt="Shivani">
+</div>
+
+<div class="message" id="message">
+  <p>In a world of beautiful chaos —<br>you are my <span>perfect calm.</span></p>
+</div>
+
+<script>
+const shapesLayer = document.getElementById('shapesLayer');
+const W = window.innerWidth;
+const H = window.innerHeight;
+
+const colors = ['#ff006e','#ffd60a','#06d6a0','#ff6b35','#3a0ca3','#7209b7','#f72585','#4cc9f0'];
+const patterns = ['pattern-dots','pattern-stripes','pattern-zigzag',''];
+
+// Block definitions (shape, color, position, size, delay)
+const blockDefs = [
+  // Top-left cluster
+  {w:140,h:140,x:0,y:0,color:'#ff006e',pat:'pattern-dots',br:'0 0 50% 0',rot:'-8deg',tx:'-120%',ty:'0',dur:0.6,delay:0},
+  {w:90,h:200,x:0,y:100,color:'#ffd60a',pat:'pattern-stripes',br:'0 8px 8px 0',rot:'3deg',tx:'-100%',ty:'0',dur:0.5,delay:0.15},
+  {w:60,h:60,x:160,y:10,color:'#06d6a0',pat:'',br:'50%',rot:'0deg',tx:'0',ty:'-200%',dur:0.4,delay:0.25},
+
+  // Top-right cluster
+  {w:130,h:120,x:'calc(100% - 130px)',y:0,color:'#3a0ca3',pat:'pattern-dots',br:'0 0 0 40%',rot:'5deg',tx:'120%',ty:'-50%',dur:0.6,delay:0.1},
+  {w:80,h:80,x:'calc(100% - 90px)',y:110,color:'#f72585',pat:'pattern-zigzag',br:'8px',rot:'-10deg',tx:'100%',ty:'0',dur:0.5,delay:0.3},
+  {w:50,h:150,x:'calc(100% - 55px)',y:160,color:'#ffd60a',pat:'',br:'4px',rot:'0deg',tx:'100%',ty:'0',dur:0.5,delay:0.2},
+
+  // Bottom-left
+  {w:160,h:100,x:0,y:'calc(100% - 100px)',color:'#4cc9f0',pat:'pattern-stripes',br:'0 12px 0 0',rot:'2deg',tx:'-100%',ty:'50%',dur:0.6,delay:0.4},
+  {w:80,h:80,x:20,y:'calc(100% - 200px)',color:'#7209b7',pat:'',br:'50%',rot:'0deg',tx:'-150%',ty:'0',dur:0.5,delay:0.55},
+
+  // Bottom-right
+  {w:140,h:90,x:'calc(100% - 140px)',y:'calc(100% - 90px)',color:'#ff6b35',pat:'pattern-dots',br:'12px 0 0 0',rot:'-3deg',tx:'100%',ty:'50%',dur:0.6,delay:0.35},
+  {w:70,h:110,x:'calc(100% - 200px)',y:'calc(100% - 130px)',color:'#06d6a0',pat:'pattern-zigzag',br:'8px',rot:'6deg',tx:'100%',ty:'0',dur:0.5,delay:0.5},
+
+  // Center-top
+  {w:W*0.3,h:30,x:W*0.35,y:0,color:'#ff006e',pat:'',br:'0 0 8px 8px',rot:'0deg',tx:'0',ty:'-100%',dur:0.4,delay:0.45},
+
+  // Circles
+  {w:50,h:50,x:W*0.15,y:H*0.35,color:'#ffd60a',pat:'',br:'50%',rot:'0deg',tx:'-200%',ty:'0',dur:0.4,delay:0.6},
+  {w:35,h:35,x:W*0.75,y:H*0.4,color:'#f72585',pat:'',br:'50%',rot:'0deg',tx:'200%',ty:'0',dur:0.4,delay:0.65},
+  {w:25,h:25,x:W*0.5,y:H*0.08,color:'#4cc9f0',pat:'',br:'50%',rot:'0deg',tx:'0',ty:'-300%',dur:0.35,delay:0.7},
+];
+
+blockDefs.forEach((def,i)=>{
+  const div = document.createElement('div');
+  div.className = 'block ' + (def.pat||'');
+  div.style.cssText = `
+    width:${def.w}px;
+    height:${def.h}px;
+    left:${def.x};
+    top:${def.y};
+    background-color:${def.color};
+    --br:${def.br};
+    border-radius:${def.br};
+    --rot:${def.rot};
+    --tx:${def.tx};
+    --ty:${def.ty};
+    --dur:${def.dur}s;
+    --delay:${def.delay}s;
+    --dx:${(Math.random()-0.5)*12}px;
+    --dy:${(Math.random()-0.5)*8}px;
+  `;
+  shapesLayer.appendChild(div);
+
+  // After slide-in, add drift
+  setTimeout(()=>{
+    div.style.animation = `drift ${3+Math.random()*3}s ease-in-out infinite`;
+  }, (def.delay + def.dur) * 1000 + 100);
+});
+
+// Show portrait after blocks load
+const totalDelay = Math.max(...blockDefs.map(d=>d.delay+d.dur));
+setTimeout(()=>{
+  document.getElementById('portraitWrap').classList.add('show');
+},totalDelay*1000+200);
+
+setTimeout(()=>{
+  document.getElementById('message').classList.add('show');
+},totalDelay*1000+1200);
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

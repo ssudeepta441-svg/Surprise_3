@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>For Shivani — Aurora</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;1,300;1,500&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; min-height: 100vh;
+    background: #0a1628;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: pan-y;
+    font-family: 'Lato', sans-serif;
+  }
+
+  /* HERO — Aurora */
+  .hero {
+    position: relative;
+    width: 100%;
+    height: 100svh;
+    overflow: hidden;
+    background: #0a1628;
+  }
+
+  /* Aurora ribbons */
+  .aurora-ribbon {
+    position: absolute;
+    left: -30%; right: -30%;
+    height: 140px;
+    border-radius: 50%;
+    filter: blur(28px);
+    opacity: 0;
+    animation: ribbonFloat 0s ease-in-out infinite;
+  }
+  .ribbon-1 {
+    top: 8%;
+    background: linear-gradient(90deg, transparent 5%, #00bfa5 30%, #00e676 60%, transparent 95%);
+    animation: ribbonFloat 12s 0.5s ease-in-out infinite;
+    opacity: 0.55;
+  }
+  .ribbon-2 {
+    top: 18%;
+    background: linear-gradient(90deg, transparent 10%, #7c4dff 35%, #00bfa5 65%, transparent 90%);
+    animation: ribbonFloat2 15s 2s ease-in-out infinite;
+    opacity: 0.45;
+  }
+  .ribbon-3 {
+    top: 28%;
+    background: linear-gradient(90deg, transparent 0%, #00e676 25%, #7c4dff 55%, #00bfa5 80%, transparent 100%);
+    animation: ribbonFloat 10s 1s ease-in-out infinite;
+    opacity: 0.5;
+    height: 100px;
+  }
+  .ribbon-4 {
+    top: 38%;
+    background: linear-gradient(90deg, transparent 15%, #00bfa5 40%, #00e676 70%, transparent 100%);
+    animation: ribbonFloat2 18s 3s ease-in-out infinite;
+    opacity: 0.35;
+    height: 80px;
+  }
+
+  @keyframes ribbonFloat {
+    0%   { transform: translateX(-8%) skewX(-5deg) scaleY(0.9); }
+    33%  { transform: translateX(6%) skewX(3deg) scaleY(1.1); }
+    66%  { transform: translateX(-4%) skewX(-2deg) scaleY(0.95); }
+    100% { transform: translateX(-8%) skewX(-5deg) scaleY(0.9); }
+  }
+  @keyframes ribbonFloat2 {
+    0%   { transform: translateX(5%) skewX(4deg) scaleY(1.05); }
+    40%  { transform: translateX(-7%) skewX(-3deg) scaleY(0.9); }
+    70%  { transform: translateX(3%) skewX(2deg) scaleY(1.1); }
+    100% { transform: translateX(5%) skewX(4deg) scaleY(1.05); }
+  }
+
+  /* Stars */
+  .stars {
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(circle, rgba(200,216,245,0.9) 1px, transparent 1px),
+      radial-gradient(circle, rgba(200,216,245,0.7) 1px, transparent 1px),
+      radial-gradient(circle, rgba(200,216,245,0.5) 0.5px, transparent 0.5px);
+    background-size: 100px 100px, 70px 70px, 50px 50px;
+    background-position: 0 0, 30px 20px, 15px 40px;
+    opacity: 0.6;
+  }
+
+  /* Portrait */
+  .portrait-wrap {
+    position: absolute;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    height: 75%;
+    z-index: 5;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .portrait-img {
+    width: min(260px, 70vw);
+    height: min(420px, 85vw);
+    object-fit: cover;
+    object-position: center top;
+    border-radius: 50% 50% 0 0;
+    mix-blend-mode: screen;
+    opacity: 0.85;
+    filter: saturate(0.7) brightness(0.9);
+    z-index: 6;
+    position: relative;
+  }
+
+  /* Portrait aurora halo */
+  .portrait-halo {
+    position: absolute;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: min(320px, 85vw);
+    height: min(500px, 100vw);
+    border-radius: 50% 50% 0 0;
+    background: radial-gradient(ellipse at 50% 80%,
+      rgba(0,191,165,0.25) 0%,
+      rgba(124,77,255,0.15) 40%,
+      transparent 70%);
+    filter: blur(20px);
+    z-index: 4;
+    animation: haloBreath 5s ease-in-out infinite;
+  }
+  @keyframes haloBreath { 0%,100%{opacity:0.7;transform:translateX(-50%) scale(1)} 50%{opacity:1;transform:translateX(-50%) scale(1.04)} }
+
+  .hero-text {
+    position: absolute;
+    top: 54%; left: 0; right: 0;
+    z-index: 10;
+    text-align: center;
+    pointer-events: none;
+  }
+  .hero-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 40px;
+    font-weight: 300;
+    color: #fff;
+    letter-spacing: 0.2em;
+    text-shadow: 0 0 30px rgba(0,191,165,0.8), 0 0 60px rgba(0,230,118,0.4);
+  }
+  .hero-sub {
+    font-size: 11px;
+    letter-spacing: 0.35em;
+    color: rgba(200,255,240,0.7);
+    margin-top: 6px;
+  }
+  .hero-scroll {
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    color: rgba(255,255,255,0.4);
+    margin-top: 18px;
+    animation: pulseScroll 2s ease-in-out infinite;
+  }
+  @keyframes pulseScroll { 0%,100%{opacity:0.3} 50%{opacity:0.8} }
+
+  /* AURORA MESSAGE RIBBONS */
+  .messages-section {
+    background: #0a1628;
+    padding: 70px 0 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  .messages-section::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 80px;
+    background: linear-gradient(to bottom, transparent, #0a1628);
+  }
+
+  .section-title {
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 0.4em;
+    color: #00bfa5;
+    opacity: 0.8;
+    margin-bottom: 40px;
+    text-transform: uppercase;
+    padding: 0 24px;
+  }
+
+  .aurora-msg {
+    margin: 0 20px 20px;
+    padding: 22px 24px;
+    border-radius: 12px;
+    position: relative;
+    overflow: hidden;
+    max-width: 440px;
+    margin-left: auto;
+    margin-right: auto;
+    animation: msgFloat 6s ease-in-out infinite;
+  }
+  .aurora-msg:nth-child(2) { animation-delay: -2s; }
+  .aurora-msg:nth-child(3) { animation-delay: -4s; }
+  .aurora-msg:nth-child(4) { animation-delay: -1s; }
+  @keyframes msgFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+
+  .aurora-msg-1 {
+    background: linear-gradient(135deg, rgba(0,191,165,0.25) 0%, rgba(0,230,118,0.15) 100%);
+    border: 1px solid rgba(0,191,165,0.4);
+    box-shadow: 0 0 30px rgba(0,191,165,0.15);
+  }
+  .aurora-msg-2 {
+    background: linear-gradient(135deg, rgba(124,77,255,0.25) 0%, rgba(0,191,165,0.15) 100%);
+    border: 1px solid rgba(124,77,255,0.4);
+    box-shadow: 0 0 30px rgba(124,77,255,0.15);
+  }
+  .aurora-msg-3 {
+    background: linear-gradient(135deg, rgba(0,230,118,0.2) 0%, rgba(124,77,255,0.2) 100%);
+    border: 1px solid rgba(0,230,118,0.35);
+    box-shadow: 0 0 30px rgba(0,230,118,0.1);
+  }
+  .aurora-msg-4 {
+    background: linear-gradient(135deg, rgba(0,191,165,0.15) 0%, rgba(0,230,118,0.25) 100%);
+    border: 1px solid rgba(0,191,165,0.3);
+  }
+
+  .aurora-msg-label {
+    font-size: 10px;
+    letter-spacing: 0.35em;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .aurora-msg-1 .aurora-msg-label { color: #00e676; }
+  .aurora-msg-2 .aurora-msg-label { color: #b39ddb; }
+  .aurora-msg-3 .aurora-msg-label { color: #00e676; }
+  .aurora-msg-4 .aurora-msg-label { color: #00bfa5; }
+
+  .aurora-msg-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 19px;
+    font-style: italic;
+    line-height: 1.8;
+    color: #e0f7fa;
+  }
+
+  /* FINALE */
+  .finale {
+    background: linear-gradient(180deg, #0a1628 0%, #061020 100%);
+    padding: 60px 28px 100px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .finale-aurora {
+    position: absolute;
+    top: 0; left: -20%; right: -20%;
+    height: 120px;
+    background: linear-gradient(90deg, transparent, rgba(0,191,165,0.3), rgba(124,77,255,0.3), transparent);
+    filter: blur(30px);
+    animation: ribbonFloat 12s ease-in-out infinite;
+  }
+  .finale-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    font-style: italic;
+    font-weight: 300;
+    color: #e0f7fa;
+    line-height: 1.9;
+    position: relative;
+    z-index: 1;
+    text-shadow: 0 0 40px rgba(0,191,165,0.3);
+  }
+  .finale-sig {
+    margin-top: 24px;
+    font-size: 13px;
+    letter-spacing: 0.3em;
+    color: #00bfa5;
+    position: relative;
+    z-index: 1;
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="stars"></div>
+  <div class="aurora-ribbon ribbon-1"></div>
+  <div class="aurora-ribbon ribbon-2"></div>
+  <div class="aurora-ribbon ribbon-3"></div>
+  <div class="aurora-ribbon ribbon-4"></div>
+  <div class="portrait-halo"></div>
+  <div class="portrait-wrap">
+    <img class="portrait-img" src="../../image.jpg" alt="Shivani">
+  </div>
+  <div class="hero-text">
+    <div class="hero-name">Shivani</div>
+    <div class="hero-sub">bathed in the northern lights</div>
+    <div class="hero-scroll">scroll ↓</div>
+  </div>
+</section>
+
+<!-- AURORA MESSAGES -->
+<section class="messages-section">
+  <div class="section-title">Written in light ribbons</div>
+
+  <div class="aurora-msg aurora-msg-1">
+    <div class="aurora-msg-label">Northern Light I</div>
+    <div class="aurora-msg-text">The aurora only appears when the conditions are perfect. Rare, beautiful, worth every cold night of waiting. Like you. Like us.</div>
+  </div>
+
+  <div class="aurora-msg aurora-msg-2">
+    <div class="aurora-msg-label">Northern Light II</div>
+    <div class="aurora-msg-text">People travel thousands of miles to see these lights once. I get to see you every day. I am the luckiest person on this planet.</div>
+  </div>
+
+  <div class="aurora-msg aurora-msg-3">
+    <div class="aurora-msg-label">Northern Light III</div>
+    <div class="aurora-msg-text">The lights dance because they cannot help it. That is what I do around you — I cannot help but become brighter, more alive, more myself.</div>
+  </div>
+
+  <div class="aurora-msg aurora-msg-4">
+    <div class="aurora-msg-label">Northern Light IV</div>
+    <div class="aurora-msg-text">In the dark of winter, these ribbons appear. You are my aurora — the light that makes every dark season beautiful.</div>
+  </div>
+</section>
+
+<!-- FINALE -->
+<section class="finale">
+  <div class="finale-aurora"></div>
+  <div class="finale-text">
+    The sky writes in colors<br>
+    it cannot even name.<br><br>
+    That is how I love you —<br>
+    beyond the words I have,<br>
+    in colors I can only show.
+  </div>
+  <div class="finale-sig">— Sudeepta, under the aurora</div>
+</section>
+
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

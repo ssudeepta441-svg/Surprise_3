@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Anniversary Lock</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{width:100%;height:100%;overflow:hidden;background:#0a0a0a;touch-action:manipulation;}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Lato',sans-serif;}
+
+#title{
+  font-family:'Orbitron',sans-serif;
+  color:#8a9ba8;
+  font-size:clamp(11px,3vw,15px);
+  letter-spacing:4px;
+  text-transform:uppercase;
+  margin-bottom:24px;
+  text-align:center;
+}
+
+/* Lock body */
+#lock-body{
+  width:min(82vw,300px);
+  background:linear-gradient(180deg,#6a7d8a,#4a5d6a,#3a4d5a);
+  border-radius:12px;
+  padding:20px 16px 24px;
+  box-shadow:
+    inset 0 2px 4px rgba(255,255,255,0.15),
+    inset 0 -2px 6px rgba(0,0,0,0.5),
+    0 8px 24px rgba(0,0,0,0.6),
+    0 0 0 3px #2a3d4a,
+    0 0 0 5px #4a5d6a;
+  position:relative;
+}
+
+/* Shackle */
+#shackle-container{
+  display:flex;justify-content:center;
+  margin-bottom:20px;
+  height:80px;
+  position:relative;
+}
+#shackle{
+  width:80px;height:80px;
+  border:10px solid #d4af37;
+  border-bottom:none;
+  border-radius:40px 40px 0 0;
+  transition:transform 0.6s cubic-bezier(0.34,1.56,0.64,1);
+  position:absolute;
+  bottom:0;
+  box-shadow:
+    inset 0 2px 4px rgba(255,255,255,0.2),
+    0 2px 6px rgba(0,0,0,0.4);
+}
+#shackle.unlocked{
+  transform:translateY(-40px);
+}
+
+/* Dials area */
+#dials-area{
+  display:flex;gap:8px;justify-content:center;
+  margin-bottom:16px;
+}
+.dial-container{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  flex:1;
+  max-width:65px;
+}
+.dial-label{
+  color:#8a9ba8;
+  font-size:9px;
+  letter-spacing:2px;
+  font-family:'Orbitron',sans-serif;
+  text-transform:uppercase;
+}
+.dial-btn{
+  width:100%;
+  height:28px;
+  background:linear-gradient(180deg,#5a6d7a,#3a4d5a);
+  border:1px solid #4a5d6a;
+  border-radius:4px;
+  color:#d4af37;
+  font-size:16px;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 4px rgba(0,0,0,0.3);
+  user-select:none;
+}
+.dial-btn:active{transform:scale(0.95);}
+.dial-window{
+  width:100%;
+  height:44px;
+  background:#1a2530;
+  border-radius:6px;
+  border:2px solid #2a3d4a;
+  overflow:hidden;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,0.5);
+  position:relative;
+}
+.dial-strip{
+  display:flex;flex-direction:column;
+  align-items:center;
+  transition:transform 0.2s ease;
+}
+.dial-digit{
+  height:44px;
+  width:100%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Orbitron',sans-serif;
+  font-size:clamp(18px,5vw,24px);
+  font-weight:700;
+  color:#d4af37;
+  text-shadow:0 0 10px rgba(212,175,55,0.5);
+}
+.dial-highlight{
+  position:absolute;inset:0;
+  background:linear-gradient(to bottom,rgba(26,37,48,0.8),transparent 30%,transparent 70%,rgba(26,37,48,0.8));
+  pointer-events:none;
+}
+
+/* Confirm button */
+#confirm-btn{
+  width:100%;
+  padding:14px;
+  background:linear-gradient(135deg,#d4af37,#f5d060);
+  color:#0a0a0a;
+  border:none;
+  border-radius:8px;
+  font-family:'Orbitron',sans-serif;
+  font-weight:700;
+  font-size:13px;
+  letter-spacing:3px;
+  cursor:pointer;
+  box-shadow:0 4px 12px rgba(212,175,55,0.3);
+  margin-bottom:12px;
+}
+#confirm-btn:active{transform:scale(0.98);}
+
+/* Feedback */
+#feedback{
+  text-align:center;
+  min-height:20px;
+  font-size:13px;
+  transition:all 0.3s;
+}
+#feedback.wrong{color:#dc2626;}
+#feedback.correct{color:#4ade80;}
+
+/* Hint */
+#hint{
+  text-align:center;
+  color:#6b7c8a;
+  font-size:12px;
+  font-style:italic;
+  margin-top:8px;
+  min-height:16px;
+  opacity:0;
+  transition:opacity 0.5s;
+}
+#hint.visible{opacity:1;}
+
+/* Shake */
+@keyframes shake{
+  0%,100%{transform:translateX(0);}
+  20%{transform:translateX(-8px);}
+  40%{transform:translateX(8px);}
+  60%{transform:translateX(-5px);}
+  80%{transform:translateX(5px);}
+}
+#lock-body.shake{animation:shake 0.4s ease;}
+
+/* Unlock overlay */
+#unlock-overlay{
+  position:fixed;inset:0;
+  background:#0a0a0a;
+  z-index:100;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;
+  transition:opacity 0.8s;
+  padding:20px;
+}
+#unlock-overlay.visible{opacity:1;pointer-events:all;}
+#unlock-overlay img{
+  width:min(80vw,300px);
+  height:min(65vh,420px);
+  object-fit:cover;
+  object-position:center top;
+  border-radius:12px;
+  border:4px solid #d4af37;
+  box-shadow:0 0 40px rgba(212,175,55,0.5);
+  margin-bottom:18px;
+}
+.unlock-badge{
+  font-family:'Orbitron',sans-serif;
+  color:#4ade80;
+  font-size:11px;
+  letter-spacing:3px;
+  text-align:center;
+  margin-bottom:8px;
+  text-transform:uppercase;
+}
+#unlock-msg{
+  font-family:'Lato',sans-serif;
+  color:#8a9ba8;
+  font-size:14px;
+  text-align:center;
+  line-height:1.7;
+  max-width:320px;
+}
+.unlock-title{
+  font-family:'Orbitron',sans-serif;
+  color:#d4af37;
+  font-size:16px;
+  text-align:center;
+  margin-bottom:10px;
+  letter-spacing:2px;
+}
+</style>
+</head>
+<body>
+
+<div id="title">Enter the combination to unlock</div>
+
+<div id="lock-body">
+  <div id="shackle-container">
+    <div id="shackle"></div>
+  </div>
+
+  <div id="dials-area">
+    <div class="dial-container">
+      <div class="dial-btn" onclick="changeDigit(0,1)">▲</div>
+      <div class="dial-window"><div class="dial-strip" id="strip0"><div class="dial-digit">0</div></div><div class="dial-highlight"></div></div>
+      <div class="dial-btn" onclick="changeDigit(0,-1)">▼</div>
+      <div class="dial-label">Month</div>
+    </div>
+    <div class="dial-container">
+      <div class="dial-btn" onclick="changeDigit(1,1)">▲</div>
+      <div class="dial-window"><div class="dial-strip" id="strip1"><div class="dial-digit">0</div></div><div class="dial-highlight"></div></div>
+      <div class="dial-btn" onclick="changeDigit(1,-1)">▼</div>
+      <div class="dial-label">Month</div>
+    </div>
+    <div class="dial-container">
+      <div class="dial-btn" onclick="changeDigit(2,1)">▲</div>
+      <div class="dial-window"><div class="dial-strip" id="strip2"><div class="dial-digit">0</div></div><div class="dial-highlight"></div></div>
+      <div class="dial-btn" onclick="changeDigit(2,-1)">▼</div>
+      <div class="dial-label">Day</div>
+    </div>
+    <div class="dial-container">
+      <div class="dial-btn" onclick="changeDigit(3,1)">▲</div>
+      <div class="dial-window"><div class="dial-strip" id="strip3"><div class="dial-digit">0</div></div><div class="dial-highlight"></div></div>
+      <div class="dial-btn" onclick="changeDigit(3,-1)">▼</div>
+      <div class="dial-label">Day</div>
+    </div>
+  </div>
+
+  <button id="confirm-btn" onclick="tryUnlock()">UNLOCK</button>
+  <div id="feedback"></div>
+  <div id="hint">Still the same combination since the day I fell for you 💕 Think of new beginnings...</div>
+</div>
+
+<div id="unlock-overlay">
+  <img src="../../image.jpg" alt="Shivani">
+  <div class="unlock-badge">✓ Access Granted</div>
+  <div class="unlock-title">Sudeepta's Heart</div>
+  <div id="unlock-msg">LEVEL: Unconditional Love<br>ISSUED: The moment I met you<br>NO EXPIRY — EVER</div>
+</div>
+
+<script>
+// Secret code: 0114 = January 14
+const SECRET = [0,1,1,4];
+const digits = [0,0,0,0];
+let wrongCount = 0;
+
+function changeDigit(pos, dir){
+  digits[pos] = (digits[pos]+dir+10)%10;
+  updateStrip(pos);
+}
+
+function updateStrip(pos){
+  const strip = document.getElementById('strip'+pos);
+  strip.innerHTML=`<div class="dial-digit">${digits[pos]}</div>`;
+}
+
+function tryUnlock(){
+  const correct = digits.every((d,i)=>d===SECRET[i]);
+  if(correct){
+    // Unlock!
+    document.getElementById('shackle').classList.add('unlocked');
+    document.getElementById('feedback').textContent='✓ Unlocked!';
+    document.getElementById('feedback').className='correct';
+    setTimeout(()=>document.getElementById('unlock-overlay').classList.add('visible'),1000);
+  } else {
+    wrongCount++;
+    // Shake
+    const lb = document.getElementById('lock-body');
+    lb.classList.remove('shake');
+    void lb.offsetWidth;
+    lb.classList.add('shake');
+    setTimeout(()=>lb.classList.remove('shake'),500);
+
+    document.getElementById('feedback').textContent = wrongCount===1
+      ? 'Incorrect — try again 💕'
+      : wrongCount===2
+      ? 'Not quite — one more chance...'
+      : 'Need a hint? Check below... 💕';
+    document.getElementById('feedback').className='wrong';
+
+    if(wrongCount>=3){
+      document.getElementById('hint').classList.add('visible');
+    }
+  }
+}
+
+// Swipe on dials
+document.querySelectorAll('.dial-window').forEach((win,pos)=>{
+  let startY=null;
+  win.addEventListener('touchstart',e=>{startY=e.touches[0].clientY;},{passive:true});
+  win.addEventListener('touchend',e=>{
+    if(startY===null) return;
+    const diff=startY-e.changedTouches[0].clientY;
+    if(Math.abs(diff)>15) changeDigit(pos,diff>0?1:-1);
+    startY=null;
+  },{passive:true});
+});
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

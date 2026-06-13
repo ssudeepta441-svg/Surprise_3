@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Mosaic – Shivani</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;1,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:#111;-webkit-tap-highlight-color:transparent;touch-action:none;}
+#scene{position:relative;width:100%;height:100%;overflow:hidden;}
+#mosaic{position:absolute;inset:0;display:grid;z-index:2;}
+.tile{transition:transform 1.2s cubic-bezier(0.34,1.1,0.64,1), opacity 1.2s ease;will-change:transform;border:0.5px solid rgba(0,0,0,0.15);}
+#btn-wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10;}
+#assemble-btn{font-family:'Cormorant Garamond',serif;font-size:1.3rem;letter-spacing:0.15em;color:#fff;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.4);padding:0.9em 2.2em;border-radius:3em;cursor:pointer;-webkit-tap-highlight-color:transparent;backdrop-filter:blur(4px);transition:all 0.3s;}
+#assemble-btn:active{transform:scale(0.96);}
+#label{font-family:'Cormorant Garamond',serif;font-size:0.95rem;color:rgba(255,255,255,0.5);margin-top:1em;letter-spacing:0.1em;}
+#message{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);z-index:20;text-align:center;width:90%;opacity:0;transition:opacity 2s ease;pointer-events:none;}
+#message p{font-family:'Playfair Display',serif;font-style:italic;font-size:1.1rem;color:#fff;line-height:1.7;text-shadow:0 2px 20px rgba(0,0,0,0.8);background:rgba(0,0,0,0.45);padding:1em 1.5em;border-radius:0.75em;backdrop-filter:blur(6px);}
+#message .sub{font-family:'Cormorant Garamond',serif;font-size:1rem;color:rgba(255,200,180,0.9);margin-top:0.5em;display:block;}
+#loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:30;background:#111;}
+#loading p{font-family:'Cormorant Garamond',serif;color:rgba(255,255,255,0.5);font-size:1rem;letter-spacing:0.1em;}
+</style>
+</head>
+<body>
+<div id="scene">
+  <div id="loading"><p>Preparing mosaic…</p></div>
+  <div id="mosaic"></div>
+  <div id="btn-wrap">
+    <button id="assemble-btn">Assemble Her</button>
+    <p id="label">She is waiting to come together</p>
+  </div>
+  <div id="message">
+    <p>"She came together perfectly —<br>just like she always does."</p>
+    <span class="sub">— Sudeepta loves Shivani</span>
+  </div>
+</div>
+
+<script>
+const COLS = 28;
+const ROWS = 40;
+const mosaic = document.getElementById('mosaic');
+const btnWrap = document.getElementById('btn-wrap');
+const messageEl = document.getElementById('message');
+const loadingEl = document.getElementById('loading');
+const img = new Image();
+img.crossOrigin = 'anonymous';
+img.src = '../../image.jpg';
+
+let tiles = [];
+let assembled = false;
+
+img.onload = () => {
+  const offCanvas = document.createElement('canvas');
+  offCanvas.width = COLS;
+  offCanvas.height = ROWS;
+  const octx = offCanvas.getContext('2d');
+  octx.drawImage(img, 0, 0, COLS, ROWS);
+
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  const tileW = W / COLS;
+  const tileH = H / ROWS;
+
+  mosaic.style.gridTemplateColumns = `repeat(${COLS}, ${tileW}px)`;
+  mosaic.style.gridTemplateRows = `repeat(${ROWS}, ${tileH}px)`;
+  mosaic.style.width = W + 'px';
+  mosaic.style.height = H + 'px';
+
+  // LOVE positions (approximate tile positions spelling LOVE)
+  const lovePositions = generateLovePositions();
+
+  for (let row = 0; row < ROWS; row++) {
+    for (let col = 0; col < COLS; col++) {
+      const px = octx.getImageData(col, row, 1, 1).data;
+      const tile = document.createElement('div');
+      tile.className = 'tile';
+      tile.style.backgroundColor = `rgb(${px[0]},${px[1]},${px[2]})`;
+
+      const idx = row * COLS + col;
+      // scatter in LOVE-like pattern
+      const lp = lovePositions[idx % lovePositions.length];
+      const startX = lp.x * W - col * tileW;
+      const startY = lp.y * H - row * tileH;
+      tile.style.transform = `translate(${startX}px,${startY}px)`;
+      tile.style.opacity = '0.9';
+      // delay slightly randomized
+      tile.style.transitionDelay = Math.random() * 0.3 + 's';
+      mosaic.appendChild(tile);
+      tiles.push(tile);
+    }
+  }
+
+  loadingEl.style.display = 'none';
+};
+
+function generateLovePositions() {
+  // positions for tiles scattered in LOVE shape
+  const positions = [];
+  // L
+  for (let i = 0; i < 8; i++) positions.push({ x: 0.12, y: 0.2 + i * 0.035 });
+  for (let i = 0; i < 4; i++) positions.push({ x: 0.12 + i * 0.03, y: 0.47 });
+  // O
+  for (let a = 0; a < 12; a++) {
+    const angle = (a / 12) * Math.PI * 2;
+    positions.push({ x: 0.35 + 0.06 * Math.cos(angle), y: 0.35 + 0.1 * Math.sin(angle) });
+  }
+  // V
+  for (let i = 0; i < 5; i++) positions.push({ x: 0.55 + i * 0.025, y: 0.2 + i * 0.06 });
+  for (let i = 0; i < 5; i++) positions.push({ x: 0.67 - i * 0.025, y: 0.2 + i * 0.06 });
+  // E
+  for (let i = 0; i < 8; i++) positions.push({ x: 0.82, y: 0.2 + i * 0.035 });
+  for (let i = 0; i < 3; i++) positions.push({ x: 0.82 + i * 0.025, y: 0.2 });
+  for (let i = 0; i < 3; i++) positions.push({ x: 0.82 + i * 0.025, y: 0.33 });
+  for (let i = 0; i < 3; i++) positions.push({ x: 0.82 + i * 0.025, y: 0.47 });
+  // fill rest randomly
+  while (positions.length < COLS * ROWS) {
+    positions.push({ x: Math.random(), y: Math.random() });
+  }
+  // shuffle
+  for (let i = positions.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [positions[i], positions[j]] = [positions[j], positions[i]];
+  }
+  return positions;
+}
+
+document.getElementById('assemble-btn').addEventListener('click', assemble);
+document.getElementById('assemble-btn').addEventListener('touchstart', (e) => { e.preventDefault(); assemble(); }, { passive: false });
+
+function assemble() {
+  if (assembled) return;
+  assembled = true;
+  btnWrap.style.opacity = '0';
+  btnWrap.style.pointerEvents = 'none';
+
+  tiles.forEach(tile => {
+    tile.style.transform = 'translate(0,0)';
+    tile.style.opacity = '1';
+  });
+
+  setTimeout(() => {
+    messageEl.style.opacity = '1';
+  }, 1800);
+}
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

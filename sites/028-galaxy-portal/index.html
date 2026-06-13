@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Shivani's Universe Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lato:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#000;overflow:hidden;width:100vw;height:100vh;-webkit-tap-highlight-color:transparent;touch-action:none;font-family:'Lato',sans-serif;}
+canvas{position:absolute;inset:0;z-index:0;}
+#outer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:5;}
+#portal-wrap{position:relative;width:260px;height:260px;cursor:pointer;transform:scale(0);transition:transform 1.2s cubic-bezier(0.34,1.56,0.64,1);}
+#portal-wrap.appear{transform:scale(1);}
+#portal-spin{position:absolute;inset:-8px;border-radius:50%;background:conic-gradient(from 0deg,#9333ea,#ec4899,#3b82f6,#8b5cf6,#06b6d4,#ec4899,#9333ea);animation:portalSpin 3s linear infinite;filter:blur(1px);}
+@keyframes portalSpin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+#portal-inner{position:absolute;inset:8px;border-radius:50%;overflow:hidden;background:#000;}
+#portal-img{width:100%;height:100%;object-fit:cover;object-position:center top;opacity:0.85;transition:opacity 0.3s;}
+#portal-glow{position:absolute;inset:-30px;border-radius:50%;background:transparent;box-shadow:0 0 40px 20px rgba(147,51,234,0.4),0 0 80px 40px rgba(236,72,153,0.2),0 0 120px 60px rgba(59,130,246,0.1);pointer-events:none;}
+#enter-hint{position:absolute;bottom:-50px;left:50%;transform:translateX(-50%);font-size:11px;color:rgba(255,255,255,0.4);letter-spacing:3px;white-space:nowrap;text-transform:uppercase;}
+#top-hint{position:absolute;top:40px;left:50%;transform:translateX(-50%);font-size:13px;color:rgba(255,255,255,0.25);letter-spacing:3px;white-space:nowrap;z-index:10;}
+
+/* Inside view */
+#inside{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at 50% 30%,#3d0030,#1a0040,#000);opacity:0;pointer-events:none;transition:opacity 0.8s;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+#inside.show{opacity:1;pointer-events:all;}
+#inside-portrait{width:180px;height:260px;border-radius:16px;object-fit:cover;object-position:center top;box-shadow:0 0 50px rgba(236,72,153,0.5),0 0 100px rgba(147,51,234,0.3);}
+.msg-bubble{margin-top:24px;max-width:300px;text-align:center;}
+.msg-bubble p{font-size:14px;color:#f0d0ff;line-height:1.8;font-style:italic;font-weight:300;}
+.msg-bubble .author{margin-top:12px;font-family:'Cinzel',serif;font-size:12px;color:rgba(236,72,153,0.8);letter-spacing:2px;}
+#back-portal{margin-top:24px;padding:10px 28px;background:rgba(147,51,234,0.2);border:1px solid rgba(147,51,234,0.5);border-radius:25px;color:rgba(255,255,255,0.8);font-size:13px;cursor:pointer;letter-spacing:1px;}
+
+/* Entering text */
+#entering-text{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Cinzel',serif;font-size:16px;color:#fff;letter-spacing:3px;z-index:150;opacity:0;pointer-events:none;text-align:center;white-space:nowrap;text-shadow:0 0 20px rgba(236,72,153,0.9);}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div id="outer">
+  <div id="top-hint">A portal awaits</div>
+  <div id="portal-wrap">
+    <div id="portal-spin"></div>
+    <div id="portal-inner">
+      <img id="portal-img" src="../../image.jpg" alt="Shivani">
+    </div>
+    <div id="portal-glow"></div>
+    <div id="enter-hint">tap to enter</div>
+  </div>
+</div>
+
+<div id="entering-text">Entering Shivani's Universe...</div>
+
+<div id="inside">
+  <img id="inside-portrait" src="../../image.jpg" alt="Shivani">
+  <div class="msg-bubble">
+    <p>"In another galaxy, in another life, across every universe — it would still be you. It is always, only, forever you."</p>
+    <div class="author">— Sudeepta</div>
+  </div>
+  <button id="back-portal" onclick="exitPortal()">Exit the universe</button>
+</div>
+
+<script>
+const sc=document.getElementById('stars');
+const sctx=sc.getContext('2d');
+sc.width=window.innerWidth;sc.height=window.innerHeight;
+const stars=Array.from({length:200},()=>({x:Math.random()*sc.width,y:Math.random()*sc.height,r:Math.random()*1.4+0.2,a:Math.random()*0.8+0.1,da:(Math.random()-0.5)*0.005}));
+function drawStars(){sctx.clearRect(0,0,sc.width,sc.height);stars.forEach(s=>{s.a+=s.da;if(s.a<0.1||s.a>0.9)s.da*=-1;sctx.beginPath();sctx.arc(s.x,s.y,s.r,0,Math.PI*2);sctx.fillStyle=`rgba(255,255,255,${s.a})`;sctx.fill();});requestAnimationFrame(drawStars);}
+drawStars();
+
+const portalWrap=document.getElementById('portal-wrap');
+const enteringText=document.getElementById('entering-text');
+const inside=document.getElementById('inside');
+const portalSpin=document.getElementById('portal-spin');
+
+// Portal appears after 1s
+setTimeout(()=>portalWrap.classList.add('appear'),1000);
+
+// Tap portal
+portalWrap.addEventListener('click',enterPortal);
+portalWrap.addEventListener('touchend',e=>{e.preventDefault();enterPortal();});
+
+let entering=false;
+function enterPortal(){
+  if(entering)return;
+  entering=true;
+
+  // Hue rotate effect during expansion
+  let hue=0;
+  const hueInt=setInterval(()=>{
+    hue+=15;
+    portalSpin.style.filter=`hue-rotate(${hue}deg) blur(1px)`;
+  },30);
+
+  // Portal expands
+  portalWrap.style.transition='transform 0.8s ease-in, filter 0.8s';
+  portalWrap.style.transform='scale(8)';
+  portalWrap.style.filter='brightness(2)';
+
+  // Show entering text
+  setTimeout(()=>{
+    enteringText.style.opacity='1';
+    enteringText.style.transition='opacity 0.5s';
+  },200);
+
+  // Show inside
+  setTimeout(()=>{
+    clearInterval(hueInt);
+    enteringText.style.opacity='0';
+    inside.classList.add('show');
+  },1200);
+}
+
+function exitPortal(){
+  inside.classList.remove('show');
+  portalWrap.style.transition='transform 0.6s cubic-bezier(0.34,1.56,0.64,1), filter 0.6s';
+  portalWrap.style.transform='scale(1)';
+  portalWrap.style.filter='none';
+  portalSpin.style.filter='blur(1px)';
+  entering=false;
+}
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>For Shivani</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    user-select: none;
+  }
+  #bg {
+    position: fixed; inset: 0;
+    background: #0a0a0a;
+    transition: background 1s ease;
+  }
+  .word-screen {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .word-screen.visible { opacity: 1; }
+  .word-text {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: clamp(3rem, 15vw, 14rem);
+    color: #f5f5f5;
+    text-align: center;
+    transform: translateY(20px);
+    transition: transform 0.3s ease;
+    padding: 0 4vw;
+    line-height: 0.9;
+  }
+  .word-screen.visible .word-text { transform: translateY(0); }
+  .word-screen.exit .word-text { transform: translateY(-20px); }
+  .word-screen.pink .word-text { color: #e11d48; }
+
+  /* pause indicator */
+  #pause-dot {
+    position: fixed; bottom: 6vh; left: 50%;
+    transform: translateX(-50%);
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    opacity: 0;
+    transition: opacity 0.4s;
+    pointer-events: none;
+  }
+  #pause-dot.show { opacity: 1; }
+
+  /* Finale */
+  #finale {
+    position: fixed; inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.2s ease;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 3vh;
+    padding: 6vw;
+    background: #0a0a0a;
+  }
+  #finale.show { opacity: 1; pointer-events: auto; }
+  #finale img {
+    width: clamp(160px, 42vmin, 300px);
+    height: clamp(160px, 42vmin, 300px);
+    object-fit: cover; object-position: center top;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  #finale-poem {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(0.85rem, 3vw, 1.5rem);
+    color: rgba(245,245,245,0.85);
+    text-align: center;
+    line-height: 2;
+    max-width: 500px;
+  }
+  #finale-poem .pink { color: #e11d48; }
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="word-container"></div>
+<div id="pause-dot"></div>
+<div id="finale">
+  <img src="../../image.jpg" alt="Shivani">
+  <div id="finale-poem"></div>
+</div>
+
+<script>
+  // Words array with optional delay override (ms) and optional pink flag
+  const words = [
+    { w: "In",      d: 700 },
+    { w: "every",   d: 700 },
+    { w: "quiet",   d: 800 },
+    { w: "moment", d: 800 },
+    { w: "I",       d: 1500, bg: '#0a0a0a' },
+    { w: "find",    d: 800 },
+    { w: "myself", d: 800 },
+    { w: "thinking", d: 900 },
+    { w: "of",      d: 700 },
+    { w: "you",     d: 1500, bg: '#0f0020' },
+    { w: "Of",      d: 700 },
+    { w: "your",    d: 700 },
+    { w: "laugh",   d: 900 },
+    { w: "your",    d: 700 },
+    { w: "eyes",    d: 900 },
+    { w: "your",    d: 700 },
+    { w: "warmth",  d: 1000, bg: '#0a1a0a' },
+    { w: "There",   d: 800 },
+    { w: "is",      d: 700 },
+    { w: "no",      d: 700 },
+    { w: "world",   d: 800 },
+    { w: "where",   d: 800 },
+    { w: "I",       d: 900, bg: '#0a0a0a' },
+    { w: "don't",   d: 900 },
+    { w: "love",    d: 2000 },
+    { w: "you",     d: 1500, bg: '#0f0020' },
+    { w: "You",     d: 900 },
+    { w: "are",     d: 800 },
+    { w: "my",      d: 800 },
+    { w: "home",    d: 1200, bg: '#0a1a0a' },
+    { w: "my",      d: 800 },
+    { w: "heart",   d: 1200 },
+    { w: "my",      d: 800 },
+    { w: "forever", d: 2000, bg: '#0a0a0a' },
+    { w: "Shivani", d: 3000, pink: true }
+  ];
+
+  const poem = words.map(w=>w.w).join(' ');
+
+  const container = document.getElementById('word-container');
+  const bg = document.getElementById('bg');
+  const pauseDot = document.getElementById('pause-dot');
+  const finale = document.getElementById('finale');
+  const finalePoem = document.getElementById('finale-poem');
+  let current = 0;
+  let paused = false;
+  let timeoutHandle = null;
+
+  function createScreen(word, isPink) {
+    const div = document.createElement('div');
+    div.className = 'word-screen' + (isPink ? ' pink' : '');
+    div.innerHTML = `<div class="word-text">${word}</div>`;
+    container.appendChild(div);
+    return div;
+  }
+
+  let currentScreen = null;
+
+  function showWord(idx) {
+    if (idx >= words.length) {
+      // finale
+      if (currentScreen) {
+        currentScreen.classList.add('exit');
+        currentScreen.classList.remove('visible');
+      }
+      setTimeout(() => {
+        finale.classList.add('show');
+        finalePoem.innerHTML = poem.replace(/Shivani/g, '<span class="pink">Shivani</span>');
+      }, 400);
+      return;
+    }
+
+    const item = words[idx];
+    if (item.bg) bg.style.background = item.bg;
+
+    if (currentScreen) {
+      currentScreen.classList.add('exit');
+      currentScreen.classList.remove('visible');
+      setTimeout(() => {
+        if (currentScreen) currentScreen.remove();
+        currentScreen = null;
+      }, 300);
+    }
+
+    const screen = createScreen(item.w, !!item.pink);
+    currentScreen = screen;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => { screen.classList.add('visible'); });
+    });
+
+    if (!paused) {
+      timeoutHandle = setTimeout(() => {
+        current++;
+        showWord(current);
+      }, item.d || 900);
+    }
+  }
+
+  document.body.addEventListener('click', togglePause);
+  document.body.addEventListener('touchstart', (e) => { e.preventDefault(); togglePause(); }, { passive: false });
+
+  function togglePause() {
+    paused = !paused;
+    if (paused) {
+      clearTimeout(timeoutHandle);
+      pauseDot.classList.add('show');
+    } else {
+      pauseDot.classList.remove('show');
+      const item = words[current];
+      timeoutHandle = setTimeout(() => {
+        current++;
+        showWord(current);
+      }, item ? item.d || 900 : 900);
+    }
+  }
+
+  setTimeout(() => showWord(0), 500);
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Watercolor – Shivani</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;1,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:#fff;-webkit-tap-highlight-color:transparent;touch-action:none;}
+#scene{position:relative;width:100%;height:100%;overflow:hidden;}
+#portrait{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;opacity:0;transition:opacity 1.5s ease;z-index:1;}
+#canvas{position:absolute;inset:0;z-index:2;cursor:pointer;filter:blur(8px);}
+#overlay{position:absolute;inset:0;z-index:3;pointer-events:none;}
+#hint{position:absolute;bottom:15%;left:50%;transform:translateX(-50%);z-index:10;text-align:center;pointer-events:none;transition:opacity 1s;}
+#hint p{font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:rgba(100,60,80,0.85);letter-spacing:0.08em;background:rgba(255,255,255,0.6);padding:0.5em 1.2em;border-radius:2em;backdrop-filter:blur(4px);}
+#counter{position:absolute;top:5%;left:50%;transform:translateX(-50%);z-index:10;font-family:'Cormorant Garamond',serif;font-size:0.9rem;color:rgba(150,80,100,0.8);letter-spacing:0.1em;transition:opacity 1s;}
+#message{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:12%;opacity:0;transition:opacity 2s ease;pointer-events:none;}
+#message p{font-family:'Playfair Display',serif;font-style:italic;font-size:1.25rem;color:#fff;text-align:center;line-height:1.7;max-width:80%;text-shadow:0 2px 20px rgba(180,60,100,0.8),0 0 40px rgba(255,100,150,0.5);padding:1em 1.5em;background:rgba(0,0,0,0.25);border-radius:1em;backdrop-filter:blur(6px);}
+#message .names{font-family:'Cormorant Garamond',serif;font-size:1rem;color:rgba(255,200,210,0.9);margin-top:0.8em;letter-spacing:0.15em;font-style:normal;}
+</style>
+</head>
+<body>
+<div id="scene">
+  <img id="portrait" src="../../image.jpg" alt="Shivani" crossorigin="anonymous">
+  <canvas id="canvas"></canvas>
+  <div id="hint"><p>Tap to paint with love</p></div>
+  <div id="counter"></div>
+  <div id="message">
+    <p>"Drawn from love. Colored by memory.<br>You are my masterpiece."</p>
+    <p class="names">— Sudeepta &amp; Shivani</p>
+  </div>
+</div>
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const portrait = document.getElementById('portrait');
+const hint = document.getElementById('hint');
+const counter = document.getElementById('counter');
+const message = document.getElementById('message');
+let tapCount = 0;
+
+const COLORS = [
+  [255, 100, 130],   // rose
+  [255, 200, 80],    // gold
+  [180, 130, 220],   // lavender
+  [80, 200, 200],    // teal
+  [255, 140, 180],   // pink
+  [120, 200, 160],   // mint
+  [255, 170, 100],   // peach
+];
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+function drawWash(x, y) {
+  const color = COLORS[tapCount % COLORS.length];
+  const r = Math.random() * 80 + 100;
+  const opacity = Math.random() * 0.15 + 0.2;
+
+  for (let i = 0; i < 4; i++) {
+    const ox = x + (Math.random() - 0.5) * 60;
+    const oy = y + (Math.random() - 0.5) * 80;
+    const or = r * (0.6 + Math.random() * 0.8);
+    const grad = ctx.createRadialGradient(ox, oy, 0, ox, oy, or);
+    const a = opacity * (0.5 + Math.random() * 0.5);
+    grad.addColorStop(0, `rgba(${color[0]},${color[1]},${color[2]},${a})`);
+    grad.addColorStop(0.5, `rgba(${color[0]},${color[1]},${color[2]},${a * 0.5})`);
+    grad.addColorStop(1, `rgba(${color[0]},${color[1]},${color[2]},0)`);
+    ctx.beginPath();
+    ctx.ellipse(ox, oy, or, or * (0.7 + Math.random() * 0.6), Math.random() * Math.PI, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+  }
+
+  // bleed spots
+  for (let i = 0; i < 6; i++) {
+    const bx = x + (Math.random() - 0.5) * 200;
+    const by = y + (Math.random() - 0.5) * 200;
+    const br = Math.random() * 30 + 10;
+    const bg = ctx.createRadialGradient(bx, by, 0, bx, by, br);
+    const ba = opacity * 0.3;
+    bg.addColorStop(0, `rgba(${color[0]},${color[1]},${color[2]},${ba})`);
+    bg.addColorStop(1, `rgba(${color[0]},${color[1]},${color[2]},0)`);
+    ctx.beginPath();
+    ctx.arc(bx, by, br, 0, Math.PI * 2);
+    ctx.fillStyle = bg;
+    ctx.fill();
+  }
+}
+
+function updatePortrait() {
+  if (tapCount >= 5) {
+    const t = Math.min((tapCount - 5) / 8, 1);
+    portrait.style.opacity = (t * 0.92).toFixed(2);
+  }
+  if (tapCount >= 10) {
+    portrait.style.opacity = '0.92';
+    hint.style.opacity = '0';
+    counter.style.opacity = '0';
+    setTimeout(() => { message.style.opacity = '1'; }, 800);
+  }
+  if (tapCount < 10) {
+    counter.textContent = `${tapCount} washes applied`;
+  }
+}
+
+function onTap(e) {
+  e.preventDefault();
+  const touches = e.touches || [e];
+  const t = touches[0];
+  const rect = canvas.getBoundingClientRect();
+  const x = (t.clientX || t.pageX) - rect.left;
+  const y = (t.clientY || t.pageY) - rect.top;
+
+  tapCount++;
+  hint.style.opacity = '0';
+  counter.style.opacity = '1';
+
+  // multiple washes per tap
+  for (let i = 0; i < 3; i++) {
+    setTimeout(() => drawWash(x + (Math.random()-0.5)*40, y + (Math.random()-0.5)*40), i * 80);
+  }
+  // random washes elsewhere too
+  for (let i = 0; i < 2; i++) {
+    setTimeout(() => {
+      drawWash(
+        Math.random() * canvas.width,
+        Math.random() * canvas.height
+      );
+    }, 100 + i * 60);
+  }
+  updatePortrait();
+}
+
+canvas.addEventListener('touchstart', onTap, { passive: false });
+canvas.addEventListener('click', onTap);
+
+// gentle ambient washes on background
+function ambientWash() {
+  if (tapCount > 0 && tapCount < 10) {
+    drawWash(Math.random() * canvas.width, Math.random() * canvas.height);
+  }
+  setTimeout(ambientWash, 1800 + Math.random() * 2000);
+}
+setTimeout(ambientWash, 3000);
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

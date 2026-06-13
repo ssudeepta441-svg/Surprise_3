@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>For Shivani</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,700;1,400&family=Sacramento&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    user-select: none;
+  }
+
+  .poster {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    opacity: 0;
+    transition: opacity 0.7s ease;
+    pointer-events: none;
+  }
+  .poster.active { opacity: 1; pointer-events: auto; }
+
+  /* P1 — Black + White */
+  #p1 { background: #0a0a0a; }
+  #p1 .line1 { font-family:'Bebas Neue',sans-serif; font-size:clamp(3rem,18vw,14rem); color:#f5f5f5; letter-spacing:-0.02em; line-height:0.85; }
+  #p1 .line2 { font-family:'Playfair Display',serif; font-style:italic; font-size:clamp(1rem,4vw,2.8rem); color:#f5f5f5; opacity:0.7; letter-spacing:0.15em; margin-top:1.5vh; }
+  #p1 .line3 { font-family:'Bebas Neue',sans-serif; font-size:clamp(2rem,14vw,10rem); color:#f5f5f5; letter-spacing:-0.02em; line-height:0.85; }
+  #p1 .line4 { font-family:'Sacramento',cursive; font-size:clamp(2rem,8vw,5rem); color:#f5f5f5; margin-top:1vh; }
+
+  /* P2 — Pink + Cream */
+  #p2 { background: #fff0f3; padding: 6vw; }
+  #p2 .line1 { font-family:'Sacramento',cursive; font-size:clamp(2.5rem,10vw,7rem); color:#e11d48; line-height:1; }
+  #p2 .line2 { font-family:'Playfair Display',serif; font-weight:700; font-size:clamp(1.5rem,7vw,5rem); color:#1a0a10; line-height:1.1; margin-top:1.5vh; }
+  #p2 .line3 { font-family:'Playfair Display',serif; font-style:italic; font-size:clamp(0.9rem,3.5vw,2rem); color:#be123c; margin-top:2vh; letter-spacing:0.1em; }
+  #p2 .divider { width:40%; height:1px; background:#e11d48; margin:2vh auto; opacity:0.4; }
+
+  /* P3 — Navy + Gold */
+  #p3 { background: #0f1a3d; padding: 6vw; }
+  #p3 .line1 { font-family:'Playfair Display',serif; font-style:italic; font-size:clamp(0.85rem,3vw,1.8rem); color:#c9a84c; letter-spacing:0.2em; text-transform:uppercase; }
+  #p3 .line2 { font-family:'Bebas Neue',sans-serif; font-size:clamp(2.5rem,15vw,11rem); color:#f5f0e0; letter-spacing:-0.02em; line-height:0.85; margin-top:1vh; }
+  #p3 .line3 { font-family:'Bebas Neue',sans-serif; font-size:clamp(2.5rem,15vw,11rem); color:#c9a84c; letter-spacing:-0.02em; line-height:0.85; }
+  #p3 .line4 { font-family:'Playfair Display',serif; font-style:italic; font-size:clamp(0.85rem,3vw,1.8rem); color:#f5f0e0; opacity:0.6; letter-spacing:0.2em; margin-top:2vh; }
+
+  /* P4 — Forest + Ivory */
+  #p4 { background: #0d1f0f; padding: 6vw; }
+  #p4 .line1 { font-family:'Sacramento',cursive; font-size:clamp(1.8rem,7vw,5rem); color:#d4e6c3; }
+  #p4 .line2 { font-family:'Playfair Display',serif; font-weight:700; font-size:clamp(1.8rem,8vw,5.5rem); color:#f5f0e0; line-height:1; margin-top:1vh; }
+  #p4 .line3 { font-family:'Playfair Display',serif; font-style:italic; font-size:clamp(0.9rem,3.5vw,2.2rem); color:#7db87d; margin-top:2.5vh; line-height:1.5; }
+  #p4 .line4 { font-family:'Bebas Neue',sans-serif; font-size:clamp(2rem,10vw,7rem); color:#d4e6c3; margin-top:2vh; letter-spacing:0.05em; }
+
+  /* P5 — Portrait + Gold name */
+  #p5 { background: #080808; }
+  #p5 img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: center top;
+    opacity: 0.55;
+  }
+  #p5 .name-gold {
+    position: relative; z-index:2;
+    font-family:'Bebas Neue',sans-serif;
+    font-size:clamp(3.5rem,22vw,16rem);
+    color:#c9a84c;
+    letter-spacing:-0.02em;
+    line-height:0.85;
+    text-shadow: 0 2px 30px rgba(0,0,0,0.6);
+  }
+
+  /* Hold button */
+  #hold-btn {
+    position: fixed;
+    bottom: 7vh;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    width: clamp(120px, 35vw, 200px);
+    height: clamp(44px, 10vw, 56px);
+    border-radius: 50px;
+    border: 1.5px solid rgba(255,255,255,0.35);
+    background: rgba(255,255,255,0.08);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    touch-action: none;
+  }
+  #hold-btn-label {
+    font-family:'Bebas Neue',sans-serif;
+    font-size:clamp(0.7rem,3vw,1rem);
+    color:rgba(255,255,255,0.75);
+    letter-spacing:0.15em;
+    position:relative; z-index:2;
+    pointer-events:none;
+  }
+  #hold-progress {
+    position:absolute; left:0; top:0; bottom:0;
+    width:0%;
+    background:rgba(255,255,255,0.18);
+    transition:width 0.05s linear;
+    pointer-events:none;
+  }
+  #poster-counter {
+    position:fixed; top:5vh; right:5vw; z-index:100;
+    font-family:'Bebas Neue',sans-serif;
+    font-size:clamp(0.8rem,3vw,1.1rem);
+    color:rgba(255,255,255,0.3);
+    letter-spacing:0.1em;
+    pointer-events:none;
+  }
+</style>
+</head>
+<body>
+
+<!-- P1 -->
+<div class="poster active" id="p1">
+  <div class="line1">I</div>
+  <div class="line2">have always</div>
+  <div class="line3">LOVED</div>
+  <div class="line4">you, Shivani</div>
+</div>
+
+<!-- P2 -->
+<div class="poster" id="p2">
+  <div class="line1">with everything</div>
+  <div class="line2">I Love You</div>
+  <div class="divider"></div>
+  <div class="line3">Shivani — always, endlessly</div>
+</div>
+
+<!-- P3 -->
+<div class="poster" id="p3">
+  <div class="line1">forever & always</div>
+  <div class="line2">I LOVE</div>
+  <div class="line3">YOU</div>
+  <div class="line4">— Shivani, my everything</div>
+</div>
+
+<!-- P4 -->
+<div class="poster" id="p4">
+  <div class="line1">quietly, deeply</div>
+  <div class="line2">I Love You</div>
+  <div class="line3">more than words have ever managed to say,<br>Shivani</div>
+  <div class="line4">FOREVER</div>
+</div>
+
+<!-- P5 -->
+<div class="poster" id="p5">
+  <img src="../../image.jpg" alt="Shivani">
+  <div class="name-gold">SHIVANI</div>
+</div>
+
+<div id="poster-counter">1 / 5</div>
+<div id="hold-btn" id="hold-btn">
+  <div id="hold-progress"></div>
+  <div id="hold-btn-label">HOLD TO NEXT</div>
+</div>
+
+<script>
+  const posters = document.querySelectorAll('.poster');
+  const btn = document.getElementById('hold-btn');
+  const progressBar = document.getElementById('hold-progress');
+  const counterEl = document.getElementById('poster-counter');
+  let current = 0;
+  let holdTimer = null;
+  let progressInterval = null;
+  let startTime = 0;
+  const HOLD_MS = 1000;
+
+  function startHold() {
+    if (current >= posters.length - 1) return;
+    startTime = Date.now();
+    progressInterval = setInterval(() => {
+      const elapsed = Date.now() - startTime;
+      const pct = Math.min(100, (elapsed / HOLD_MS) * 100);
+      progressBar.style.width = pct + '%';
+    }, 16);
+    holdTimer = setTimeout(() => {
+      clearInterval(progressInterval);
+      progressBar.style.width = '0%';
+      advancePoster();
+    }, HOLD_MS);
+  }
+
+  function cancelHold() {
+    if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+    if (progressInterval) { clearInterval(progressInterval); progressInterval = null; }
+    progressBar.style.width = '0%';
+  }
+
+  function advancePoster() {
+    posters[current].classList.remove('active');
+    current++;
+    posters[current].classList.add('active');
+    counterEl.textContent = (current + 1) + ' / ' + posters.length;
+    if (current === posters.length - 1) {
+      btn.style.opacity = '0';
+      btn.style.pointerEvents = 'none';
+    }
+  }
+
+  btn.addEventListener('mousedown', startHold);
+  btn.addEventListener('mouseup', cancelHold);
+  btn.addEventListener('mouseleave', cancelHold);
+  btn.addEventListener('touchstart', (e) => { e.preventDefault(); startHold(); }, { passive: false });
+  btn.addEventListener('touchend', (e) => { e.preventDefault(); cancelHold(); }, { passive: false });
+  btn.addEventListener('touchcancel', cancelHold);
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

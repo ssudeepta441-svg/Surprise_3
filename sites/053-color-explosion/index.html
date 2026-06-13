@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Color Explosion — Shivani</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Montserrat:wght@300;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  width:100vw;height:100vh;
+  background:#111;
+  overflow:hidden;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  user-select:none;
+  -webkit-user-select:none;
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+#portraitWrap{
+  position:relative;
+  width:min(320px,85vw);
+  height:min(480px,90vh);
+  z-index:2;
+}
+
+#portrait{
+  width:100%;height:100%;
+  object-fit:cover;
+  object-position:center top;
+  display:block;
+  border-radius:12px;
+  filter:saturate(0) brightness(0.7);
+  transition:filter 0.6s ease;
+}
+
+#burstCanvas{
+  position:fixed;
+  top:0;left:0;
+  width:100%;height:100%;
+  z-index:3;
+  pointer-events:none;
+}
+
+#tapCanvas{
+  position:fixed;
+  top:0;left:0;
+  width:100%;height:100%;
+  z-index:10;
+  cursor:pointer;
+}
+
+.tap-hint{
+  position:fixed;
+  bottom:30px;left:50%;
+  transform:translateX(-50%);
+  font-family:'Montserrat',sans-serif;
+  font-size:0.75rem;
+  letter-spacing:3px;
+  color:rgba(255,255,255,0.5);
+  text-transform:uppercase;
+  z-index:15;
+  animation:pulseHint 2s ease-in-out infinite;
+  text-align:center;
+}
+
+@keyframes pulseHint{
+  0%,100%{opacity:0.4;}
+  50%{opacity:1;}
+}
+
+.finale-msg{
+  position:fixed;
+  bottom:60px;left:50%;
+  transform:translateX(-50%);
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1rem,4vw,1.4rem);
+  color:#fff;
+  text-align:center;
+  white-space:nowrap;
+  opacity:0;
+  transition:opacity 1.2s;
+  z-index:15;
+  text-shadow:0 0 20px rgba(255,100,180,0.8);
+  pointer-events:none;
+}
+
+.finale-msg.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<div id="portraitWrap">
+  <img id="portrait" src="../../image.jpg" alt="Shivani">
+</div>
+
+<canvas id="burstCanvas"></canvas>
+<canvas id="tapCanvas"></canvas>
+
+<div class="tap-hint" id="tapHint">TAP TO ADD COLOR</div>
+<div class="finale-msg" id="finaleMsg">Love brings color to everything.</div>
+
+<script>
+const burstCanvas = document.getElementById('burstCanvas');
+const bCtx = burstCanvas.getContext('2d');
+const tapCanvas = document.getElementById('tapCanvas');
+const portrait = document.getElementById('portrait');
+const tapHint = document.getElementById('tapHint');
+const finaleMsg = document.getElementById('finaleMsg');
+
+let W, H;
+function resize(){
+  W = burstCanvas.width = tapCanvas.width = window.innerWidth;
+  H = burstCanvas.height = tapCanvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+let saturation = 0;
+let taps = 0;
+const SAT_PER_TAP = 0.15;
+const TAPS_FULL = 7;
+
+const burstColors = [
+  '#ff2d78','#ffd700','#c724ff','#ff6b35','#00e5ff',
+  '#ff006e','#39ff14','#ff8c00','#00bfff','#ff69b4'
+];
+
+let bursts = [];
+let confettiParticles = [];
+let fullColor = false;
+
+class Burst{
+  constructor(x,y,color){
+    this.x=x; this.y=y;
+    this.color=color;
+    this.r=0;
+    this.maxR=Math.max(W,H)*0.7;
+    this.alpha=0.7;
+    this.done=false;
+  }
+  update(){
+    this.r+=this.maxR*0.06;
+    this.alpha -= 0.025;
+    if(this.alpha<=0){this.done=true;}
+  }
+  draw(ctx){
+    const grad = ctx.createRadialGradient(this.x,this.y,0,this.x,this.y,this.r);
+    grad.addColorStop(0, this.color+'cc');
+    grad.addColorStop(0.4, this.color+'66');
+    grad.addColorStop(1,'transparent');
+    ctx.globalAlpha=Math.max(0,this.alpha);
+    ctx.beginPath();
+    ctx.arc(this.x,this.y,this.r,0,Math.PI*2);
+    ctx.fillStyle=grad;
+    ctx.fill();
+    ctx.globalAlpha=1;
+  }
+}
+
+class Confetti{
+  constructor(){
+    this.reset(true);
+  }
+  reset(init){
+    this.x = Math.random()*W;
+    this.y = init? Math.random()*H : -20;
+    this.w = 6+Math.random()*10;
+    this.h = 3+Math.random()*6;
+    this.color = burstColors[Math.floor(Math.random()*burstColors.length)];
+    this.rot = Math.random()*Math.PI*2;
+    this.rotV = (Math.random()-0.5)*0.2;
+    this.vy = 1.5+Math.random()*3;
+    this.vx = (Math.random()-0.5)*2;
+  }
+  update(){
+    this.y+=this.vy;
+    this.x+=this.vx;
+    this.rot+=this.rotV;
+    if(this.y>H+20) this.reset(false);
+  }
+  draw(ctx){
+    ctx.save();
+    ctx.translate(this.x,this.y);
+    ctx.rotate(this.rot);
+    ctx.fillStyle=this.color;
+    ctx.fillRect(-this.w/2,-this.h/2,this.w,this.h);
+    ctx.restore();
+  }
+}
+
+function triggerTap(x,y){
+  taps++;
+  const color = burstColors[(taps-1)%burstColors.length];
+  bursts.push(new Burst(x,y,color));
+
+  saturation = Math.min(1, taps*SAT_PER_TAP);
+  portrait.style.filter = `saturate(${saturation}) brightness(${0.7+saturation*0.3})`;
+
+  if(taps>=TAPS_FULL && !fullColor){
+    fullColor = true;
+    portrait.style.filter='saturate(1) brightness(1)';
+    tapHint.style.display='none';
+    finaleMsg.classList.add('show');
+    // Launch confetti
+    for(let i=0;i<80;i++) confettiParticles.push(new Confetti());
+    setTimeout(()=>{
+      tapHint.textContent='TAP FOR MORE';
+      tapHint.style.display='block';
+    },3000);
+  }
+}
+
+tapCanvas.addEventListener('click', e=>{
+  const rect = tapCanvas.getBoundingClientRect();
+  triggerTap(e.clientX-rect.left, e.clientY-rect.top);
+});
+tapCanvas.addEventListener('touchend', e=>{
+  e.preventDefault();
+  const t = e.changedTouches[0];
+  const rect = tapCanvas.getBoundingClientRect();
+  triggerTap(t.clientX-rect.left, t.clientY-rect.top);
+},{passive:false});
+
+function loop(){
+  bCtx.clearRect(0,0,W,H);
+  bursts = bursts.filter(b=>{b.update();b.draw(bCtx);return !b.done;});
+  confettiParticles.forEach(c=>{c.update();c.draw(bCtx);});
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

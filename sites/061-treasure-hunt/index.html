@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Map to Shivani's Heart</title>
+<link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Cinzel:wght@400;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{width:100%;height:100%;overflow:hidden;touch-action:none;}
+
+body{
+  background:#c8a96e;
+  font-family:'Lora',serif;
+}
+
+#map-container{
+  width:100vw;
+  height:100vh;
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 15% 20%, rgba(139,90,43,0.25) 0%, transparent 35%),
+    radial-gradient(ellipse at 80% 70%, rgba(101,67,33,0.2) 0%, transparent 30%),
+    radial-gradient(ellipse at 50% 50%, rgba(200,169,110,1) 0%, #b8965c 60%, #a07840 100%);
+}
+
+/* Foxing spots */
+#map-container::before{
+  content:'';
+  position:absolute;inset:0;
+  background:
+    radial-gradient(circle at 10% 15%, rgba(139,90,43,0.3) 0%, transparent 4%),
+    radial-gradient(circle at 85% 10%, rgba(101,67,33,0.25) 0%, transparent 3%),
+    radial-gradient(circle at 70% 85%, rgba(139,90,43,0.2) 0%, transparent 5%),
+    radial-gradient(circle at 25% 75%, rgba(101,67,33,0.3) 0%, transparent 3%),
+    radial-gradient(circle at 55% 30%, rgba(139,90,43,0.15) 0%, transparent 6%),
+    radial-gradient(circle at 90% 55%, rgba(101,67,33,0.2) 0%, transparent 4%),
+    radial-gradient(circle at 5% 50%, rgba(139,90,43,0.25) 0%, transparent 3%),
+    radial-gradient(circle at 40% 90%, rgba(101,67,33,0.2) 0%, transparent 5%);
+  pointer-events:none;z-index:1;
+}
+
+/* Map border */
+#map-border{
+  position:absolute;inset:12px;
+  border:3px solid #4a2c10;
+  border-image:none;
+  box-shadow:
+    inset 0 0 20px rgba(74,44,16,0.4),
+    0 0 0 6px #c8a96e,
+    0 0 0 9px #4a2c10;
+  pointer-events:none;z-index:2;
+}
+
+/* Map title */
+#map-title{
+  position:absolute;top:30px;left:50%;transform:translateX(-50%);
+  text-align:center;z-index:5;
+  width:90%;
+}
+#map-title h1{
+  font-family:'Cinzel',serif;
+  font-size:clamp(11px,3.5vw,18px);
+  color:#4a2c10;
+  text-transform:uppercase;
+  letter-spacing:2px;
+  line-height:1.4;
+  text-shadow:1px 1px 0 rgba(200,169,110,0.8);
+}
+#map-title p{
+  font-size:clamp(8px,2.5vw,12px);
+  color:#6b3d18;
+  font-style:italic;
+  margin-top:3px;
+}
+
+/* Compass rose */
+#compass{
+  position:absolute;bottom:70px;right:25px;
+  width:60px;height:60px;z-index:5;
+}
+.compass-inner{
+  width:60px;height:60px;
+  position:relative;
+}
+.compass-rose{
+  font-size:10px;color:#4a2c10;font-family:'Cinzel',serif;font-weight:700;
+}
+.compass-n{position:absolute;top:0;left:50%;transform:translateX(-50%);color:#dc2626;}
+.compass-s{position:absolute;bottom:0;left:50%;transform:translateX(-50%);}
+.compass-e{position:absolute;right:0;top:50%;transform:translateY(-50%);}
+.compass-w{position:absolute;left:0;top:50%;transform:translateY(-50%);}
+.compass-arrow{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:40px;height:40px;
+}
+.compass-arrow::before{
+  content:'';position:absolute;
+  top:0;left:50%;transform:translateX(-50%);
+  border-left:5px solid transparent;
+  border-right:5px solid transparent;
+  border-bottom:20px solid #dc2626;
+}
+.compass-arrow::after{
+  content:'';position:absolute;
+  bottom:0;left:50%;transform:translateX(-50%);
+  border-left:5px solid transparent;
+  border-right:5px solid transparent;
+  border-top:20px solid #4a2c10;
+}
+.compass-circle{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:16px;height:16px;
+  border-radius:50%;
+  background:#d4af37;
+  border:2px solid #4a2c10;
+}
+
+/* Decorative lines */
+.map-line{
+  position:absolute;
+  border-top:1px dashed rgba(74,44,16,0.4);
+  z-index:3;
+}
+
+/* Location markers */
+.marker{
+  position:absolute;
+  width:44px;height:44px;
+  transform:translate(-50%,-50%);
+  cursor:pointer;
+  z-index:10;
+}
+.marker-circle{
+  width:44px;height:44px;
+  border-radius:50%;
+  background:#dc2626;
+  border:3px solid #4a2c10;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;
+  color:#fff;
+  font-family:'Cinzel',serif;
+  font-weight:700;
+  position:relative;
+  box-shadow:0 2px 8px rgba(0,0,0,0.4);
+  transition:transform 0.2s;
+}
+.marker:active .marker-circle{transform:scale(0.9);}
+
+.marker.solved .marker-circle{
+  background:#2d7a2d;
+  animation:none;
+}
+.marker.solved .marker-circle::after{
+  content:'✓';
+  font-size:20px;
+}
+.marker:not(.solved) .marker-circle::after{
+  content:attr(data-num);
+}
+
+/* Pulse animation */
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(220,38,38,0.7),0 2px 8px rgba(0,0,0,0.4);}
+  70%{box-shadow:0 0 0 12px rgba(220,38,38,0),0 2px 8px rgba(0,0,0,0.4);}
+  100%{box-shadow:0 0 0 0 rgba(220,38,38,0),0 2px 8px rgba(0,0,0,0.4);}
+}
+.marker:not(.solved) .marker-circle{
+  animation:pulse 2s infinite;
+}
+
+/* Clue card */
+#clue-overlay{
+  position:fixed;inset:0;
+  background:rgba(74,44,16,0.7);
+  z-index:50;
+  display:flex;align-items:flex-end;
+  opacity:0;pointer-events:none;
+  transition:opacity 0.3s;
+}
+#clue-overlay.visible{
+  opacity:1;pointer-events:all;
+}
+#clue-card{
+  width:100%;
+  background:#fef8e7;
+  border-radius:20px 20px 0 0;
+  padding:28px 24px 40px;
+  transform:translateY(100%);
+  transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  position:relative;
+  border-top:4px solid #4a2c10;
+}
+#clue-overlay.visible #clue-card{
+  transform:translateY(0);
+}
+.clue-num{
+  font-family:'Cinzel',serif;
+  font-size:11px;
+  color:#6b3d18;
+  text-transform:uppercase;
+  letter-spacing:3px;
+  margin-bottom:8px;
+}
+.clue-title{
+  font-family:'Cinzel',serif;
+  font-size:18px;
+  color:#4a2c10;
+  font-weight:700;
+  margin-bottom:12px;
+  border-bottom:2px dashed #c8a96e;
+  padding-bottom:10px;
+}
+.clue-text{
+  font-size:15px;
+  color:#4a2c10;
+  line-height:1.7;
+  margin-bottom:20px;
+  font-style:italic;
+}
+.clue-answer{
+  font-size:13px;
+  color:#8b5e3c;
+  background:rgba(200,169,110,0.3);
+  border-radius:8px;
+  padding:10px 14px;
+  margin-bottom:20px;
+  border-left:3px solid #dc2626;
+}
+#close-clue{
+  width:100%;
+  padding:14px;
+  background:#4a2c10;
+  color:#c8a96e;
+  border:none;
+  border-radius:10px;
+  font-family:'Cinzel',serif;
+  font-size:14px;
+  letter-spacing:2px;
+  cursor:pointer;
+}
+
+/* X marks the spot */
+#x-marker{
+  position:absolute;
+  left:50%;top:50%;
+  transform:translate(-50%,-50%);
+  width:60px;height:60px;
+  z-index:10;
+  cursor:pointer;
+  display:none;
+}
+#x-marker.visible{display:block;}
+#x-marker-inner{
+  width:60px;height:60px;
+  position:relative;
+}
+#x-marker-inner::before,#x-marker-inner::after{
+  content:'';
+  position:absolute;
+  top:50%;left:0;
+  width:100%;height:6px;
+  background:#dc2626;
+  border-radius:3px;
+  transform-origin:center;
+  box-shadow:0 0 10px rgba(220,38,38,0.8);
+}
+#x-marker-inner::before{transform:translateY(-50%) rotate(45deg);}
+#x-marker-inner::after{transform:translateY(-50%) rotate(-45deg);}
+@keyframes x-pulse{
+  0%,100%{transform:translate(-50%,-50%) scale(1);}
+  50%{transform:translate(-50%,-50%) scale(1.2);}
+}
+#x-marker.visible{animation:x-pulse 1s infinite;}
+
+/* Progress indicator */
+#progress{
+  position:absolute;bottom:25px;left:50%;transform:translateX(-50%);
+  display:flex;gap:8px;z-index:5;
+}
+.prog-dot{
+  width:10px;height:10px;
+  border-radius:50%;
+  background:#4a2c10;
+  opacity:0.3;
+  transition:all 0.3s;
+}
+.prog-dot.done{
+  background:#2d7a2d;
+  opacity:1;
+}
+
+/* Finale overlay */
+#finale{
+  position:fixed;inset:0;
+  background:#4a2c10;
+  z-index:100;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;
+  transition:opacity 0.8s;
+}
+#finale.visible{opacity:1;pointer-events:all;}
+#finale img{
+  width:min(85vw,340px);
+  height:min(75vh,500px);
+  object-fit:cover;
+  object-position:center top;
+  border-radius:8px;
+  border:6px solid #d4af37;
+  box-shadow:0 0 40px rgba(212,175,55,0.6);
+  margin-bottom:20px;
+}
+#finale-msg{
+  text-align:center;
+  padding:0 24px;
+  max-width:380px;
+}
+#finale-msg h2{
+  font-family:'Cinzel',serif;
+  color:#d4af37;
+  font-size:20px;
+  margin-bottom:10px;
+}
+#finale-msg p{
+  color:#fef8e7;
+  font-size:14px;
+  line-height:1.7;
+  font-style:italic;
+}
+</style>
+</head>
+<body>
+
+<div id="map-container">
+  <div id="map-border"></div>
+
+  <div id="map-title">
+    <h1>Map to Shivani's Heart</h1>
+    <p>Charted by Sudeepta &mdash; Scale: 1:Infinite</p>
+  </div>
+
+  <!-- Decorative dashed paths -->
+  <svg style="position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;" viewBox="0 0 400 700" preserveAspectRatio="xMidYMid meet">
+    <path d="M80,200 Q150,250 120,320 Q90,380 200,350 Q280,330 260,420 Q240,490 200,460" stroke="#4a2c10" stroke-width="1.5" stroke-dasharray="6,4" fill="none" opacity="0.5"/>
+    <path d="M320,180 Q280,240 300,310 Q320,370 260,420" stroke="#4a2c10" stroke-width="1.5" stroke-dasharray="6,4" fill="none" opacity="0.5"/>
+  </svg>
+
+  <!-- Compass -->
+  <div id="compass">
+    <div class="compass-inner">
+      <div class="compass-arrow"></div>
+      <div class="compass-circle"></div>
+      <div class="compass-rose compass-n">N</div>
+      <div class="compass-rose compass-s">S</div>
+      <div class="compass-rose compass-e">E</div>
+      <div class="compass-rose compass-w">W</div>
+    </div>
+  </div>
+
+  <!-- 5 Location Markers -->
+  <div class="marker" id="m1" style="left:22%;top:28%;" onclick="openClue(0)">
+    <div class="marker-circle" data-num="1"></div>
+  </div>
+  <div class="marker" id="m2" style="left:72%;top:22%;" onclick="openClue(1)">
+    <div class="marker-circle" data-num="2"></div>
+  </div>
+  <div class="marker" id="m3" style="left:30%;top:48%;" onclick="openClue(2)">
+    <div class="marker-circle" data-num="3"></div>
+  </div>
+  <div class="marker" id="m4" style="left:68%;top:55%;" onclick="openClue(3)">
+    <div class="marker-circle" data-num="4"></div>
+  </div>
+  <div class="marker" id="m5" style="left:55%;top:72%;" onclick="openClue(4)">
+    <div class="marker-circle" data-num="5"></div>
+  </div>
+
+  <!-- X Marks the Spot -->
+  <div id="x-marker" onclick="showFinale()">
+    <div id="x-marker-inner"></div>
+  </div>
+
+  <!-- Progress dots -->
+  <div id="progress">
+    <div class="prog-dot" id="pd0"></div>
+    <div class="prog-dot" id="pd1"></div>
+    <div class="prog-dot" id="pd2"></div>
+    <div class="prog-dot" id="pd3"></div>
+    <div class="prog-dot" id="pd4"></div>
+  </div>
+</div>
+
+<!-- Clue Card -->
+<div id="clue-overlay" onclick="closeClueOutside(event)">
+  <div id="clue-card">
+    <div class="clue-num" id="clue-num-label">Clue #1</div>
+    <div class="clue-title" id="clue-title-label">The First Location</div>
+    <div class="clue-text" id="clue-text-label"></div>
+    <div class="clue-answer" id="clue-answer-label"></div>
+    <button id="close-clue" onclick="solveAndClose()">Mark as Found ✓</button>
+  </div>
+</div>
+
+<!-- Finale -->
+<div id="finale">
+  <img src="../../image.jpg" alt="Shivani">
+  <div id="finale-msg">
+    <h2>X Marks the Spot</h2>
+    <p>Every clue, every riddle, every path on this map — they all led here. To her. To Shivani. The greatest treasure Sudeepta ever found.</p>
+  </div>
+</div>
+
+<script>
+const clues = [
+  {
+    title:"Where Warmth Lives",
+    text:"Find the place where the sun rises every morning without fail — not in the sky, but on a single face. It costs nothing yet enriches everyone who sees it. What is this place?",
+    answer:"Her smile — the warmest place in any room."
+  },
+  {
+    title:"The Instrument That Plays Itself",
+    text:"Seek the music that needs no strings, no keys, no score. It begins suddenly and fills the air like bells. It is contagious. It is unforgettable. Where does this music live?",
+    answer:"Her laugh — a melody composed by pure joy."
+  },
+  {
+    title:"The Anchor Without Weight",
+    text:"Chart the harbor where lost ships find peace. It does not pull you down — it holds you steady. In this place, storms become bearable. What is this harbor called?",
+    answer:"Her heart — the safest place I've ever known."
+  },
+  {
+    title:"The Light That Never Flickers",
+    text:"Locate the lantern that burns even on the darkest nights — not made of fire, but of something far more enduring. It has guided me home more times than I can count.",
+    answer:"Her presence — my constant, my north star."
+  },
+  {
+    title:"The Treasure Itself",
+    text:"You have traveled far and solved much. Now find the thing that makes all journeys worth taking. It is patient, it is kind, it remembers your birthday and your dreams. This is the final mark on the map.",
+    answer:"Shivani — the beginning and end of every adventure worth having."
+  }
+];
+
+let solved = [false,false,false,false,false];
+let currentClue = -1;
+
+function openClue(i){
+  currentClue = i;
+  const c = clues[i];
+  document.getElementById('clue-num-label').textContent = `Clue #${i+1} of 5`;
+  document.getElementById('clue-title-label').textContent = c.title;
+  document.getElementById('clue-text-label').textContent = c.text;
+  document.getElementById('clue-answer-label').textContent = c.answer;
+  document.getElementById('clue-overlay').classList.add('visible');
+}
+
+function closeClueOutside(e){
+  if(e.target === document.getElementById('clue-overlay')) closeClue();
+}
+function closeClue(){
+  document.getElementById('clue-overlay').classList.remove('visible');
+}
+
+function solveAndClose(){
+  if(currentClue < 0) return;
+  solved[currentClue] = true;
+  document.getElementById('m'+(currentClue+1)).classList.add('solved');
+  document.getElementById('pd'+currentClue).classList.add('done');
+  closeClue();
+  if(solved.every(Boolean)){
+    setTimeout(()=>{
+      document.getElementById('x-marker').classList.add('visible');
+    },500);
+  }
+}
+
+function showFinale(){
+  document.getElementById('finale').classList.add('visible');
+}
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Shivani (Acoustic Version)</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:#121212;color:#fff;
+    font-family:'Lato',sans-serif;
+    min-height:100vh;
+    -webkit-tap-highlight-color:transparent;
+    overflow-x:hidden;
+    padding:30px 0 60px;
+  }
+
+  .player-wrap{
+    max-width:400px;margin:0 auto;padding:20px;
+  }
+
+  /* Album art */
+  .album-art-wrap{
+    display:flex;justify-content:center;margin-bottom:28px;
+  }
+  .album-art{
+    width:60vw;max-width:240px;height:60vw;max-height:240px;
+    border-radius:50%;object-fit:cover;object-position:center top;
+    animation:spin 20s linear infinite;
+    border:3px solid #ff4d8b;
+    box-shadow:0 0 30px rgba(255,77,139,0.4),0 0 60px rgba(255,77,139,0.15);
+  }
+  .album-art.paused{animation-play-state:paused;}
+  @keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+
+  .song-info{text-align:center;margin-bottom:24px;}
+  .song-title{font-size:20px;font-weight:700;color:#fff;letter-spacing:0.5px;}
+  .song-artist{font-size:13px;color:#b3b3b3;margin-top:4px;letter-spacing:1px;}
+  .song-album{font-size:12px;color:#ff4d8b;margin-top:3px;letter-spacing:1px;}
+
+  /* Waveform */
+  .waveform{
+    display:flex;align-items:center;justify-content:center;gap:3px;height:40px;margin-bottom:16px;
+  }
+  .wave-bar{
+    width:3px;border-radius:3px;background:#ff4d8b;
+    animation:wave 1.2s ease-in-out infinite;
+  }
+  .wave-bar.paused{animation-play-state:paused;}
+  @keyframes wave{0%,100%{height:6px;}50%{height:28px;}}
+
+  /* Progress */
+  .progress-wrap{margin-bottom:8px;}
+  .progress-track{
+    height:4px;background:#333;border-radius:4px;cursor:pointer;position:relative;
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;background:linear-gradient(to right,#ff4d8b,#ff7eb3);
+    border-radius:4px;width:0%;transition:width 0.5s linear;
+  }
+  .time-row{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:#666;}
+
+  /* Controls */
+  .controls{display:flex;align-items:center;justify-content:center;gap:32px;margin:16px 0 28px;}
+  .ctrl-btn{background:none;border:none;cursor:pointer;color:#b3b3b3;font-size:24px;
+    -webkit-tap-highlight-color:transparent;padding:8px;}
+  .ctrl-btn:hover{color:#fff;}
+  .play-btn{
+    width:60px;height:60px;border-radius:50%;
+    background:#ff4d8b;border:none;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    font-size:22px;color:#fff;
+    box-shadow:0 4px 20px rgba(255,77,139,0.5);
+    -webkit-tap-highlight-color:transparent;
+    transition:transform 0.1s;
+  }
+  .play-btn:active{transform:scale(0.95);}
+
+  /* Lyrics */
+  .lyrics-container{
+    background:#1e1e1e;border-radius:16px;padding:24px 20px;
+    max-height:55vh;overflow-y:auto;
+    scrollbar-width:none;
+  }
+  .lyrics-container::-webkit-scrollbar{display:none;}
+
+  .lyric-line{
+    font-family:'Playfair Display',serif;
+    font-size:16px;color:#555;line-height:1.9;
+    text-align:center;
+    padding:4px 0;
+    transition:color 0.4s ease, font-size 0.3s ease;
+    cursor:default;
+  }
+  .lyric-line.active{color:#fff;font-size:18px;}
+  .lyric-line.past{color:#444;}
+  .lyric-line.blank{height:24px;}
+  .lyric-line.section{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#ff4d8b;padding:12px 0 4px;}
+
+  .reveal-overlay{
+    display:none;position:fixed;inset:0;background:#000;z-index:50;
+    flex-direction:column;align-items:center;justify-content:center;padding:40px;
+    text-align:center;
+  }
+  .reveal-overlay.show{display:flex;}
+  .reveal-overlay h2{
+    font-family:'Playfair Display',serif;font-size:22px;color:#fff;line-height:1.6;margin-bottom:20px;
+  }
+  .reveal-overlay p{
+    font-family:'Playfair Display',serif;font-style:italic;
+    font-size:16px;color:#ff4d8b;line-height:1.8;
+  }
+  .reveal-overlay .sign{font-size:13px;color:#666;margin-top:20px;letter-spacing:2px;}
+  .reveal-overlay .close-btn{
+    margin-top:30px;background:#ff4d8b;color:#fff;
+    border:none;padding:12px 28px;border-radius:30px;font-size:14px;
+    cursor:pointer;letter-spacing:1px;
+  }
+</style>
+</head>
+<body>
+
+<div class="player-wrap">
+  <div class="album-art-wrap">
+    <img src="../../image.jpg" class="album-art" id="albumArt" alt="Shivani">
+  </div>
+
+  <div class="song-info">
+    <div class="song-title">Shivani (Acoustic Version)</div>
+    <div class="song-artist">Sudeepta's Heart</div>
+    <div class="song-album">Still Falling (2024)</div>
+  </div>
+
+  <div class="waveform" id="waveform">
+    <div class="wave-bar paused" style="animation-delay:0s"></div>
+    <div class="wave-bar paused" style="animation-delay:0.1s"></div>
+    <div class="wave-bar paused" style="animation-delay:0.2s"></div>
+    <div class="wave-bar paused" style="animation-delay:0.3s"></div>
+    <div class="wave-bar paused" style="animation-delay:0.4s"></div>
+    <div class="wave-bar paused" style="animation-delay:0.15s"></div>
+    <div class="wave-bar paused" style="animation-delay:0.25s"></div>
+    <div class="wave-bar paused" style="animation-delay:0.35s"></div>
+    <div class="wave-bar paused" style="animation-delay:0.45s"></div>
+    <div class="wave-bar paused" style="animation-delay:0.05s"></div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="time-row"><span id="timeNow">0:00</span><span id="timeTotal">3:42</span></div>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl-btn" onclick="restart()">&#9664;&#9664;</button>
+    <button class="play-btn" id="playBtn" onclick="togglePlay()">&#9654;</button>
+    <button class="ctrl-btn" onclick="skip()">&#9654;&#9654;</button>
+  </div>
+
+  <div class="lyrics-container" id="lyricsContainer">
+    <div class="lyric-line blank"></div>
+  </div>
+</div>
+
+<div class="reveal-overlay" id="revealOverlay">
+  <h2>"WAIT —<br>These aren't song lyrics.<br>This is a poem I wrote for you."</h2>
+  <p>I called it a song because that's what you are to me —<br>
+  something I want to play on repeat,<br>
+  something I never want to end,<br>
+  something that sounds different every time<br>
+  and still feels like the first time.</p>
+  <div class="sign">— Sudeepta</div>
+  <button class="close-btn" onclick="document.getElementById('revealOverlay').classList.remove('show')">Read it again</button>
+</div>
+
+<script>
+const lyrics = [
+  {type:'section', text:'Verse I'},
+  {type:'line', text:'There is a particular light that exists only when you\'re near'},
+  {type:'line', text:'I have tried to name it — I can\'t. I just know it.'},
+  {type:'line', text:'You walk into a room and something in me settles,'},
+  {type:'line', text:'like a word I\'d been searching for, finally found.'},
+  {type:'blank'},
+  {type:'section', text:'Verse II'},
+  {type:'line', text:'I have memorised the way you hold your coffee cup,'},
+  {type:'line', text:'the exact pause before you laugh at something real,'},
+  {type:'line', text:'the way you tilt the world slightly on its axis'},
+  {type:'line', text:'just by existing in it with that kind of grace.'},
+  {type:'blank'},
+  {type:'section', text:'Chorus'},
+  {type:'line', text:'Shivani — the name I say to myself on difficult days.'},
+  {type:'line', text:'Shivani — the reason the hard things feel survivable.'},
+  {type:'line', text:'Not because you fix them. Because you\'re there.'},
+  {type:'line', text:'And that — that — has always been enough.'},
+  {type:'blank'},
+  {type:'section', text:'Bridge'},
+  {type:'line', text:'If I could write you a map of everything I feel,'},
+  {type:'line', text:'it would just be your name in a hundred different scripts'},
+  {type:'line', text:'across every country I\'d want to take you to,'},
+  {type:'line', text:'under every sky I\'d want to share with you.'},
+  {type:'blank'},
+  {type:'section', text:'Final Verse'},
+  {type:'line', text:'I don\'t know what I believed in before you.'},
+  {type:'line', text:'I think I was just waiting — without knowing what for.'},
+  {type:'line', text:'And then you arrived, entirely yourself,'},
+  {type:'line', text:'and I understood what all that waiting was.'},
+  {type:'blank'},
+  {type:'line', text:'It was for this. For you.'},
+  {type:'line', text:'It was always, only, you.'},
+  {type:'blank'},
+  {type:'blank'},
+  {type:'reveal', text:'WAIT — These aren\'t song lyrics. This is a poem I wrote for you. — Sudeepta'},
+];
+
+const container = document.getElementById('lyricsContainer');
+const progressFill = document.getElementById('progressFill');
+const timeNow = document.getElementById('timeNow');
+const albumArt = document.getElementById('albumArt');
+const waveBars = document.querySelectorAll('.wave-bar');
+const playBtn = document.getElementById('playBtn');
+
+// Build lyric elements
+const lineEls = [];
+lyrics.forEach((l, i) => {
+  const div = document.createElement('div');
+  if (l.type === 'blank') div.className = 'lyric-line blank';
+  else if (l.type === 'section') { div.className = 'lyric-line section'; div.textContent = l.text; }
+  else if (l.type === 'reveal') { div.className = 'lyric-line section'; div.textContent = ''; }
+  else { div.className = 'lyric-line'; div.textContent = l.text; }
+  container.appendChild(div);
+  lineEls.push({el: div, type: l.type});
+});
+
+let playing = false;
+let currentLine = -1;
+let timer = null;
+let elapsed = 0;
+const totalSeconds = 222; // 3:42
+
+function togglePlay() {
+  playing = !playing;
+  playBtn.innerHTML = playing ? '&#9646;&#9646;' : '&#9654;';
+  albumArt.classList.toggle('paused', !playing);
+  waveBars.forEach(b => b.classList.toggle('paused', !playing));
+
+  if (playing) {
+    timer = setInterval(tick, 2000);
+  } else {
+    clearInterval(timer);
+  }
+}
+
+function tick() {
+  currentLine++;
+  elapsed += 6;
+  if (currentLine >= lineEls.length) {
+    clearInterval(timer);
+    playing = false;
+    playBtn.innerHTML = '&#9654;';
+    albumArt.classList.add('paused');
+    waveBars.forEach(b => b.classList.add('paused'));
+    setTimeout(() => {
+      document.getElementById('revealOverlay').classList.add('show');
+    }, 800);
+    return;
+  }
+
+  lineEls.forEach((l, i) => {
+    l.el.classList.remove('active','past');
+    if (i === currentLine) l.el.classList.add('active');
+    else if (i < currentLine) l.el.classList.add('past');
+  });
+
+  // Scroll active into view
+  const activeEl = lineEls[currentLine].el;
+  activeEl.scrollIntoView({behavior:'smooth', block:'center'});
+
+  // Progress
+  const pct = Math.min(elapsed / totalSeconds * 100, 100);
+  progressFill.style.width = pct + '%';
+  const mins = Math.floor(elapsed / 60);
+  const secs = elapsed % 60;
+  timeNow.textContent = mins + ':' + String(secs).padStart(2,'0');
+}
+
+function restart() {
+  clearInterval(timer);
+  playing = false;
+  currentLine = -1;
+  elapsed = 0;
+  playBtn.innerHTML = '&#9654;';
+  albumArt.classList.add('paused');
+  waveBars.forEach(b => b.classList.add('paused'));
+  progressFill.style.width = '0%';
+  timeNow.textContent = '0:00';
+  lineEls.forEach(l => l.el.classList.remove('active','past'));
+  container.scrollTop = 0;
+}
+
+function skip() {
+  // advance 5 lines
+  for(let i=0;i<5;i++) tick();
+}
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Fortune Cookie</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{width:100%;height:100%;overflow:hidden;background:#ffecd2;touch-action:manipulation;}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Lato',sans-serif;}
+
+/* Header */
+#header{
+  text-align:center;
+  position:absolute;top:20px;width:100%;
+}
+#header h1{
+  font-family:'Noto Serif',serif;
+  color:#8b3a00;
+  font-size:clamp(16px,5vw,22px);
+  font-style:italic;
+}
+#cookie-num{
+  color:#c8760a;
+  font-size:13px;
+  margin-top:4px;
+}
+
+/* Cookie container */
+#cookie-wrapper{
+  position:relative;
+  width:200px;
+  height:200px;
+  cursor:pointer;
+}
+
+/* Two-half cookie using clip-path / transform */
+#cookie-top, #cookie-bottom{
+  position:absolute;
+  width:200px;
+  height:110px;
+  left:0;
+  background:radial-gradient(ellipse at 40% 40%, #f5c842,#d4a76a,#b8883a);
+  border-radius:110px 110px 0 0;
+  transform-origin:bottom center;
+  overflow:hidden;
+  transition:transform 0.6s cubic-bezier(0.34,1.2,0.64,1);
+  box-shadow:0 4px 12px rgba(0,0,0,0.2);
+}
+#cookie-top{
+  top:0;
+  border-radius:110px 110px 0 0;
+}
+#cookie-bottom{
+  bottom:0;
+  border-radius:0 0 110px 110px;
+  transform:rotate(180deg);
+  transform-origin:top center;
+}
+/* Cookie texture */
+#cookie-top::before,#cookie-bottom::before{
+  content:'';
+  position:absolute;inset:0;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255,255,255,0.3) 0%, transparent 40%),
+    radial-gradient(circle at 70% 70%, rgba(139,88,0,0.2) 0%, transparent 40%);
+}
+/* Crease/fold line */
+#cookie-crease{
+  position:absolute;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:160px;height:6px;
+  background:rgba(139,88,0,0.3);
+  border-radius:3px;
+  z-index:5;
+}
+
+/* Open state */
+#cookie-top.open{
+  transform:rotateX(-60deg) translateY(-10px);
+}
+#cookie-bottom.open{
+  transform:rotate(180deg) rotateX(-60deg) translateY(-10px);
+}
+
+/* Fortune slip */
+#fortune-slip{
+  position:absolute;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%) scaleY(0);
+  width:180px;
+  background:#d40000;
+  border-radius:4px;
+  padding:10px 14px;
+  z-index:10;
+  transform-origin:center center;
+  transition:transform 0.5s 0.4s cubic-bezier(0.34,1.2,0.64,1);
+  box-shadow:0 4px 12px rgba(0,0,0,0.3);
+  pointer-events:none;
+}
+#fortune-slip.visible{
+  transform:translate(-50%,-80%) scaleY(1);
+}
+#fortune-text{
+  color:#ffecd2;
+  font-family:'Noto Serif',serif;
+  font-size:clamp(11px,3.5vw,13px);
+  line-height:1.6;
+  text-align:center;
+  font-style:italic;
+}
+#fortune-sub{
+  color:rgba(255,236,210,0.6);
+  font-size:10px;
+  text-align:center;
+  margin-top:6px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+}
+
+/* Tap hint */
+#tap-hint{
+  position:absolute;
+  bottom:80px;
+  left:50%;transform:translateX(-50%);
+  color:#c8760a;
+  font-size:14px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  animation:hint-pulse 1.5s ease-in-out infinite;
+  white-space:nowrap;
+}
+@keyframes hint-pulse{
+  0%,100%{opacity:0.4;}
+  50%{opacity:1;}
+}
+
+/* Next button */
+#next-btn{
+  position:absolute;
+  bottom:60px;
+  left:50%;transform:translateX(-50%);
+  padding:14px 36px;
+  background:#d40000;
+  color:#ffecd2;
+  border:none;
+  border-radius:50px;
+  font-family:'Noto Serif',serif;
+  font-size:14px;
+  font-style:italic;
+  cursor:pointer;
+  display:none;
+  box-shadow:0 4px 12px rgba(212,0,0,0.3);
+  white-space:nowrap;
+}
+#next-btn.visible{display:block;}
+#next-btn:active{transform:translate(-50%,2px);}
+
+/* Progress dots */
+#dots{
+  position:absolute;
+  bottom:30px;
+  left:50%;transform:translateX(-50%);
+  display:flex;gap:8px;
+}
+.dot{
+  width:8px;height:8px;
+  border-radius:50%;
+  background:#d4a76a;
+  transition:background 0.3s;
+}
+.dot.done{background:#d40000;}
+
+/* Slide in animation for new cookie */
+@keyframes slide-in{
+  from{transform:translateX(110vw);}
+  to{transform:translateX(0);}
+}
+#cookie-wrapper.slide-in{
+  animation:slide-in 0.5s cubic-bezier(0.34,1.2,0.64,1) forwards;
+}
+
+/* Finale */
+#finale{
+  position:fixed;inset:0;
+  background:#ffecd2;
+  z-index:100;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;
+  transition:opacity 0.8s;
+  padding:20px;
+}
+#finale.visible{opacity:1;pointer-events:all;}
+#finale img{
+  width:min(80vw,300px);
+  height:min(65vh,420px);
+  object-fit:cover;
+  object-position:center top;
+  border-radius:12px;
+  border:6px solid #d4a76a;
+  box-shadow:0 8px 30px rgba(139,58,0,0.3);
+  margin-bottom:18px;
+}
+#finale h2{
+  font-family:'Noto Serif',serif;
+  color:#8b3a00;
+  font-size:20px;
+  text-align:center;
+  font-style:italic;
+  margin-bottom:10px;
+}
+#finale p{
+  color:#c8760a;
+  font-size:14px;
+  text-align:center;
+  line-height:1.7;
+  max-width:320px;
+  font-style:italic;
+}
+</style>
+</head>
+<body>
+
+<div id="header">
+  <h1>Your Fortune Awaits</h1>
+  <div id="cookie-num">Cookie 1 of 7</div>
+</div>
+
+<div id="cookie-wrapper" id="cookie-wrapper">
+  <div id="cookie-top"></div>
+  <div id="cookie-crease"></div>
+  <div id="cookie-bottom"></div>
+  <div id="fortune-slip">
+    <div id="fortune-text"></div>
+    <div id="fortune-sub">♡ From the Universe ♡</div>
+  </div>
+</div>
+
+<div id="tap-hint">✦ Tap to crack open ✦</div>
+<button id="next-btn" onclick="nextCookie()">Next Cookie &rarr;</button>
+
+<div id="dots">
+  <div class="dot" id="dot0"></div>
+  <div class="dot" id="dot1"></div>
+  <div class="dot" id="dot2"></div>
+  <div class="dot" id="dot3"></div>
+  <div class="dot" id="dot4"></div>
+  <div class="dot" id="dot5"></div>
+  <div class="dot" id="dot6"></div>
+</div>
+
+<div id="finale">
+  <img src="../../image.jpg" alt="Shivani">
+  <h2>The greatest fortune in your life has a name.</h2>
+  <p>You already know it. You have known it since the moment you met her. Her name is Shivani — and she is all the luck you will ever need.</p>
+</div>
+
+<script>
+const fortunes = [
+  "Your lucky person: Shivani.\nLucky number: Every second with her.\nLucky color: The shade of her smile.",
+  "Your strength comes from someone who stands beside you — quietly, constantly, completely.",
+  "Love is not found. It is recognized when it finally arrives.",
+  "The best chapters of your story have not yet been written. Write them together.",
+  "A warm heart is your compass. You have been following it to the right person all along.",
+  "Fortune favors those who choose love — not once, but every single morning.",
+  "The greatest fortune in your life has a name. You already know it."
+];
+
+let current = 0;
+let cracked = false;
+
+const wrapper = document.getElementById('cookie-wrapper');
+wrapper.addEventListener('click', crackCookie);
+wrapper.addEventListener('touchstart', e=>{e.preventDefault();crackCookie();},{passive:false});
+
+function crackCookie(){
+  if(cracked) return;
+  cracked=true;
+
+  document.getElementById('tap-hint').style.display='none';
+  document.getElementById('cookie-top').classList.add('open');
+  document.getElementById('cookie-bottom').classList.add('open');
+
+  document.getElementById('fortune-text').textContent = fortunes[current];
+  setTimeout(()=>{
+    document.getElementById('fortune-slip').classList.add('visible');
+    document.getElementById('next-btn').classList.add('visible');
+    document.getElementById('dot'+current).classList.add('done');
+    document.getElementById('cookie-num').textContent=`Fortune ${current+1} of 7`;
+  },400);
+}
+
+function nextCookie(){
+  current++;
+  if(current>=7){showFinale();return;}
+
+  // Reset
+  cracked=false;
+  document.getElementById('fortune-slip').classList.remove('visible');
+  document.getElementById('next-btn').classList.remove('visible');
+  document.getElementById('cookie-top').classList.remove('open');
+  document.getElementById('cookie-bottom').classList.remove('open');
+  document.getElementById('tap-hint').style.display='block';
+  document.getElementById('cookie-num').textContent=`Cookie ${current+1} of 7`;
+
+  // Slide in animation
+  const w = document.getElementById('cookie-wrapper');
+  w.classList.remove('slide-in');
+  void w.offsetWidth;
+  w.classList.add('slide-in');
+}
+
+function showFinale(){
+  document.getElementById('finale').classList.add('visible');
+}
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

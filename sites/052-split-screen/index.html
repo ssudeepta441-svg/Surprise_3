@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Before & After — Shivani</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Montserrat:wght@300;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  width:100vw;height:100vh;
+  overflow:hidden;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+}
+
+.split-container{
+  position:relative;
+  width:100%;height:100%;
+}
+
+.half{
+  position:absolute;
+  top:0;bottom:0;
+  overflow:hidden;
+}
+
+.left-half{
+  left:0;
+  width:50%;
+  background:#111;
+}
+
+.right-half{
+  right:0;
+  width:50%;
+  background:#1a0010;
+}
+
+.portrait{
+  position:absolute;
+  top:0;bottom:0;
+  width:100vw;
+  height:100%;
+  object-fit:cover;
+  object-position:center top;
+  display:block;
+}
+
+.left-half .portrait{
+  left:0;
+  filter:grayscale(1) brightness(0.55) contrast(1.1);
+}
+
+.right-half .portrait{
+  right:0;
+  left:auto;
+  transform:translateX(0);
+}
+
+/* Right portrait is full-width, anchored to right */
+.right-half{
+  overflow:hidden;
+}
+
+.right-portrait-wrap{
+  position:absolute;
+  top:0;bottom:0;
+  right:0;
+  width:100vw;
+}
+
+.right-portrait-wrap img{
+  position:absolute;
+  top:0;bottom:0;right:0;
+  width:100vw;
+  height:100%;
+  object-fit:cover;
+  object-position:center top;
+}
+
+.text-overlay{
+  position:absolute;
+  bottom:0;left:0;right:0;
+  padding:24px 16px;
+  text-align:center;
+}
+
+.left-text{
+  background:linear-gradient(transparent, rgba(0,0,0,0.85));
+}
+
+.right-text{
+  background:linear-gradient(transparent, rgba(80,0,40,0.9));
+}
+
+.label{
+  font-family:'Montserrat',sans-serif;
+  font-size:0.6rem;
+  letter-spacing:4px;
+  text-transform:uppercase;
+  margin-bottom:6px;
+}
+
+.left-text .label{color:#888;}
+.right-text .label{color:#ff9ec4;}
+
+.tagline{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1rem,4.5vw,1.5rem);
+  line-height:1.3;
+}
+
+.left-text .tagline{color:#ccc; font-style:italic;}
+.right-text .tagline{color:#fff;}
+
+.right-text .tagline span{color:#ff4d8b;}
+
+/* Divider */
+.divider{
+  position:absolute;
+  top:0;bottom:0;
+  left:50%;
+  transform:translateX(-50%);
+  width:4px;
+  background:rgba(255,255,255,0.9);
+  z-index:20;
+  cursor:ew-resize;
+  box-shadow:0 0 12px rgba(255,255,255,0.6);
+}
+
+.divider-handle{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:44px;height:44px;
+  border-radius:50%;
+  background:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.4rem;
+  box-shadow:0 0 20px rgba(255,77,139,0.6), 0 2px 8px rgba(0,0,0,0.4);
+  cursor:ew-resize;
+  touch-action:none;
+}
+
+.arrows{
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  width:100%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:0 2px;
+  pointer-events:none;
+}
+
+.arrow{
+  font-size:0.65rem;
+  color:#aaa;
+  font-family:'Montserrat',sans-serif;
+}
+
+/* "No before" message */
+.no-before-msg{
+  position:fixed;
+  inset:0;
+  background:linear-gradient(135deg,#1a0010,#3d0030);
+  z-index:100;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 0.8s;
+}
+
+.no-before-msg.show{
+  opacity:1;
+  pointer-events:all;
+}
+
+.no-before-inner{
+  text-align:center;
+  padding:32px;
+}
+
+.no-before-inner img{
+  width:min(220px,55vw);
+  height:min(320px,80vw);
+  object-fit:cover;
+  object-position:center top;
+  border-radius:12px;
+  border:3px solid #ff4d8b;
+  box-shadow:0 0 30px rgba(255,77,139,0.4);
+  display:block;
+  margin:0 auto 24px;
+}
+
+.no-before-msg p{
+  font-family:'Playfair Display',serif;
+  color:#fff;
+  font-size:clamp(1.1rem,5vw,1.8rem);
+  font-style:italic;
+  line-height:1.5;
+  max-width:320px;
+}
+
+.no-before-msg p span{
+  color:#ff4d8b;
+  font-style:normal;
+  font-weight:700;
+}
+
+.reset-hint{
+  margin-top:16px;
+  font-family:'Montserrat',sans-serif;
+  font-size:0.7rem;
+  color:rgba(255,255,255,0.4);
+  letter-spacing:2px;
+}
+
+.drag-hint{
+  position:absolute;
+  top:12px;
+  left:50%;
+  transform:translateX(-50%);
+  font-family:'Montserrat',sans-serif;
+  font-size:0.6rem;
+  letter-spacing:3px;
+  color:rgba(255,255,255,0.5);
+  white-space:nowrap;
+  animation:fadeHint 3s 2s forwards;
+  opacity:0;
+  pointer-events:none;
+  z-index:25;
+}
+
+@keyframes fadeHint{
+  0%{opacity:0;}10%{opacity:1;}80%{opacity:1;}100%{opacity:0;}
+}
+</style>
+</head>
+<body>
+
+<div class="split-container" id="splitContainer">
+
+  <div class="half left-half" id="leftHalf">
+    <img class="portrait" src="../../image.jpg" alt="">
+    <div class="text-overlay left-text">
+      <div class="label">Before</div>
+      <div class="tagline">Before I found you...</div>
+    </div>
+  </div>
+
+  <div class="half right-half" id="rightHalf">
+    <div class="right-portrait-wrap" id="rightPortraitWrap">
+      <img src="../../image.jpg" alt="Shivani">
+    </div>
+    <div class="text-overlay right-text">
+      <div class="label">After</div>
+      <div class="tagline">After — <span>everything changed</span></div>
+    </div>
+  </div>
+
+  <div class="divider" id="divider">
+    <div class="divider-handle" id="dividerHandle">♡</div>
+    <div class="arrows">
+      <span class="arrow">◀</span>
+      <span class="arrow">▶</span>
+    </div>
+  </div>
+
+  <div class="drag-hint" id="dragHint">DRAG TO COMPARE</div>
+</div>
+
+<div class="no-before-msg" id="noBeforeMsg">
+  <div class="no-before-inner">
+    <img src="../../image.jpg" alt="Shivani">
+    <p>There is no <span>before</span> anymore.</p>
+    <p style="font-size:clamp(0.85rem,3.5vw,1.2rem);margin-top:12px;color:#ffb3d0;">You are my entire story.</p>
+    <div class="reset-hint">← DRAG BACK TO EXPLORE</div>
+  </div>
+</div>
+
+<script>
+const divider = document.getElementById('divider');
+const leftHalf = document.getElementById('leftHalf');
+const rightHalf = document.getElementById('rightHalf');
+const rightPortraitWrap = document.getElementById('rightPortraitWrap');
+const container = document.getElementById('splitContainer');
+const noBeforeMsg = document.getElementById('noBeforeMsg');
+const dragHint = document.getElementById('dragHint');
+
+let isDragging = false;
+let containerW = container.offsetWidth;
+let pct = 50;
+let noBeforeShown = false;
+
+function setDivider(x){
+  containerW = container.offsetWidth;
+  pct = Math.max(2, Math.min(98, (x/containerW)*100));
+
+  if(pct > 95 && !noBeforeShown){
+    noBeforeShown = true;
+    noBeforeMsg.classList.add('show');
+  }
+
+  divider.style.left = pct + '%';
+  leftHalf.style.width = pct + '%';
+  rightHalf.style.left = pct + '%';
+  rightHalf.style.width = (100-pct) + '%';
+}
+
+// Pointer events
+function startDrag(e){
+  isDragging = true;
+  e.preventDefault();
+}
+
+function moveDrag(e){
+  if(!isDragging) return;
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const rect = container.getBoundingClientRect();
+  setDivider(clientX - rect.left);
+}
+
+function endDrag(){
+  isDragging = false;
+}
+
+divider.addEventListener('mousedown', startDrag);
+divider.addEventListener('touchstart', startDrag, {passive:false});
+window.addEventListener('mousemove', moveDrag);
+window.addEventListener('touchmove', moveDrag, {passive:false});
+window.addEventListener('mouseup', endDrag);
+window.addEventListener('touchend', endDrag);
+
+// Clicking the no-before overlay slides back
+noBeforeMsg.addEventListener('click',()=>{
+  noBeforeMsg.classList.remove('show');
+  noBeforeShown = false;
+  setDivider(container.offsetWidth*0.5);
+});
+noBeforeMsg.addEventListener('touchend',()=>{
+  noBeforeMsg.classList.remove('show');
+  noBeforeShown = false;
+  setDivider(container.offsetWidth*0.5);
+});
+
+// Show hint after 1s
+setTimeout(()=>{ dragHint.style.animationPlayState='running'; },1000);
+
+window.addEventListener('resize',()=>{ setDivider(container.offsetWidth*pct/100); });
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Neon Outline – Shivani</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,400;1,700&family=Orbitron:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;1,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;-webkit-tap-highlight-color:transparent;touch-action:none;}
+#scene{position:relative;width:100%;height:100%;overflow:hidden;}
+#portrait{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;opacity:0.12;z-index:1;}
+#edge-canvas{position:absolute;inset:0;z-index:2;}
+#glow-wrap{position:absolute;inset:0;z-index:3;pointer-events:none;}
+#message{position:absolute;bottom:7%;left:50%;transform:translateX(-50%);z-index:10;text-align:center;width:90%;opacity:0;transition:opacity 2.5s ease;pointer-events:none;}
+#message p{font-family:'Playfair Display',serif;font-style:italic;font-size:1.05rem;color:#fff;line-height:1.7;text-shadow:0 0 20px currentColor;background:rgba(0,0,0,0.7);padding:1em 1.5em;border-radius:0.75em;border:1px solid rgba(0,212,255,0.3);}
+#message .sub{font-family:'Cormorant Garamond',serif;font-size:0.9rem;color:rgba(180,180,255,0.8);margin-top:0.5em;display:block;}
+#status{position:absolute;top:6%;left:50%;transform:translateX(-50%);z-index:10;font-family:'Orbitron',sans-serif;font-size:0.7rem;letter-spacing:0.2em;color:rgba(0,212,255,0.7);text-align:center;transition:opacity 1s;}
+#tap-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:10;pointer-events:none;}
+#tap-hint p{font-family:'Orbitron',sans-serif;font-size:0.75rem;letter-spacing:0.2em;color:rgba(0,212,255,0.6);text-align:center;animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:0.4;}50%{opacity:0.9;}}
+</style>
+</head>
+<body>
+<div id="scene">
+  <img id="portrait" src="../../image.jpg" id="src-img" alt="Shivani" crossorigin="anonymous">
+  <canvas id="edge-canvas"></canvas>
+  <div id="tap-hint"><p>TAP TO TRACE HER LIGHT</p></div>
+  <div id="status">SCANNING...</div>
+  <div id="message">
+    <p>"I see every edge of you —<br>every detail — and I love all of it."</p>
+    <span class="sub">— Sudeepta</span>
+  </div>
+</div>
+<script>
+const portrait = document.getElementById('portrait');
+const edgeCanvas = document.getElementById('edge-canvas');
+const ectx = edgeCanvas.getContext('2d');
+const statusEl = document.getElementById('status');
+const tapHint = document.getElementById('tap-hint');
+const messageEl = document.getElementById('message');
+
+let edgeData = null;
+let hue = 200;
+let running = false;
+let animFrame;
+let revealProgress = 0;
+let totalEdgePixels = 0;
+let edgePixels = [];
+
+function resize() {
+  edgeCanvas.width = window.innerWidth;
+  edgeCanvas.height = window.innerHeight;
+}
+resize();
+
+portrait.onload = () => {
+  processEdges();
+};
+if (portrait.complete) processEdges();
+
+function processEdges() {
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  const off = document.createElement('canvas');
+  const scale = 0.5; // work at half res for performance
+  off.width = Math.floor(W * scale);
+  off.height = Math.floor(H * scale);
+  const octx = off.getContext('2d');
+  octx.drawImage(portrait, 0, 0, off.width, off.height);
+
+  const imgData = octx.getImageData(0, 0, off.width, off.height);
+  const d = imgData.data;
+  const ow = off.width;
+  const oh = off.height;
+
+  // Grayscale
+  const gray = new Float32Array(ow * oh);
+  for (let i = 0; i < ow * oh; i++) {
+    gray[i] = 0.299 * d[i*4] + 0.587 * d[i*4+1] + 0.114 * d[i*4+2];
+  }
+
+  // Sobel operator
+  const edges = new Float32Array(ow * oh);
+  let maxE = 0;
+  for (let y = 1; y < oh - 1; y++) {
+    for (let x = 1; x < ow - 1; x++) {
+      const i = y * ow + x;
+      const gx = -gray[i-ow-1] + gray[i-ow+1] - 2*gray[i-1] + 2*gray[i+1] - gray[i+ow-1] + gray[i+ow+1];
+      const gy = -gray[i-ow-1] - 2*gray[i-ow] - gray[i-ow+1] + gray[i+ow-1] + 2*gray[i+ow] + gray[i+ow+1];
+      edges[i] = Math.sqrt(gx*gx + gy*gy);
+      if (edges[i] > maxE) maxE = edges[i];
+    }
+  }
+
+  // Collect edge pixels above threshold
+  const threshold = maxE * 0.18;
+  for (let y = 1; y < oh - 1; y++) {
+    for (let x = 1; x < ow - 1; x++) {
+      const i = y * ow + x;
+      if (edges[i] > threshold) {
+        edgePixels.push({
+          x: (x / ow) * W,
+          y: (y / oh) * H,
+          strength: edges[i] / maxE
+        });
+      }
+    }
+  }
+
+  // Shuffle for random reveal order
+  for (let i = edgePixels.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [edgePixels[i], edgePixels[j]] = [edgePixels[j], edgePixels[i]];
+  }
+
+  totalEdgePixels = edgePixels.length;
+  statusEl.textContent = `${totalEdgePixels.toLocaleString()} EDGES DETECTED`;
+}
+
+function startAnimation() {
+  if (running) return;
+  running = true;
+  tapHint.style.opacity = '0';
+
+  const BATCH = Math.ceil(totalEdgePixels / 120); // reveal over ~120 frames
+  let drawn = 0;
+
+  function frame() {
+    hue = (hue + 0.3) % 360;
+    const color = `hsl(${hue}, 100%, 60%)`;
+
+    ectx.shadowBlur = 12;
+    ectx.shadowColor = color;
+    ectx.strokeStyle = color;
+    ectx.lineWidth = 1.5;
+
+    // Draw batch of edge pixels
+    const end = Math.min(drawn + BATCH, totalEdgePixels);
+    ectx.beginPath();
+    for (let i = drawn; i < end; i++) {
+      const p = edgePixels[i];
+      ectx.moveTo(p.x, p.y);
+      ectx.lineTo(p.x + 1, p.y + 1);
+    }
+    ectx.stroke();
+    drawn = end;
+
+    const pct = Math.round(drawn / totalEdgePixels * 100);
+    statusEl.textContent = `TRACING... ${pct}%`;
+
+    if (drawn < totalEdgePixels) {
+      animFrame = requestAnimationFrame(frame);
+    } else {
+      statusEl.textContent = 'TRACED WITH LOVE';
+      setTimeout(() => {
+        statusEl.style.opacity = '0';
+        messageEl.style.opacity = '1';
+      }, 1000);
+      // Continue hue cycling only
+      cycleHue();
+    }
+  }
+  animFrame = requestAnimationFrame(frame);
+}
+
+function cycleHue() {
+  function shift() {
+    hue = (hue + 0.5) % 360;
+    // Repaint all edges with new hue using global composite
+    ectx.globalCompositeOperation = 'source-atop';
+    ectx.fillStyle = `hsla(${hue}, 100%, 60%, 0.03)`;
+    ectx.fillRect(0, 0, edgeCanvas.width, edgeCanvas.height);
+    ectx.globalCompositeOperation = 'source-over';
+    requestAnimationFrame(shift);
+  }
+  requestAnimationFrame(shift);
+}
+
+document.addEventListener('click', startAnimation);
+document.addEventListener('touchstart', startAnimation, { passive: true });
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

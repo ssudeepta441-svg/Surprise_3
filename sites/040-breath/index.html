@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>For Shivani</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    background: #080808;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    user-select: none;
+  }
+
+  #scene {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    gap: 5vh;
+  }
+
+  /* Circle container */
+  #circle-wrap {
+    position: relative;
+    width: clamp(200px, 52vmin, 360px);
+    height: clamp(200px, 52vmin, 360px);
+    flex-shrink: 0;
+    animation: breathe 4s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%   { transform: scale(0.92); opacity: 0.7; }
+    50%  { transform: scale(1.05); opacity: 1;   }
+    100% { transform: scale(0.92); opacity: 0.7; }
+  }
+
+  #circle-wrap::before {
+    content: '';
+    position: absolute;
+    inset: -12px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(249,168,212,0.12) 0%, transparent 70%);
+    animation: breathe-glow 4s ease-in-out infinite;
+  }
+  @keyframes breathe-glow {
+    0%,100% { opacity: 0.4; transform: scale(0.95); }
+    50%      { opacity: 1;   transform: scale(1.08); }
+  }
+
+  #circle-img {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+    /* Soft edge */
+    -webkit-mask-image: radial-gradient(circle, black 55%, transparent 75%);
+    mask-image: radial-gradient(circle, black 55%, transparent 75%);
+    transition: border-radius 2.5s ease, width 2.5s ease, height 2.5s ease,
+                -webkit-mask-image 2.5s ease, mask-image 2.5s ease;
+  }
+
+  /* Message area */
+  #message-area {
+    position: relative;
+    text-align: center;
+    min-height: 8vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 8vw;
+  }
+  .breath-msg {
+    position: absolute;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(1rem, 3.8vw, 2rem);
+    color: rgba(240, 240, 240, 0.0);
+    text-align: center;
+    line-height: 1.6;
+    transition: color 1.2s ease;
+    max-width: 500px;
+    width: 85vw;
+  }
+  .breath-msg.show {
+    color: rgba(240, 240, 240, 0.82);
+  }
+  .breath-msg.breath-cue {
+    font-style: normal;
+    font-size: clamp(0.8rem, 2.8vw, 1.3rem);
+    color: rgba(249,168,212,0.0);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .breath-msg.breath-cue.show {
+    color: rgba(249,168,212,0.5);
+  }
+
+  /* Final full-screen state */
+  #circle-wrap.expand {
+    animation: breathe-final 2.5s ease-in-out infinite;
+    width: 100vmax !important;
+    height: 100vmax !important;
+    border-radius: 0;
+  }
+  @keyframes breathe-final {
+    0%,100% { transform: scale(0.98); opacity: 0.88; }
+    50%      { transform: scale(1.0);  opacity: 1; }
+  }
+  #circle-wrap.expand #circle-img {
+    border-radius: 0;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  #final-text {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(1.3rem, 4.5vw, 2.5rem);
+    color: #fff;
+    text-align: center;
+    padding: 6vw;
+    opacity: 0;
+    transition: opacity 1.5s ease;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.8);
+    background: rgba(0,0,0,0.35);
+    pointer-events: none;
+    line-height: 1.7;
+  }
+  #final-text.show { opacity: 1; }
+  #final-text span { color: #f9a8d4; }
+</style>
+</head>
+<body>
+<div id="scene">
+  <div id="circle-wrap">
+    <img id="circle-img" src="../../image.jpg" alt="Shivani">
+  </div>
+  <div id="message-area">
+    <div class="breath-msg breath-cue show" id="cue-msg">Breathe in ...</div>
+    <div class="breath-msg" id="main-msg"></div>
+  </div>
+</div>
+<div id="final-text">
+  Still here,<br>still breathing,<br>still yours—<br>always,<br><span>Shivani</span>.
+</div>
+
+<script>
+  const BREATH_MS = 4000;
+
+  const messages = [
+    { cue: "Breathe in ...",  msg: null },
+    { cue: "Breathe out ...", msg: "There is nowhere\nI'd rather be\nthan here, with you." },
+    { cue: "Breathe in ...",  msg: null },
+    { cue: "Breathe out ...", msg: "You are the calm\nat the center\nof everything." },
+    { cue: "Breathe in ...",  msg: null },
+    { cue: "Breathe out ...", msg: "I find peace\njust thinking\nof your name." },
+    { cue: "Breathe in ...",  msg: null },
+    { cue: "Breathe out ...", msg: "You are the most\nbeautiful thing\nI have ever known." },
+    { cue: "Breathe in ...",  msg: null },
+    { cue: "Breathe out ...", msg: "Every breath,\nI am grateful\nfor you." },
+    { cue: "Breathe in ...",  msg: null },
+    { cue: "Breathe out ...", msg: "I love you,\nShivani.\nWith every single one." },
+  ];
+
+  const circleWrap = document.getElementById('circle-wrap');
+  const cueMsg = document.getElementById('cue-msg');
+  const mainMsg = document.getElementById('main-msg');
+  const finalText = document.getElementById('final-text');
+  let step = 0;
+
+  cueMsg.classList.add('show');
+
+  function tick() {
+    step++;
+    if (step >= messages.length) {
+      // Finale — circle expands
+      circleWrap.classList.add('expand');
+      cueMsg.classList.remove('show');
+      mainMsg.classList.remove('show');
+      setTimeout(() => { finalText.classList.add('show'); }, 1400);
+      return;
+    }
+
+    const item = messages[step];
+    // Fade out current
+    cueMsg.classList.remove('show');
+    mainMsg.classList.remove('show');
+
+    setTimeout(() => {
+      cueMsg.textContent = item.cue;
+      cueMsg.classList.add('show');
+      if (item.msg) {
+        mainMsg.innerHTML = item.msg.replace(/\n/g,'<br>');
+        mainMsg.classList.add('show');
+      } else {
+        mainMsg.classList.remove('show');
+      }
+    }, 700);
+
+    setTimeout(tick, BREATH_MS);
+  }
+
+  setTimeout(tick, BREATH_MS);
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>100 Surprises for Shivani</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Sacramento&family=Lato:wght@300;400;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── Reset & Base ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:        #0a0a12;
+      --surface:   #12121e;
+      --surface2:  #1a1a2e;
+      --border:    rgba(255,255,255,0.07);
+      --text:      #e8e0f0;
+      --muted:     #7a7090;
+      --accent:    #ff6baa;
+      --gold:      #f6c96b;
+      --glow:      rgba(255,107,170,0.35);
+      --radius:    14px;
+      --transition: 0.3s cubic-bezier(0.4,0,0.2,1);
+      /* category colors */
+      --c-cinematic:   #ff4d8b;
+      --c-nature:      #10b981;
+      --c-cosmic:      #7c3aed;
+      --c-minimalist:  #6b7280;
+      --c-retro:       #f59e0b;
+      --c-bold:        #ef4444;
+      --c-interactive: #3b82f6;
+      --c-artistic:    #8b5cf6;
+      --c-cozy:        #f97316;
+      --c-special:     #ec4899;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Lato', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─── Petal Canvas ─────────────────────────────────────────── */
+    #petal-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ─── Hero ─────────────────────────────────────────────────── */
+    .hero {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 60px 20px 48px;
+      text-align: center;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(124,58,237,0.18) 0%, transparent 70%),
+                  radial-gradient(ellipse 60% 40% at 50% 100%, rgba(255,77,139,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .portrait-wrap {
+      position: relative;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      margin-bottom: 36px;
+      flex-shrink: 0;
+    }
+
+    .portrait-wrap::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, var(--c-special), var(--c-cosmic), var(--c-cinematic), var(--c-special));
+      animation: spin 8s linear infinite;
+      z-index: -1;
+    }
+
+    .portrait-wrap::after {
+      content: '';
+      position: absolute;
+      inset: -10px;
+      border-radius: 50%;
+      background: conic-gradient(from 180deg, var(--c-cinematic), var(--c-special), var(--c-cosmic), var(--c-cinematic));
+      opacity: 0.35;
+      filter: blur(12px);
+      z-index: -2;
+      animation: spin 12s linear infinite reverse;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .portrait-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 4px solid var(--bg);
+      display: block;
+    }
+
+    .portrait-placeholder {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 4px solid var(--bg);
+      background: linear-gradient(135deg, #2a1040, #1a0830);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 64px;
+    }
+
+    .tagline-top {
+      font-family: 'Sacramento', cursive;
+      font-size: clamp(1.2rem, 4vw, 1.8rem);
+      color: var(--gold);
+      margin-bottom: 10px;
+      letter-spacing: 0.03em;
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 7vw, 4rem);
+      font-weight: 900;
+      line-height: 1.15;
+      background: linear-gradient(135deg, #fff 0%, var(--accent) 50%, var(--gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 16px;
+    }
+
+    .hero-sub {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(0.95rem, 2.5vw, 1.2rem);
+      color: var(--muted);
+      max-width: 500px;
+      line-height: 1.7;
+      margin-bottom: 32px;
+    }
+
+    .heart-divider {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+      width: 100%;
+      max-width: 360px;
+    }
+    .heart-divider::before,
+    .heart-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,77,139,0.4));
+    }
+    .heart-divider::after { background: linear-gradient(90deg, rgba(255,77,139,0.4), transparent); }
+    .heart-divider span {
+      font-size: 1.3rem;
+      animation: heartbeat 1.4s ease-in-out infinite;
+    }
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      14%       { transform: scale(1.3); }
+      28%       { transform: scale(1); }
+      42%       { transform: scale(1.2); }
+      56%       { transform: scale(1); }
+    }
+
+    /* ─── Stats Bar ────────────────────────────────────────────── */
+    .stats-bar {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      gap: clamp(20px, 5vw, 60px);
+      padding: 18px 20px 40px;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      text-align: center;
+    }
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-top: 4px;
+    }
+
+    /* ─── Controls ─────────────────────────────────────────────── */
+    .controls {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto 40px;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .search-wrap {
+      position: relative;
+    }
+    .search-wrap svg {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+    #search {
+      width: 100%;
+      padding: 14px 16px 14px 46px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      color: var(--text);
+      font-family: 'Lato', sans-serif;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    #search::placeholder { color: var(--muted); }
+    #search:focus {
+      border-color: rgba(255,107,170,0.5);
+      box-shadow: 0 0 0 3px rgba(255,107,170,0.12);
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .chip {
+      padding: 6px 14px;
+      border-radius: 50px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--muted);
+      font-family: 'Lato', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: all var(--transition);
+      user-select: none;
+    }
+    .chip:hover { opacity: 0.9; }
+    .chip.active {
+      color: #fff;
+    }
+    .chip[data-cat="all"]      { border-color: var(--accent); }
+    .chip[data-cat="all"].active { background: var(--accent); }
+    .chip[data-cat="cinematic"]   { border-color: var(--c-cinematic); }
+    .chip[data-cat="cinematic"].active { background: var(--c-cinematic); border-color: var(--c-cinematic); }
+    .chip[data-cat="nature"]      { border-color: var(--c-nature); }
+    .chip[data-cat="nature"].active { background: var(--c-nature); border-color: var(--c-nature); }
+    .chip[data-cat="cosmic"]      { border-color: var(--c-cosmic); }
+    .chip[data-cat="cosmic"].active { background: var(--c-cosmic); border-color: var(--c-cosmic); }
+    .chip[data-cat="minimalist"]  { border-color: var(--c-minimalist); }
+    .chip[data-cat="minimalist"].active { background: var(--c-minimalist); border-color: var(--c-minimalist); }
+    .chip[data-cat="retro"]       { border-color: var(--c-retro); }
+    .chip[data-cat="retro"].active { background: var(--c-retro); border-color: var(--c-retro); }
+    .chip[data-cat="bold"]        { border-color: var(--c-bold); }
+    .chip[data-cat="bold"].active { background: var(--c-bold); border-color: var(--c-bold); }
+    .chip[data-cat="interactive"] { border-color: var(--c-interactive); }
+    .chip[data-cat="interactive"].active { background: var(--c-interactive); border-color: var(--c-interactive); }
+    .chip[data-cat="artistic"]    { border-color: var(--c-artistic); }
+    .chip[data-cat="artistic"].active { background: var(--c-artistic); border-color: var(--c-artistic); }
+    .chip[data-cat="cozy"]        { border-color: var(--c-cozy); }
+    .chip[data-cat="cozy"].active { background: var(--c-cozy); border-color: var(--c-cozy); }
+    .chip[data-cat="special"]     { border-color: var(--c-special); }
+    .chip[data-cat="special"].active { background: var(--c-special); border-color: var(--c-special); }
+
+    /* ─── Grid ─────────────────────────────────────────────────── */
+    .grid-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 16px 80px;
+    }
+
+    .grid-section {
+      margin-bottom: 48px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-left: 4px;
+    }
+    .section-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+      font-weight: 700;
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .section-range {
+      font-family: 'Lato', sans-serif;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-left: auto;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 14px;
+    }
+
+    /* ─── Card ─────────────────────────────────────────────────── */
+    .card {
+      position: relative;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 14px 16px;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, transparent 60%, rgba(255,255,255,0.03));
+      pointer-events: none;
+    }
+
+    .card:hover {
+      transform: translateY(-4px) scale(1.02);
+    }
+
+    .card.hidden { display: none !important; }
+
+    .card-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      font-family: 'Playfair Display', serif;
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .card-name {
+      font-family: 'Lato', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+      flex: 1;
+    }
+
+    .card-cat {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 50px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #fff;
+      align-self: flex-start;
+    }
+
+    .card-arrow {
+      position: absolute;
+      bottom: 10px;
+      right: 12px;
+      font-size: 0.85rem;
+      opacity: 0;
+      transform: translateX(-4px);
+      transition: all var(--transition);
+      color: var(--text);
+    }
+    .card:hover .card-arrow { opacity: 1; transform: translateX(0); }
+
+    /* card glow per category */
+    .card[data-cat="cinematic"]:hover   { border-color: var(--c-cinematic);   box-shadow: 0 8px 32px rgba(255,77,139,0.25); }
+    .card[data-cat="nature"]:hover      { border-color: var(--c-nature);      box-shadow: 0 8px 32px rgba(16,185,129,0.25); }
+    .card[data-cat="cosmic"]:hover      { border-color: var(--c-cosmic);      box-shadow: 0 8px 32px rgba(124,58,237,0.3); }
+    .card[data-cat="minimalist"]:hover  { border-color: var(--c-minimalist);  box-shadow: 0 8px 32px rgba(107,114,128,0.25); }
+    .card[data-cat="retro"]:hover       { border-color: var(--c-retro);       box-shadow: 0 8px 32px rgba(245,158,11,0.25); }
+    .card[data-cat="bold"]:hover        { border-color: var(--c-bold);        box-shadow: 0 8px 32px rgba(239,68,68,0.25); }
+    .card[data-cat="interactive"]:hover { border-color: var(--c-interactive); box-shadow: 0 8px 32px rgba(59,130,246,0.25); }
+    .card[data-cat="artistic"]:hover    { border-color: var(--c-artistic);    box-shadow: 0 8px 32px rgba(139,92,246,0.3); }
+    .card[data-cat="cozy"]:hover        { border-color: var(--c-cozy);        box-shadow: 0 8px 32px rgba(249,115,22,0.25); }
+    .card[data-cat="special"]:hover     { border-color: var(--c-special);     box-shadow: 0 8px 32px rgba(236,72,153,0.3); }
+
+    /* ─── Preview Overlay ──────────────────────────────────────── */
+    #overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    #overlay.show {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .overlay-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(5,5,15,0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .overlay-box {
+      position: relative;
+      z-index: 1;
+      background: var(--surface2);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 40px 32px 32px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.6), 0 0 60px var(--glow);
+      animation: overlayIn 0.35s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+
+    @keyframes overlayIn {
+      from { transform: scale(0.85) translateY(20px); opacity: 0; }
+      to   { transform: scale(1) translateY(0);       opacity: 1; }
+    }
+
+    .overlay-num {
+      font-family: 'Sacramento', cursive;
+      font-size: 1.1rem;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .overlay-name {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.4rem, 4vw, 1.9rem);
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+      line-height: 1.25;
+    }
+    .overlay-cat-badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 50px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #fff;
+      margin-bottom: 28px;
+    }
+    .overlay-msg {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-style: italic;
+      margin-bottom: 28px;
+      line-height: 1.6;
+    }
+    .overlay-btns {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+    .btn-open {
+      padding: 12px 28px;
+      border-radius: 50px;
+      border: none;
+      font-family: 'Lato', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      transition: all var(--transition);
+      letter-spacing: 0.04em;
+    }
+    .btn-open:hover { filter: brightness(1.15); transform: translateY(-2px); }
+    .btn-close {
+      padding: 12px 24px;
+      border-radius: 50px;
+      border: 1px solid var(--border);
+      background: transparent;
+      font-family: 'Lato', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .btn-close:hover { border-color: var(--text); color: var(--text); }
+
+    /* ─── No Results ───────────────────────────────────────────── */
+    #no-results {
+      display: none;
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+      font-style: italic;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+    }
+
+    /* ─── Footer ───────────────────────────────────────────────── */
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 32px 20px 48px;
+      border-top: 1px solid var(--border);
+    }
+    footer p {
+      font-family: 'Sacramento', cursive;
+      font-size: clamp(1.3rem, 3.5vw, 1.8rem);
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    footer small {
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* ─── Scroll to Top ────────────────────────────────────────── */
+    #scroll-top {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 50;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      box-shadow: 0 4px 20px rgba(255,77,139,0.4);
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all var(--transition);
+      pointer-events: none;
+    }
+    #scroll-top.visible { opacity: 1; transform: translateY(0); pointer-events: all; }
+    #scroll-top:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(255,77,139,0.55); }
+
+    /* ─── Mobile ───────────────────────────────────────────────── */
+    @media (max-width: 500px) {
+      .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .card { padding: 14px 12px 12px; }
+      .portrait-wrap { width: 140px; height: 140px; }
+      .overlay-box { padding: 30px 20px 24px; }
+    }
+
+    @media (min-width: 700px) {
+      .grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+    }
+    @media (min-width: 1100px) {
+      .grid { grid-template-columns: repeat(5, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Floating Petals -->
+<canvas id="petal-canvas"></canvas>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="portrait-wrap">
+    <img src="image.jpg" alt="Shivani" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+    <div class="portrait-placeholder" style="display:none;">🌸</div>
+  </div>
+  <p class="tagline-top">made with love, just for you</p>
+  <h1 class="hero-title">100 Surprises<br/>for Shivani</h1>
+  <p class="hero-sub">A hundred little worlds, each one crafted with nothing but you in mind. Pick any card and let the magic begin.</p>
+  <div class="heart-divider"><span>♥</span></div>
+</section>
+
+<!-- Stats -->
+<div class="stats-bar">
+  <div class="stat"><div class="stat-num">100</div><div class="stat-label">Surprises</div></div>
+  <div class="stat"><div class="stat-num">10</div><div class="stat-label">Worlds</div></div>
+  <div class="stat"><div class="stat-num">∞</div><div class="stat-label">Love</div></div>
+</div>
+
+<!-- Controls -->
+<div class="controls">
+  <div class="search-wrap">
+    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+    </svg>
+    <input type="search" id="search" placeholder="Search surprises…" autocomplete="off" />
+  </div>
+  <div class="filter-chips">
+    <button class="chip active" data-cat="all">All</button>
+    <button class="chip" data-cat="cinematic">Cinematic</button>
+    <button class="chip" data-cat="nature">Nature</button>
+    <button class="chip" data-cat="cosmic">Cosmic</button>
+    <button class="chip" data-cat="minimalist">Minimalist</button>
+    <button class="chip" data-cat="retro">Retro</button>
+    <button class="chip" data-cat="bold">Bold</button>
+    <button class="chip" data-cat="interactive">Interactive</button>
+    <button class="chip" data-cat="artistic">Artistic</button>
+    <button class="chip" data-cat="cozy">Cozy</button>
+    <button class="chip" data-cat="special">Special</button>
+  </div>
+</div>
+
+<!-- Grid -->
+<div class="grid-wrap" id="grid-wrap"></div>
+<div id="no-results">No surprises found… but you are one ♥</div>
+
+<!-- Preview Overlay -->
+<div id="overlay">
+  <div class="overlay-backdrop" id="overlay-backdrop"></div>
+  <div class="overlay-box">
+    <div class="overlay-num" id="ov-num"></div>
+    <div class="overlay-name" id="ov-name"></div>
+    <div class="overlay-cat-badge" id="ov-cat"></div>
+    <p class="overlay-msg" id="ov-msg"></p>
+    <div class="overlay-btns">
+      <button class="btn-open" id="ov-open">Open Surprise ✨</button>
+      <button class="btn-close" id="ov-close">Not yet</button>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer>
+  <p>Every surprise is a piece of my heart</p>
+  <small>Made with love · 100 worlds · All for you</small>
+</footer>
+
+<!-- Scroll to Top -->
+<button id="scroll-top" title="Back to top">↑</button>
+
+<script>
+  /* ─── Site Data ─────────────────────────────────────────────── */
+  const CATEGORIES = {
+    cinematic:   { label:'Cinematic',   color:'#ff4d8b', range:[1,10]  },
+    nature:      { label:'Nature',      color:'#10b981', range:[11,20] },
+    cosmic:      { label:'Cosmic',      color:'#7c3aed', range:[21,30] },
+    minimalist:  { label:'Minimalist',  color:'#6b7280', range:[31,40] },
+    retro:       { label:'Retro',       color:'#f59e0b', range:[41,50] },
+    bold:        { label:'Bold',        color:'#ef4444', range:[51,60] },
+    interactive: { label:'Interactive', color:'#3b82f6', range:[61,70] },
+    artistic:    { label:'Artistic',    color:'#8b5cf6', range:[71,80] },
+    cozy:        { label:'Cozy',        color:'#f97316', range:[81,90] },
+    special:     { label:'Special',     color:'#ec4899', range:[91,100]},
+  };
+
+  const SITES = [
+    {n:1,  folder:'001-film-reel',        name:'Film Opening Reel'},
+    {n:2,  folder:'002-instagram-story',  name:'Instagram Story'},
+    {n:3,  folder:'003-chapter-book',     name:'Chapter Book'},
+    {n:4,  folder:'004-polaroid-unboxing',name:'Polaroid Unboxing'},
+    {n:5,  folder:'005-breaking-news',    name:'Breaking News'},
+    {n:6,  folder:'006-movie-trailer',    name:'Movie Trailer'},
+    {n:7,  folder:'007-manga-panels',     name:'Manga Panels'},
+    {n:8,  folder:'008-vintage-telegram', name:'Vintage Telegram'},
+    {n:9,  folder:'009-vogue-cover',      name:'Vogue Cover'},
+    {n:10, folder:'010-one-frame',        name:'One Frame Per Second'},
+    {n:11, folder:'011-cherry-blossom',   name:'Cherry Blossom'},
+    {n:12, folder:'012-ocean-waves',      name:'Ocean Waves'},
+    {n:13, folder:'013-starry-night',     name:'Starry Night'},
+    {n:14, folder:'014-rainy-window',     name:'Rainy Window'},
+    {n:15, folder:'015-sunflower',        name:'Sunflower Field'},
+    {n:16, folder:'016-aurora',           name:'Aurora Borealis'},
+    {n:17, folder:'017-autumn-leaves',    name:'Autumn Leaves'},
+    {n:18, folder:'018-spring-garden',    name:'Spring Garden'},
+    {n:19, folder:'019-mountain-sunrise', name:'Mountain Sunrise'},
+    {n:20, folder:'020-firefly-night',    name:'Firefly Night'},
+    {n:21, folder:'021-planet-orbit',     name:'Planet Orbit'},
+    {n:22, folder:'022-constellation',    name:'Constellation'},
+    {n:23, folder:'023-black-hole',       name:'Black Hole'},
+    {n:24, folder:'024-nebula',           name:'Nebula Love Letter'},
+    {n:25, folder:'025-moon-phases',      name:'Moon Phases'},
+    {n:26, folder:'026-shooting-star',    name:'Shooting Star'},
+    {n:27, folder:'027-solar-system',     name:'Solar System'},
+    {n:28, folder:'028-galaxy-portal',    name:'Galaxy Portal'},
+    {n:29, folder:'029-astronaut',        name:'Astronaut'},
+    {n:30, folder:'030-stardust',         name:'Stardust Assembly'},
+    {n:31, folder:'031-pure-white',       name:'Pure White'},
+    {n:32, folder:'032-dark-minimal',     name:'Dark Minimal'},
+    {n:33, folder:'033-big-type',         name:'Big Typography'},
+    {n:34, folder:'034-grid-lines',       name:'Grid Lines'},
+    {n:35, folder:'035-typographic-poster',name:'Typographic Poster'},
+    {n:36, folder:'036-single-color',     name:'Single Color'},
+    {n:37, folder:'037-word-at-a-time',   name:'Word at a Time'},
+    {n:38, folder:'038-fade-layers',      name:'Fade Layers'},
+    {n:39, folder:'039-vertical-strip',   name:'Vertical Strip'},
+    {n:40, folder:'040-breath',           name:'Breath'},
+    {n:41, folder:'041-90s-website',      name:'90s Website'},
+    {n:42, folder:'042-vhs-tape',         name:'VHS Tape'},
+    {n:43, folder:'043-vintage-newspaper',name:'Vintage Newspaper'},
+    {n:44, folder:'044-old-photograph',   name:'Old Photograph'},
+    {n:45, folder:'045-synthwave',        name:'Synthwave'},
+    {n:46, folder:'046-polaroid-collection',name:'Polaroid Collection'},
+    {n:47, folder:'047-cassette-tape',    name:'Cassette Tape'},
+    {n:48, folder:'048-typewriter-poem',  name:'Typewriter Poem'},
+    {n:49, folder:'049-postcard',         name:'Postcard'},
+    {n:50, folder:'050-wax-seal',         name:'Wax Seal Letter'},
+    {n:51, folder:'051-neon-signs',       name:'Neon Signs'},
+    {n:52, folder:'052-split-screen',     name:'Split Screen'},
+    {n:53, folder:'053-color-explosion',  name:'Color Explosion'},
+    {n:54, folder:'054-graffiti-wall',    name:'Graffiti Wall'},
+    {n:55, folder:'055-pop-art',          name:'Pop Art'},
+    {n:56, folder:'056-max-confetti',     name:'Maximum Confetti'},
+    {n:57, folder:'057-giant-typography', name:'Giant Typography'},
+    {n:58, folder:'058-loud-colors',      name:'Loud Colors'},
+    {n:59, folder:'059-heartbeat',        name:'Heartbeat Monitor'},
+    {n:60, folder:'060-kaleidoscope',     name:'Kaleidoscope'},
+    {n:61, folder:'061-treasure-hunt',    name:'Treasure Hunt'},
+    {n:62, folder:'062-memory-game',      name:'Memory Game'},
+    {n:63, folder:'063-slot-machine',     name:'Slot Machine'},
+    {n:64, folder:'064-scratch-card',     name:'Scratch Card'},
+    {n:65, folder:'065-puzzle',           name:'Puzzle Assembly'},
+    {n:66, folder:'066-balloon-pop',      name:'Balloon Pop'},
+    {n:67, folder:'067-anniversary-lock', name:'Anniversary Lock'},
+    {n:68, folder:'068-fortune-cookie',   name:'Fortune Cookie'},
+    {n:69, folder:'069-magic-8ball',      name:'Magic 8-Ball'},
+    {n:70, folder:'070-choose-adventure', name:'Choose Your Adventure'},
+    {n:71, folder:'071-watercolor',       name:'Watercolor Reveal'},
+    {n:72, folder:'072-sketch-reveal',    name:'Sketch Reveal'},
+    {n:73, folder:'073-mosaic-tiles',     name:'Mosaic Tiles'},
+    {n:74, folder:'074-origami',          name:'Origami Unfold'},
+    {n:75, folder:'075-paint-drip',       name:'Paint Drip'},
+    {n:76, folder:'076-stained-glass',    name:'Stained Glass'},
+    {n:77, folder:'077-ink-wash',         name:'Ink Wash'},
+    {n:78, folder:'078-neon-outline',     name:'Neon Outline Art'},
+    {n:79, folder:'079-double-exposure',  name:'Double Exposure'},
+    {n:80, folder:'080-light-painting',   name:'Light Painting'},
+    {n:81, folder:'081-bedroom-night',    name:'Late Night Bedroom'},
+    {n:82, folder:'082-coffee-shop',      name:'Coffee Shop'},
+    {n:83, folder:'083-fairy-lights',     name:'Fairy Lights'},
+    {n:84, folder:'084-scrapbook',        name:'Scrapbook'},
+    {n:85, folder:'085-reading-nook',     name:'Reading Nook'},
+    {n:86, folder:'086-blanket-fort',     name:'Blanket Fort'},
+    {n:87, folder:'087-midnight-texting', name:'Midnight Texting'},
+    {n:88, folder:'088-vinyl-record',     name:'Vinyl Record'},
+    {n:89, folder:'089-snow-globe',       name:'Snow Globe'},
+    {n:90, folder:'090-fireplace',        name:'Fireplace Night'},
+    {n:91, folder:'091-pure-portrait',    name:'Pure Portrait'},
+    {n:92, folder:'092-timeline',         name:'Relationship Timeline'},
+    {n:93, folder:'093-100-reasons',      name:'100 Reasons'},
+    {n:94, folder:'094-love-song',        name:'Love Song Lyrics'},
+    {n:95, folder:'095-music-player',     name:'Music Player'},
+    {n:96, folder:'096-countdown',        name:'Countdown Timer'},
+    {n:97, folder:'097-certificate',      name:'Certificate of Love'},
+    {n:98, folder:'098-tarot',            name:'Tarot Reading'},
+    {n:99, folder:'099-recipe',           name:'Recipe for Love'},
+    {n:100,folder:'100-grand-finale',     name:'Grand Finale'},
+  ];
+
+  const PREVIEW_MSGS = [
+    "A little world of wonder, made for your eyes only.",
+    "Something beautiful is waiting inside...",
+    "One more piece of love, just for you.",
+    "Ready to be surprised? This one is special.",
+    "Close your eyes for a second, then open them here.",
+  ];
+
+  function getCat(n) {
+    for (const [key, val] of Object.entries(CATEGORIES)) {
+      if (n >= val.range[0] && n <= val.range[1]) return key;
+    }
+    return 'special';
+  }
+
+  function pad(n) { return String(n).padStart(3,'0'); }
+
+  /* ─── Build Grid ─────────────────────────────────────────────── */
+  const gridWrap = document.getElementById('grid-wrap');
+
+  for (const [catKey, catVal] of Object.entries(CATEGORIES)) {
+    const section = document.createElement('div');
+    section.className = 'grid-section';
+    section.dataset.section = catKey;
+
+    section.innerHTML = `
+      <div class="section-heading">
+        <div class="section-dot" style="background:${catVal.color};box-shadow:0 0 8px ${catVal.color}88"></div>
+        <span class="section-title">${catVal.label}</span>
+        <span class="section-range">${pad(catVal.range[0])} – ${pad(catVal.range[1])}</span>
+      </div>
+      <div class="grid" id="grid-${catKey}"></div>
+    `;
+    gridWrap.appendChild(section);
+  }
+
+  SITES.forEach(site => {
+    const cat = getCat(site.n);
+    const catVal = CATEGORIES[cat];
+    const grid = document.getElementById(`grid-${cat}`);
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.cat = cat;
+    card.dataset.name = site.name.toLowerCase();
+    card.dataset.num = site.n;
+    card.dataset.folder = site.folder;
+    card.dataset.display = site.name;
+    card.innerHTML = `
+      <div class="card-number" style="background:${catVal.color}22;color:${catVal.color}">${pad(site.n)}</div>
+      <div class="card-name">${site.name}</div>
+      <div class="card-cat" style="background:${catVal.color}">${catVal.label}</div>
+      <div class="card-arrow">→</div>
+    `;
+    card.addEventListener('click', () => openOverlay(card));
+    grid.appendChild(card);
+  });
+
+  /* ─── Overlay ────────────────────────────────────────────────── */
+  const overlay   = document.getElementById('overlay');
+  const ovNum     = document.getElementById('ov-num');
+  const ovName    = document.getElementById('ov-name');
+  const ovCat     = document.getElementById('ov-cat');
+  const ovMsg     = document.getElementById('ov-msg');
+  const ovOpen    = document.getElementById('ov-open');
+  const ovClose   = document.getElementById('ov-close');
+  const ovBack    = document.getElementById('overlay-backdrop');
+
+  let pendingHref = '';
+
+  function openOverlay(card) {
+    const cat    = card.dataset.cat;
+    const catVal = CATEGORIES[cat];
+    const num    = parseInt(card.dataset.num);
+    const folder = card.dataset.folder;
+    const name   = card.dataset.display;
+
+    ovNum.textContent  = `Surprise #${pad(num)}`;
+    ovName.textContent = name;
+    ovCat.textContent  = catVal.label;
+    ovCat.style.background = catVal.color;
+    ovMsg.textContent  = PREVIEW_MSGS[Math.floor(Math.random() * PREVIEW_MSGS.length)];
+    ovOpen.style.background = catVal.color;
+    pendingHref = `sites/${folder}/index.html`;
+    overlay.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeOverlay() {
+    overlay.classList.remove('show');
+    document.body.style.overflow = '';
+  }
+
+  ovOpen.addEventListener('click', () => {
+    closeOverlay();
+    window.location.href = pendingHref;
+  });
+  ovClose.addEventListener('click', closeOverlay);
+  ovBack.addEventListener('click', closeOverlay);
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeOverlay();
+  });
+
+  /* ─── Search & Filter ────────────────────────────────────────── */
+  const searchEl   = document.getElementById('search');
+  const chips      = document.querySelectorAll('.chip');
+  const cards      = document.querySelectorAll('.card');
+  const noResults  = document.getElementById('no-results');
+  let activeCat    = 'all';
+
+  function applyFilters() {
+    const query = searchEl.value.trim().toLowerCase();
+    let visible = 0;
+
+    // Track section visibility
+    const sectionVisible = {};
+    for (const key of Object.keys(CATEGORIES)) sectionVisible[key] = false;
+
+    cards.forEach(card => {
+      const catMatch  = activeCat === 'all' || card.dataset.cat === activeCat;
+      const nameMatch = !query || card.dataset.name.includes(query) || String(card.dataset.num).includes(query);
+      const show = catMatch && nameMatch;
+      card.classList.toggle('hidden', !show);
+      if (show) {
+        visible++;
+        sectionVisible[card.dataset.cat] = true;
+      }
+    });
+
+    // Toggle sections
+    document.querySelectorAll('.grid-section').forEach(sec => {
+      sec.style.display = sectionVisible[sec.dataset.section] ? '' : 'none';
+    });
+
+    noResults.style.display = visible === 0 ? 'block' : 'none';
+  }
+
+  searchEl.addEventListener('input', applyFilters);
+
+  chips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      chips.forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      activeCat = chip.dataset.cat;
+      applyFilters();
+    });
+  });
+
+  /* ─── Scroll to Top ──────────────────────────────────────────── */
+  const scrollBtn = document.getElementById('scroll-top');
+  window.addEventListener('scroll', () => {
+    scrollBtn.classList.toggle('visible', window.scrollY > 400);
+  }, {passive:true});
+  scrollBtn.addEventListener('click', () => window.scrollTo({top:0, behavior:'smooth'}));
+
+  /* ─── Petal Animation ────────────────────────────────────────── */
+  (function() {
+    const canvas = document.getElementById('petal-canvas');
+    const ctx    = canvas.getContext('2d');
+    let W, H;
+
+    function resize() {
+      W = canvas.width  = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize, {passive:true});
+
+    const PETAL_COLORS = ['#ff4d8b','#ec4899','#f6c96b','#c084fc','#fb7185','#a78bfa'];
+    const PETAL_COUNT  = 28;
+
+    class Petal {
+      constructor(init) {
+        this.reset(init);
+      }
+      reset(fromTop = false) {
+        this.x    = Math.random() * W;
+        this.y    = fromTop ? -20 : Math.random() * H;
+        this.size = 5 + Math.random() * 9;
+        this.speedY = 0.4 + Math.random() * 0.8;
+        this.speedX = (Math.random() - 0.5) * 0.6;
+        this.rot    = Math.random() * Math.PI * 2;
+        this.rotSpd = (Math.random() - 0.5) * 0.03;
+        this.alpha  = 0.12 + Math.random() * 0.25;
+        this.color  = PETAL_COLORS[Math.floor(Math.random() * PETAL_COLORS.length)];
+        this.swing  = Math.random() * Math.PI * 2;
+        this.swingR = 0.6 + Math.random() * 0.8;
+      }
+      update() {
+        this.y    += this.speedY;
+        this.swing += 0.018;
+        this.x    += this.speedX + Math.sin(this.swing) * this.swingR * 0.3;
+        this.rot  += this.rotSpd;
+        if (this.y > H + 30) this.reset(true);
+      }
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.rot);
+        ctx.globalAlpha = this.alpha;
+        ctx.fillStyle   = this.color;
+        ctx.beginPath();
+        const s = this.size;
+        ctx.moveTo(0, -s);
+        ctx.bezierCurveTo( s*0.8, -s*0.6,  s*0.8,  s*0.4,  0, s);
+        ctx.bezierCurveTo(-s*0.8,  s*0.4, -s*0.8, -s*0.6,  0, -s);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    const petals = Array.from({length: PETAL_COUNT}, () => new Petal(false));
+
+    function loop() {
+      ctx.clearRect(0, 0, W, H);
+      petals.forEach(p => { p.update(); p.draw(); });
+      requestAnimationFrame(loop);
+    }
+    loop();
+  })();
+</script>
+</body>
+</html>

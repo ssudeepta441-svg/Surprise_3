@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Moon Phases — Our Story</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lato:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#06080f;min-height:100vh;width:100vw;-webkit-tap-highlight-color:transparent;font-family:'Lato',sans-serif;overflow-x:hidden;}
+#header{padding:28px 20px 16px;text-align:center;}
+#header h1{font-family:'Cinzel',serif;font-size:18px;color:#c8d8e8;letter-spacing:3px;text-transform:uppercase;}
+#header p{font-size:12px;color:rgba(200,216,232,0.4);letter-spacing:2px;margin-top:6px;}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:12px 20px 30px;max-width:420px;margin:0 auto;}
+.moon-item{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;}
+.moon-item:active .moon-shape{transform:scale(1.1);}
+.moon-shape{width:72px;height:72px;position:relative;transition:transform 0.2s;}
+.moon-tapped .moon-shape{filter:drop-shadow(0 0 12px rgba(253,230,138,0.8));}
+.moon-label{font-size:9px;color:rgba(200,216,232,0.5);letter-spacing:1.5px;text-transform:uppercase;text-align:center;}
+.moon-tapped .moon-label{color:#fde68a;}
+.moon-num{font-size:10px;color:rgba(200,216,232,0.3);font-family:'Cinzel',serif;}
+/* Moon phase SVGs via CSS */
+.moon-svg{width:72px;height:72px;}
+#overlay{position:fixed;inset:0;background:rgba(0,0,5,0.93);z-index:100;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.4s;}
+#overlay.active{opacity:1;pointer-events:all;}
+#card{background:linear-gradient(160deg,#0a0d1a,#111525);border:1px solid rgba(200,216,232,0.15);border-radius:20px;padding:36px 28px;max-width:320px;width:88%;text-align:center;position:relative;}
+#card-moon{width:80px;height:80px;margin:0 auto 16px;}
+#card-month{font-family:'Cinzel',serif;font-size:11px;letter-spacing:3px;color:rgba(200,216,232,0.5);text-transform:uppercase;margin-bottom:6px;}
+#card-title{font-family:'Cinzel',serif;font-size:17px;color:#fde68a;margin-bottom:14px;letter-spacing:1px;}
+#card-text{font-size:14px;color:#c8d8e8;line-height:1.75;font-style:italic;font-weight:300;}
+#close-btn{margin-top:22px;padding:10px 28px;background:linear-gradient(90deg,#1e3a5f,#1e3a8a);border:1px solid rgba(200,216,232,0.2);border-radius:25px;color:#c8d8e8;font-size:13px;cursor:pointer;letter-spacing:1px;}
+#finale{position:fixed;inset:0;background:#06080f;z-index:200;display:flex;align-items:center;justify-content:center;flex-direction:column;opacity:0;pointer-events:none;transition:opacity 1.5s;}
+#finale.show{opacity:1;pointer-events:all;}
+#finale-portrait{width:200px;height:280px;border-radius:50% 50% 50% 50%;object-fit:cover;object-position:center top;border:3px solid #fde68a;box-shadow:0 0 60px rgba(253,230,138,0.5);}
+#finale-text{font-family:'Cinzel',serif;font-size:16px;color:#fde68a;text-align:center;padding:20px;letter-spacing:1px;line-height:1.8;text-shadow:0 0 20px rgba(253,230,138,0.6);}
+#finale-close{margin-top:10px;padding:10px 28px;background:transparent;border:1px solid rgba(253,230,138,0.4);border-radius:25px;color:#fde68a;font-size:13px;cursor:pointer;letter-spacing:1px;}
+</style>
+</head>
+<body>
+<div id="header">
+  <h1>Our Twelve Moons</h1>
+  <p>tap each phase to remember</p>
+</div>
+<div id="grid"></div>
+
+<div id="overlay">
+  <div id="card">
+    <div id="card-moon"></div>
+    <div id="card-month"></div>
+    <div id="card-title"></div>
+    <div id="card-text"></div>
+    <button id="close-btn" onclick="closeCard()">back to the sky</button>
+  </div>
+</div>
+
+<div id="finale">
+  <img id="finale-portrait" src="../../image.jpg" alt="Shivani">
+  <div id="finale-text">Twelve moons.<br>One story.<br>You, always you.</div>
+  <button id="finale-close" onclick="document.getElementById('finale').classList.remove('show')">I love you</button>
+</div>
+
+<script>
+const months=[
+  {label:"New Moon",title:"We Met",text:"You walked in and something in the universe shifted. I didn't know your name yet, but I already wanted to.",phase:0},
+  {label:"Waxing Crescent",title:"First Coffee",text:"You made coffee seem like the most important thing in the world. It wasn't. You were.",phase:1},
+  {label:"First Quarter",title:"First Real Laugh",text:"You laughed so hard at something stupid and I thought — I want to hear that forever.",phase:2},
+  {label:"Waxing Gibbous",title:"First Disagreement",text:"We argued about something small and got through it. We were fine. We're always fine. That meant everything.",phase:3},
+  {label:"Full Moon",title:"First Trip Together",text:"A new city, a new sky — and the same you. I realized then that any place with you is home.",phase:4},
+  {label:"Waning Gibbous",title:"Falling",text:"It wasn't a moment — it was a slow quiet certainty. Like sunrise. Like I was falling without knowing I'd already landed.",phase:5},
+  {label:"Last Quarter",title:"When I Knew",text:"I was looking at you doing something ordinary and I thought: this. This is it. This is the person.",phase:6},
+  {label:"Waning Crescent",title:"Late Night Talks",text:"Those hours that should have been sleep but were instead everything — words, silences, stars. I don't regret a minute.",phase:7},
+  {label:"New Moon",title:"First 'I Love You'",text:"I said it too quietly. You heard it anyway. You always hear me.",phase:8},
+  {label:"Waxing Crescent",title:"Hard Day",text:"Life was heavy that day and I just wanted to be near you. Nearness was enough. It always is.",phase:9},
+  {label:"First Quarter",title:"Simple Tuesday",text:"Nothing happened. We were just together. And it was the best day of the month.",phase:10},
+  {label:"Full Moon ✨",title:"Now",text:"Here we are. The full moon. The whole story. Every phase was worth it because it brought us here — to you, to us, to this.",phase:11,isFullMoon:true},
+];
+
+// Moon phase SVG paths
+function moonSVG(phase){
+  const W=72,R=30,cx=36,cy=36;
+  const col='#c8d8e8';
+  const shadow='#030612';
+
+  if(phase===11){
+    return `<svg class="moon-svg" viewBox="0 0 72 72"><circle cx="${cx}" cy="${cy}" r="${R}" fill="${col}"/></svg>`;
+  }
+  // Generate crescent-style moons using two circles
+  const phases=[
+    // phase 0: new (almost dark)
+    `<svg class="moon-svg" viewBox="0 0 72 72"><circle cx="${cx}" cy="${cy}" r="${R}" fill="${col}" opacity="0.1"/><circle cx="${cx-2}" cy="${cy}" r="${R*0.95}" fill="${shadow}"/></svg>`,
+    // phase 1: waxing crescent
+    `<svg class="moon-svg" viewBox="0 0 72 72"><circle cx="${cx}" cy="${cy}" r="${R}" fill="${col}"/><ellipse cx="${cx-8}" cy="${cy}" rx="${R*0.85}" ry="${R}" fill="${shadow}"/></svg>`,
+    // phase 2: first quarter
+    `<svg class="moon-svg" viewBox="0 0 72 72"><circle cx="${cx}" cy="${cy}" r="${R}" fill="${col}"/><rect x="${cx-R}" y="${cy-R}" width="${R}" height="${R*2}" fill="${shadow}"/></svg>`,
+    // phase 3: waxing gibbous
+    `<svg class="moon-svg" viewBox="0 0 72 72"><circle cx="${cx}" cy="${cy}" r="${R}" fill="${col}"/><ellipse cx="${cx-18}" cy="${cy}" rx="${R*0.55}" ry="${R}" fill="${shadow}"/></svg>`,
+    // phase 4: full
+    `<svg class="moon-svg" viewBox="0 0 72 72"><circle cx="${cx}" cy="${cy}" r="${R}" fill="${col}"/></svg>`,
+    // phase 5: waning gibbous
+    `<svg class="moon-svg" viewBox="0 0 72 72"><circle cx="${cx}" cy="${cy}" r="${R}" fill="${col}"/><ellipse cx="${cx+18}" cy="${cy}" rx="${R*0.55}" ry="${R}" fill="${shadow}"/></svg>`,
+    // phase 6: last quarter
+    `<svg class="moon-svg" viewBox="0 0 72 72"><circle cx="${cx}" cy="${cy}" r="${R}" fill="${col}"/><rect x="${cx}" y="${cy-R}" width="${R}" height="${R*2}" fill="${shadow}"/></svg>`,
+    // phase 7: waning crescent
+    `<svg class="moon-svg" viewBox="0 0 72 72"><circle cx="${cx}" cy="${cy}" r="${R}" fill="${col}"/><ellipse cx="${cx+8}" cy="${cy}" rx="${R*0.85}" ry="${R}" fill="${shadow}"/></svg>`,
+    // 8-10 repeat waxing phases
+    `<svg class="moon-svg" viewBox="0 0 72 72"><circle cx="${cx}" cy="${cy}" r="${R}" fill="${col}" opacity="0.08"/><circle cx="${cx-2}" cy="${cy}" r="${R*0.93}" fill="${shadow}"/></svg>`,
+    `<svg class="moon-svg" viewBox="0 0 72 72"><circle cx="${cx}" cy="${cy}" r="${R}" fill="${col}"/><ellipse cx="${cx-10}" cy="${cy}" rx="${R*0.8}" ry="${R}" fill="${shadow}"/></svg>`,
+    `<svg class="moon-svg" viewBox="0 0 72 72"><circle cx="${cx}" cy="${cy}" r="${R}" fill="${col}"/><ellipse cx="${cx-20}" cy="${cy}" rx="${R*0.45}" ry="${R}" fill="${shadow}"/></svg>`,
+  ];
+  return phases[phase]||phases[0];
+}
+
+const grid=document.getElementById('grid');
+let tappedCount=0;
+const tapped=new Set();
+
+months.forEach((m,i)=>{
+  const item=document.createElement('div');
+  item.className='moon-item';
+  item.id=`moon-${i}`;
+  item.innerHTML=`<div class="moon-shape">${m.isFullMoon?`<svg class="moon-svg" viewBox="0 0 72 72"><defs><clipPath id="cp${i}"><circle cx="36" cy="36" r="30"/></clipPath></defs><image href="../../image.jpg" x="-6" y="-6" width="84" height="120" clip-path="url(#cp${i})" preserveAspectRatio="xMidYMin slice"/><circle cx="36" cy="36" r="30" fill="none" stroke="#fde68a" stroke-width="2"/></svg>`:moonSVG(m.phase)}</div><div class="moon-num">${String(i+1).padStart(2,'0')}</div><div class="moon-label">${m.label}</div>`;
+  item.addEventListener('click',()=>showCard(m,i));
+  item.addEventListener('touchend',e=>{e.preventDefault();showCard(m,i);});
+  grid.appendChild(item);
+});
+
+function showCard(m,i){
+  document.getElementById('card-month').textContent=`Month ${i+1}`;
+  document.getElementById('card-title').textContent=m.title;
+  document.getElementById('card-text').textContent=m.text;
+  const cmoon=document.getElementById('card-moon');
+  if(m.isFullMoon){
+    cmoon.innerHTML=`<svg width="80" height="80" viewBox="0 0 80 80"><defs><clipPath id="cpc"><circle cx="40" cy="40" r="34"/></clipPath></defs><image href="../../image.jpg" x="-4" y="-4" width="88" height="120" clip-path="url(#cpc)" preserveAspectRatio="xMidYMin slice"/><circle cx="40" cy="40" r="34" fill="none" stroke="#fde68a" stroke-width="2"/></svg>`;
+  }else{
+    cmoon.innerHTML=moonSVG(m.phase).replace('class="moon-svg"','width="80" height="80"');
+  }
+  document.getElementById('overlay').classList.add('active');
+  if(!tapped.has(i)){
+    tapped.add(i);
+    tappedCount++;
+    document.getElementById(`moon-${i}`).classList.add('moon-tapped');
+    if(tappedCount===12)setTimeout(()=>{document.getElementById('finale').classList.add('show');},1500);
+  }
+}
+
+function closeCard(){
+  document.getElementById('overlay').classList.remove('active');
+}
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>For Shivani</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    background: #1a1a1a;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  #grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    width: 100vw;
+    height: 100vh;
+    gap: 2px;
+    background: #111;
+  }
+  .cell {
+    perspective: 600px;
+    cursor: pointer;
+    position: relative;
+  }
+  .cell-inner {
+    width: 100%; height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.4,0,0.2,1);
+  }
+  .cell.flipped .cell-inner { transform: rotateY(180deg); }
+  .cell-front, .cell-back {
+    position: absolute; inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .cell-front {
+    background: #2e2e2e;
+  }
+  .cell-front::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at center, #3a3a3a, #222);
+  }
+  .cell-back {
+    transform: rotateY(180deg);
+    position: relative;
+  }
+  .cell-back img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+  .cell-back .cell-msg {
+    position: relative;
+    z-index: 2;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(0.5rem, 2.2vw, 0.85rem);
+    color: #f9a8d4;
+    text-align: center;
+    padding: 6px;
+    line-height: 1.3;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.95);
+    background: rgba(0,0,0,0.45);
+    border-radius: 4px;
+  }
+
+  /* Reveal overlay — shown after all flipped */
+  #reveal-overlay {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1s ease;
+    z-index: 10;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    gap: 3vh;
+  }
+  #reveal-overlay img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+  #reveal-overlay .overlay-msg {
+    position: relative;
+    z-index: 2;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(1.4rem, 5vw, 3rem);
+    color: #f9a8d4;
+    text-align: center;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.9);
+    padding: 0 6vw;
+    line-height: 1.4;
+    background: rgba(0,0,0,0.5);
+    padding: 2vh 5vw;
+    border-radius: 8px;
+  }
+  #hint-text {
+    position: fixed;
+    bottom: 5vh; left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 0.75rem;
+    color: rgba(249,168,212,0.5);
+    pointer-events: none;
+    transition: opacity 0.5s;
+    letter-spacing: 0.08em;
+  }
+</style>
+</head>
+<body>
+<div id="grid"></div>
+<div id="reveal-overlay">
+  <img src="../../image.jpg" alt="Shivani">
+  <div class="overlay-msg">Every piece of you is perfect, Shivani.</div>
+</div>
+<div id="hint-text">tap each tile to reveal</div>
+
+<script>
+  const cellMessages = [
+    "Your laugh",
+    "Your eyes",
+    "Your voice",
+    "Your kindness",
+    "Your strength",
+    "Your heart",
+    "Your smile",
+    "Your warmth",
+    "Your grace",
+    "Your soul",
+    "Your dreams",
+    "Your courage",
+    "Your joy",
+    "Your love",
+    "Your light",
+    "You, Shivani"
+  ];
+
+  const grid = document.getElementById('grid');
+  const overlay = document.getElementById('reveal-overlay');
+  const hint = document.getElementById('hint-text');
+  let flippedCount = 0;
+  const ROWS = 4, COLS = 4, TOTAL = 16;
+
+  // Build grid cells
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const idx = r * COLS + c;
+      // portrait slice: each cell shows portion
+      const bgX = (c / (COLS - 1)) * 100;
+      const bgY = (r / (ROWS - 1)) * 100;
+
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.innerHTML = `
+        <div class="cell-inner">
+          <div class="cell-front"></div>
+          <div class="cell-back">
+            <img src="../../image.jpg" alt=""
+              style="object-position:${bgX}% ${bgY}%;">
+            <div class="cell-msg">${cellMessages[idx]}</div>
+          </div>
+        </div>`;
+      cell.addEventListener('click', () => flipCell(cell));
+      cell.addEventListener('touchstart', (e) => { e.preventDefault(); flipCell(cell); }, { passive: false });
+      grid.appendChild(cell);
+    }
+  }
+
+  function flipCell(cell) {
+    if (cell.classList.contains('flipped')) return;
+    cell.classList.add('flipped');
+    flippedCount++;
+    if (flippedCount === 1) hint.style.opacity = '0';
+    if (flippedCount === TOTAL) {
+      setTimeout(showReveal, 700);
+    }
+  }
+
+  function showReveal() {
+    overlay.style.opacity = '1';
+    overlay.style.pointerEvents = 'auto';
+  }
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

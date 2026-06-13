@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>A Gift for Shivani</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #faf3e8;
+    --warm: #f0e6d0;
+    --pink: #f5c6cb;
+    --gold: #d4a843;
+    --shadow: rgba(80,40,10,0.25);
+    --ink: #2d1800;
+    --ribbon-red: #c0392b;
+    --ribbon-pink: #e91e8c;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: linear-gradient(145deg, #f8eed8 0%, #f0e0c0 50%, #e8d4a8 100%);
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  /* Subtle pattern on bg */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      radial-gradient(circle, rgba(200,150,80,0.08) 1px, transparent 1px);
+    background-size: 28px 28px;
+    pointer-events: none;
+  }
+
+  /* ── Stage ── */
+  .stage {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+
+  /* ── Gift Box ── */
+  .gift-container {
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+  }
+  .gift-container:active { transform: scale(0.97); }
+
+  .gift-box {
+    position: relative;
+    width: 170px; height: 140px;
+    background: linear-gradient(160deg, #e8294a, #c0102e);
+    border-radius: 8px;
+    box-shadow: 0 12px 40px rgba(180,10,30,0.4), 0 4px 12px rgba(0,0,0,0.2);
+    overflow: visible;
+  }
+
+  /* Box face pattern */
+  .gift-box::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      90deg, transparent, transparent 14px,
+      rgba(255,255,255,0.08) 14px, rgba(255,255,255,0.08) 15px
+    ),
+    repeating-linear-gradient(
+      0deg, transparent, transparent 14px,
+      rgba(255,255,255,0.08) 14px, rgba(255,255,255,0.08) 15px
+    );
+    border-radius: 8px;
+  }
+
+  .gift-lid {
+    position: absolute;
+    left: -8px; right: -8px;
+    top: -24px; height: 46px;
+    background: linear-gradient(160deg, #ff3355, #d41234);
+    border-radius: 8px;
+    box-shadow: 0 -4px 16px rgba(180,10,30,0.3);
+    transform-origin: top center;
+    transition: transform 0.8s cubic-bezier(0.68, -0.3, 0.265, 1.35);
+    z-index: 10;
+  }
+  .gift-lid::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      90deg, transparent, transparent 14px,
+      rgba(255,255,255,0.1) 14px, rgba(255,255,255,0.1) 15px
+    );
+    border-radius: 8px;
+  }
+  .gift-lid.open { transform: rotateX(-120deg) translateY(-10px); }
+
+  /* Ribbon vertical */
+  .ribbon-v {
+    position: absolute; top: -24px; bottom: 0;
+    left: 50%; transform: translateX(-50%);
+    width: 18px;
+    background: linear-gradient(to right, #ffd700, #f0a500, #ffd700);
+    z-index: 5;
+  }
+  /* Ribbon horizontal */
+  .ribbon-h {
+    position: absolute; top: 45%; left: -8px; right: -8px;
+    height: 18px;
+    background: linear-gradient(to bottom, #ffd700, #f0a500, #ffd700);
+    z-index: 6;
+  }
+  /* Bow */
+  .bow {
+    position: absolute; top: -46px; left: 50%;
+    transform: translateX(-50%);
+    z-index: 15;
+  }
+  .bow-left, .bow-right {
+    width: 32px; height: 24px;
+    background: linear-gradient(135deg, #ffd700, #f0a500);
+    border-radius: 50% 0 0 50%;
+    position: absolute; top: 0;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.15);
+  }
+  .bow-left { transform-origin: right center; transform: rotate(-30deg); left: -26px; }
+  .bow-right { border-radius: 0 50% 50% 0; transform-origin: left center; transform: rotate(30deg) scaleX(-1); right: -26px; }
+  .bow-center {
+    width: 16px; height: 16px; border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #ffe066, #d4900a);
+    position: absolute; left: 50%; top: -4px;
+    transform: translateX(-50%);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    z-index: 2;
+  }
+
+  /* Gift tag */
+  .gift-tag {
+    position: absolute; bottom: -52px; right: -12px;
+    width: 70px; height: 44px;
+    background: var(--cream);
+    border-radius: 4px 4px 4px 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    transform: rotate(5deg);
+    z-index: 20;
+  }
+  .gift-tag::before {
+    content: '';
+    position: absolute; top: 6px; left: 50%;
+    transform: translateX(-50%);
+    width: 10px; height: 10px; border-radius: 50%;
+    border: 1.5px solid #aaa;
+  }
+  .gift-tag-to {
+    font-family: 'Caveat', cursive;
+    font-size: 11px; color: #888;
+    margin-top: 10px;
+  }
+  .gift-tag-name {
+    font-family: 'Caveat', cursive;
+    font-size: 14px; font-weight: 700; color: var(--ink);
+  }
+
+  /* Tap hint */
+  .tap-hint {
+    position: fixed; bottom: 8vh;
+    left: 50%; transform: translateX(-50%);
+    font-family: 'Caveat', cursive;
+    font-size: 18px; color: rgba(80,40,10,0.5);
+    animation: hintBob 2s ease-in-out infinite;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 50;
+  }
+  @keyframes hintBob {
+    0%,100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(-5px); }
+  }
+
+  /* ── Polaroids ── */
+  .polaroids-container {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 30;
+  }
+
+  .polaroid {
+    position: absolute;
+    width: 130px;
+    background: #fff;
+    padding: 10px 10px 36px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.22), 0 2px 8px rgba(0,0,0,0.12);
+    cursor: pointer;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(0deg) scale(0.3);
+    transition: box-shadow 0.2s ease;
+    z-index: 31;
+    top: 50%; left: 50%;
+  }
+  .polaroid.scattered {
+    pointer-events: all;
+    transition: opacity 0.4s ease, transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .polaroid.focused {
+    position: fixed !important;
+    top: 50% !important; left: 50% !important;
+    width: 260px !important;
+    transform: translate(-50%, -50%) rotate(0deg) scale(1) !important;
+    z-index: 200 !important;
+    box-shadow: 0 20px 80px rgba(0,0,0,0.5) !important;
+    transition: all 0.4s cubic-bezier(0.34, 1.2, 0.64, 1) !important;
+  }
+
+  .polaroid img {
+    width: 100%; aspect-ratio: 1 / 1.2;
+    object-fit: cover; object-position: center top;
+    display: block;
+  }
+  .polaroid-caption {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 4px 8px 8px;
+    font-family: 'Caveat', cursive;
+    font-size: 13px; font-weight: 600;
+    color: #333; text-align: center;
+  }
+  .polaroid.focused .polaroid-caption {
+    font-size: 16px; padding: 6px 10px 12px;
+  }
+  .polaroid .polaroid-message {
+    display: none;
+    font-family: 'Caveat', cursive;
+    font-size: 14px; color: #555;
+    text-align: center; line-height: 1.5;
+    padding: 6px 4px 0;
+  }
+  .polaroid.focused .polaroid-message { display: block; }
+
+  /* Close overlay */
+  .close-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 100;
+  }
+  .close-overlay.show { display: block; }
+
+  /* Confetti */
+  .confetti-piece {
+    position: fixed; top: -10px;
+    pointer-events: none; z-index: 500;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <!-- Gift box -->
+  <div class="gift-container" id="giftContainer">
+    <div class="gift-box" id="giftBox">
+      <div class="ribbon-v" id="ribbonV"></div>
+      <div class="ribbon-h" id="ribbonH"></div>
+      <div class="gift-lid" id="giftLid">
+        <div class="ribbon-v"></div>
+      </div>
+      <div class="bow">
+        <div class="bow-left"></div>
+        <div class="bow-right"></div>
+        <div class="bow-center"></div>
+      </div>
+    </div>
+    <div class="gift-tag">
+      <div class="gift-tag-to">To:</div>
+      <div class="gift-tag-name">Shivani 💕</div>
+    </div>
+  </div>
+</div>
+
+<div class="tap-hint" id="tapHint">Tap to open ✨</div>
+
+<!-- Polaroid container -->
+<div class="polaroids-container" id="polaroidsContainer"></div>
+
+<!-- Close overlay -->
+<div class="close-overlay" id="closeOverlay"></div>
+
+<script>
+  const polaroidData = [
+    { caption: 'Day 1 🌸', message: 'The day everything changed. I saw you and thought — there she is.', rotate: -8 },
+    { caption: 'First Date ☕', message: 'Nervous, happy, completely captivated. I never wanted it to end.', rotate: 5 },
+    { caption: 'That Laugh 😂', message: 'This. THIS is my favorite sound in the whole world.', rotate: -4 },
+    { caption: 'Our Place 🌅', message: 'Every place becomes our place when you\'re there with me.', rotate: 7 },
+    { caption: 'Forever Grateful 🌹', message: 'I am so grateful the universe decided to put you in my life.', rotate: -6 },
+    { caption: 'Still Falling 💕', message: 'Every single day. Still falling. Always will be.', rotate: 3 },
+  ];
+
+  // Scattered positions (% of viewport)
+  const positions = [
+    { top: 18, left: 20 },
+    { top: 15, left: 70 },
+    { top: 48, left: 8 },
+    { top: 50, left: 78 },
+    { top: 76, left: 18 },
+    { top: 74, left: 68 },
+  ];
+
+  let opened = false;
+  let focusedPolaroid = null;
+
+  const giftContainer = document.getElementById('giftContainer');
+  const giftLid = document.getElementById('giftLid');
+  const tapHint = document.getElementById('tapHint');
+  const polaroidsContainer = document.getElementById('polaroidsContainer');
+  const closeOverlay = document.getElementById('closeOverlay');
+
+  // Create polaroid elements
+  const polaroids = [];
+  polaroidData.forEach((data, i) => {
+    const p = document.createElement('div');
+    p.className = 'polaroid';
+    p.innerHTML = `
+      <img src="../../image.jpg" alt="Shivani">
+      <div class="polaroid-message">${data.message}</div>
+      <div class="polaroid-caption">${data.caption}</div>
+    `;
+    polaroidsContainer.appendChild(p);
+    polaroids.push(p);
+  });
+
+  function spawnConfetti() {
+    const colors = ['#ff6b6b','#ffd700','#ff6bc1','#6bcfff','#90ee90','#ff8c42'];
+    for (let i = 0; i < 40; i++) {
+      setTimeout(() => {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.width = (4 + Math.random() * 8) + 'px';
+        el.style.height = (4 + Math.random() * 8) + 'px';
+        el.style.background = colors[Math.floor(Math.random() * colors.length)];
+        el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        el.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 4000);
+      }, i * 60);
+    }
+  }
+
+  giftContainer.addEventListener('click', () => {
+    if (opened) return;
+    opened = true;
+    tapHint.style.opacity = '0';
+
+    // Shake
+    giftContainer.style.animation = 'none';
+
+    // Open lid
+    giftLid.classList.add('open');
+
+    // Spawn confetti
+    setTimeout(() => {
+      spawnConfetti();
+    }, 200);
+
+    // Scatter polaroids
+    setTimeout(() => {
+      giftContainer.style.transition = 'opacity 0.5s, transform 0.5s';
+      giftContainer.style.opacity = '0';
+      giftContainer.style.transform = 'scale(0.9)';
+      setTimeout(() => { giftContainer.style.display = 'none'; }, 500);
+
+      polaroids.forEach((p, i) => {
+        setTimeout(() => {
+          const pos = positions[i];
+          const rot = polaroidData[i].rotate;
+          p.style.top = pos.top + '%';
+          p.style.left = pos.left + '%';
+          p.style.transform = `translate(-50%, -50%) rotate(${rot}deg) scale(1)`;
+          p.style.opacity = '1';
+          p.classList.add('scattered');
+
+          p.addEventListener('click', (e) => {
+            e.stopPropagation();
+            focusPolaroid(i);
+          });
+        }, i * 120);
+      });
+
+      setTimeout(() => {
+        tapHint.textContent = 'Tap each photo ✨';
+        tapHint.style.opacity = '1';
+      }, polaroids.length * 120 + 400);
+    }, 600);
+  });
+
+  function focusPolaroid(idx) {
+    if (focusedPolaroid !== null) return;
+    focusedPolaroid = idx;
+
+    const p = polaroids[idx];
+    const rect = p.getBoundingClientRect();
+
+    // Store original styles
+    p.dataset.origStyle = p.getAttribute('style');
+
+    p.classList.add('focused');
+    closeOverlay.classList.add('show');
+    tapHint.style.opacity = '0';
+  }
+
+  function unfocusPolaroid() {
+    if (focusedPolaroid === null) return;
+    const p = polaroids[focusedPolaroid];
+    p.classList.remove('focused');
+    closeOverlay.classList.remove('show');
+    focusedPolaroid = null;
+    tapHint.textContent = 'Tap each photo ✨';
+    tapHint.style.opacity = '1';
+  }
+
+  closeOverlay.addEventListener('click', unfocusPolaroid);
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

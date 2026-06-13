@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>She Lights Up Every Room</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#0a0a0a;overflow:hidden;width:100vw;height:100vh;touch-action:manipulation;font-family:'Playfair Display',serif}
+
+.scene{position:relative;width:100%;height:100vh;overflow:hidden}
+
+/* PORTRAIT BEHIND */
+.portrait-bg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(280px,75vw);height:min(380px,65vh);opacity:0;transition:opacity 2s ease;border-radius:8px;overflow:hidden;box-shadow:0 0 80px rgba(253,230,138,0)}
+.portrait-bg.visible{opacity:1;box-shadow:0 0 80px rgba(253,230,138,0.25)}
+.portrait-bg img{width:100%;height:100%;object-fit:cover;object-position:center top}
+.portrait-vignette{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(10,10,10,0.8) 100%)}
+
+/* STRINGS */
+.strings-container{position:absolute;inset:0}
+svg.strings-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+/* BULBS */
+.bulbs-container{position:absolute;inset:0}
+.bulb{position:absolute;cursor:pointer;transition:all 0.3s}
+.bulb-cap{width:8px;height:5px;background:rgba(180,140,60,0.3);border-radius:2px 2px 0 0;margin:0 auto;transition:background 0.5s}
+.bulb-glass{width:10px;height:14px;border-radius:50% 50% 40% 40%;background:rgba(253,230,138,0.08);margin:0 auto;transition:all 0.5s;position:relative}
+.bulb.on .bulb-glass{background:rgb(253,230,138);box-shadow:0 0 8px 3px rgba(253,230,138,0.7),0 0 20px 6px rgba(253,230,138,0.3);animation:bulb-twinkle 2s ease-in-out infinite alternate}
+.bulb.on .bulb-cap{background:rgba(200,160,60,0.8)}
+.bulb-word{position:absolute;top:-22px;left:50%;transform:translateX(-50%);color:rgba(253,230,138,0.9);font-size:10px;white-space:nowrap;opacity:0;transition:opacity 0.3s;font-family:'Dancing Script',cursive;font-size:13px;text-shadow:0 0 10px rgba(253,230,138,0.8)}
+.bulb.lit-word .bulb-word{opacity:1}
+@keyframes bulb-twinkle{0%{box-shadow:0 0 6px 2px rgba(253,230,138,0.6),0 0 15px 4px rgba(253,230,138,0.25)}100%{box-shadow:0 0 12px 5px rgba(253,230,138,0.9),0 0 30px 10px rgba(253,230,138,0.4)}}
+
+/* NAME TEXT */
+.name-reveal{position:absolute;top:8%;left:0;right:0;text-align:center;font-family:'Dancing Script',cursive;font-size:clamp(36px,10vw,64px);color:rgba(253,230,138,0);text-shadow:0 0 40px rgba(253,230,138,0);transition:all 2s ease;letter-spacing:6px;pointer-events:none}
+.name-reveal.visible{color:rgba(253,230,138,0.95);text-shadow:0 0 30px rgba(253,230,138,0.6),0 0 60px rgba(253,230,138,0.3)}
+
+/* MESSAGE */
+.message-panel{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(0deg,rgba(10,10,10,0.95),rgba(10,10,10,0.8),transparent);padding:30px 24px 40px;transform:translateY(100%);transition:transform 1s ease;text-align:center}
+.message-panel.visible{transform:translateY(0)}
+.msg-main{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(14px,3.5vw,18px);color:rgba(253,230,138,0.95);line-height:1.7;margin-bottom:16px}
+.msg-sub{font-family:'Dancing Script',cursive;font-size:clamp(12px,3vw,16px);color:rgba(253,230,138,0.6);line-height:1.5}
+.msg-heart{font-size:28px;margin-top:8px;animation:pulse-h 2s infinite}
+@keyframes pulse-h{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+
+/* TAP HINT */
+.tap-hint{position:absolute;top:50%;left:0;right:0;text-align:center;color:rgba(253,230,138,0.4);font-size:12px;transform:translateY(-50%);animation:fade-hint 2.5s ease infinite;font-family:'Dancing Script',cursive;font-size:16px}
+@keyframes fade-hint{0%,100%{opacity:0.3}50%{opacity:0.7}}
+
+/* PROGRESS */
+.progress{position:absolute;top:4%;right:4%;color:rgba(253,230,138,0.4);font-size:11px;font-family:monospace}
+
+/* WORD POPUP */
+.word-popup{position:fixed;pointer-events:none;z-index:100;color:rgba(253,230,138,0.9);font-family:'Dancing Script',cursive;font-size:18px;text-shadow:0 0 15px rgba(253,230,138,0.8);opacity:0;transform:translateY(0);transition:none}
+</style>
+</head>
+<body>
+<div class="scene" id="scene">
+  <div class="portrait-bg" id="portrait">
+    <img src="../../image.jpg" alt="Shivani">
+    <div class="portrait-vignette"></div>
+  </div>
+
+  <div class="strings-container">
+    <svg class="strings-svg" id="stringsSvg"></svg>
+  </div>
+
+  <div class="bulbs-container" id="bulbsContainer"></div>
+
+  <div class="name-reveal" id="nameReveal">S H I V A N I</div>
+  <div class="tap-hint" id="tapHint">tap to light up</div>
+  <div class="progress" id="progress">0%</div>
+
+  <div class="message-panel" id="msgPanel">
+    <div class="msg-main">"She lights up every room she walks into.<br>Including this one."</div>
+    <div class="msg-sub">Every single light here is lit for you, Shivani.<br>Tap any bulb — they all have something to say.</div>
+    <div class="msg-heart">✨</div>
+  </div>
+</div>
+
+<script>
+const W=window.innerWidth, H=window.innerHeight;
+const loveWords=["warm","kind","magic","home","light","hope","grace","joy","love","mine","safe","real","pure","sweet","soft","brave","true","glow","star","dream"];
+
+// SHIVANI letter positions (loosely spelled using string rows)
+// 7 strings total, each row has bulbs
+// Strings are wavy paths across the screen
+const totalBulbs=80;
+const bulbsEl=document.getElementById('bulbsContainer');
+const svgEl=document.getElementById('stringsSvg');
+
+// Generate string paths
+const numStrings=8;
+const strings=[];
+for(let s=0;s<numStrings;s++){
+  const yBase=(s+1)/(numStrings+1)*H;
+  const points=[];
+  const segs=6;
+  for(let i=0;i<=segs;i++){
+    const x=i/segs*W;
+    const y=yBase+Math.sin(i*1.2+s*0.8)*20+Math.random()*10-5;
+    points.push({x,y});
+  }
+  strings.push(points);
+  // Draw string
+  let d=`M${points[0].x},${points[0].y}`;
+  for(let i=1;i<points.length;i++)d+=` L${points[i].x},${points[i].y}`;
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+  path.setAttribute('d',d);
+  path.setAttribute('stroke','rgba(180,140,60,0.15)');
+  path.setAttribute('stroke-width','1');
+  path.setAttribute('fill','none');
+  svgEl.appendChild(path);
+}
+
+// Place bulbs along strings
+const bulbs=[];
+strings.forEach((pts,si)=>{
+  const count=8+Math.floor(Math.random()*5);
+  for(let b=0;b<count;b++){
+    const t=(b+0.5)/count;
+    const segLen=pts.length-1;
+    const segIdx=Math.floor(t*segLen);
+    const segT=t*segLen-segIdx;
+    const p1=pts[Math.min(segIdx,pts.length-1)];
+    const p2=pts[Math.min(segIdx+1,pts.length-1)];
+    const x=p1.x+(p2.x-p1.x)*segT;
+    const y=p1.y+(p2.y-p1.y)*segT;
+    bulbs.push({x,y,stringIdx:si,word:loveWords[bulbs.length%loveWords.length]});
+  }
+});
+
+// Render bulbs
+const bulbEls=[];
+bulbs.forEach((b,i)=>{
+  const div=document.createElement('div');
+  div.className='bulb';
+  div.style.left=(b.x-6)+'px';
+  div.style.top=(b.y-8)+'px';
+  div.innerHTML=`<div class="bulb-cap"></div><div class="bulb-glass"></div><div class="bulb-word">${b.word}</div>`;
+  div.addEventListener('click',()=>tapBulb(i,div,b));
+  bulbsEl.appendChild(div);
+  bulbEls.push(div);
+});
+
+let litCount=0;
+let allLit=false;
+let autoRunning=false;
+
+function lightBulb(i){
+  if(bulbEls[i].classList.contains('on'))return;
+  bulbEls[i].classList.add('on');
+  litCount++;
+  const pct=Math.round(litCount/bulbs.length*100);
+  document.getElementById('progress').textContent=pct+'%';
+  if(pct>=100 && !allLit)onAllLit();
+}
+
+function tapBulb(i,el,b){
+  if(!allLit){lightBulb(i);}
+  // Show word popup
+  el.classList.add('lit-word');
+  setTimeout(()=>el.classList.remove('lit-word'),1500);
+  // Float word
+  const popup=document.createElement('div');
+  popup.className='word-popup';
+  popup.textContent=b.word;
+  popup.style.left=(b.x-20)+'px';
+  popup.style.top=(b.y-40)+'px';
+  document.body.appendChild(popup);
+  popup.style.transition='opacity 0.3s, transform 1.5s ease';
+  requestAnimationFrame(()=>{
+    popup.style.opacity='1';
+    popup.style.transform='translateY(-40px)';
+    setTimeout(()=>{popup.style.opacity='0';setTimeout(()=>popup.remove(),400);},1200);
+  });
+}
+
+// Auto light sequence on scene tap
+document.getElementById('scene').addEventListener('click',function(e){
+  if(!autoRunning && litCount===0){
+    autoRunning=true;
+    document.getElementById('tapHint').style.display='none';
+    lightBulbsSequence();
+  }
+});
+
+function lightBulbsSequence(){
+  // Shuffle indices
+  const order=[...Array(bulbs.length).keys()].sort(()=>Math.random()-0.5);
+  order.forEach((idx,i)=>{
+    setTimeout(()=>lightBulb(idx),i*45);
+  });
+}
+
+function onAllLit(){
+  allLit=true;
+  document.getElementById('portrait').classList.add('visible');
+  setTimeout(()=>{document.getElementById('nameReveal').classList.add('visible');},600);
+  setTimeout(()=>{document.getElementById('msgPanel').classList.add('visible');},1800);
+  document.getElementById('progress').style.opacity='0';
+}
+
+// Initial hint
+setTimeout(()=>{
+  if(litCount===0){document.getElementById('tapHint').style.display='block';}
+},500);
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

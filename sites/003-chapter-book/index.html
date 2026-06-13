@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Our Story — A Love Book</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Lora:ital,wght@0,400;0,600;1,400&family=IM+Fell+English:ital@0;1&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --parchment: #f5e6cc;
+    --parchment-dark: #ede0b5;
+    --parchment-edge: #d4b896;
+    --ink: #3d1f00;
+    --ink-light: #6b3a10;
+    --gold: #c9a96e;
+    --gold-bright: #d4af37;
+    --saddle: #8b4513;
+    --leather: #6b2e0e;
+    --cream: #faf4e8;
+  }
+
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #1a0a00;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  /* Room background */
+  .room-bg {
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse at 50% 30%, #2d1505 0%, #0d0400 100%);
+    z-index: 0;
+  }
+
+  /* Table surface */
+  .table-surface {
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse at 50% 100%, rgba(90,45,10,0.4) 0%, transparent 60%),
+      linear-gradient(to bottom, #0d0400, #150700 60%, #1f0c03 100%);
+    z-index: 1;
+  }
+
+  /* Book scene */
+  .book-scene {
+    position: fixed; inset: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: center;
+    perspective: 1200px;
+  }
+
+  /* ── Book Wrapper ── */
+  .book-wrapper {
+    position: relative;
+    width: min(92vw, 380px);
+    transform-style: preserve-3d;
+    transform: rotateX(8deg);
+  }
+
+  /* Book spine — shown between pages */
+  .book-spine {
+    position: absolute;
+    left: -18px; top: 0; bottom: 0;
+    width: 18px;
+    background: linear-gradient(to right, #3d1000, #6b2e0e, #8b4513);
+    transform: rotateY(-90deg) translateZ(0);
+    transform-origin: right center;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 0;
+    box-shadow: -4px 0 12px rgba(0,0,0,0.6);
+  }
+  .spine-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 9px; font-style: italic;
+    color: var(--gold);
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    transform: rotate(180deg);
+    letter-spacing: 2px;
+    opacity: 0.85;
+    white-space: nowrap;
+  }
+
+  /* ── Page System ── */
+  .page-stack {
+    position: relative;
+    width: 100%;
+    border-radius: 4px;
+    box-shadow: 8px 8px 40px rgba(0,0,0,0.8), -2px 0 20px rgba(0,0,0,0.5);
+  }
+
+  /* Each page */
+  .page {
+    position: absolute; inset: 0;
+    background: var(--parchment);
+    border-radius: 4px;
+    opacity: 0;
+    pointer-events: none;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    transition: opacity 0.1s;
+    overflow: hidden;
+  }
+  .page.visible { opacity: 1; pointer-events: all; }
+  .page.flipping-out {
+    animation: pageFlipOut 0.7s cubic-bezier(0.77,0,0.175,1) forwards;
+  }
+  .page.flipping-in {
+    animation: pageFlipIn 0.7s cubic-bezier(0.77,0,0.175,1) forwards;
+  }
+  @keyframes pageFlipOut {
+    0%   { transform: rotateY(0deg); opacity: 1; }
+    50%  { transform: rotateY(-90deg); opacity: 0.5; }
+    100% { transform: rotateY(-180deg); opacity: 0; }
+  }
+  @keyframes pageFlipIn {
+    0%   { transform: rotateY(180deg); opacity: 0; }
+    50%  { transform: rotateY(90deg); opacity: 0.5; }
+    100% { transform: rotateY(0deg); opacity: 1; }
+  }
+
+  /* Page texture overlay */
+  .page::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse at 15% 85%, rgba(180,120,50,0.12) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 10%, rgba(200,150,70,0.08) 0%, transparent 40%),
+      repeating-linear-gradient(
+        0deg,
+        transparent, transparent 27px,
+        rgba(140,80,20,0.06) 27px, rgba(140,80,20,0.06) 28px
+      );
+    pointer-events: none; z-index: 1;
+  }
+
+  /* Page shadow (right edge) */
+  .page::after {
+    content: '';
+    position: absolute; top: 0; right: 0; bottom: 0;
+    width: 40px;
+    background: linear-gradient(to left, rgba(0,0,0,0.06), transparent);
+    pointer-events: none; z-index: 1;
+  }
+
+  /* Page content */
+  .page-content {
+    position: relative; z-index: 2;
+    padding: 36px 28px 28px;
+    min-height: 100%;
+    display: flex; flex-direction: column;
+  }
+
+  /* Page number */
+  .page-num {
+    position: absolute; bottom: 16px;
+    font-family: 'Lora', serif;
+    font-size: 11px; color: var(--gold);
+    font-style: italic;
+  }
+  .page-num.left { left: 28px; }
+  .page-num.right { right: 28px; }
+
+  /* Chapter heading */
+  .chapter-label {
+    font-family: 'Lora', serif;
+    font-size: 9px; letter-spacing: 6px;
+    text-transform: uppercase; color: var(--gold);
+    text-align: center; margin-bottom: 12px;
+  }
+  .chapter-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(20px, 6vw, 28px);
+    font-weight: 900; color: var(--ink);
+    text-align: center; line-height: 1.2;
+    margin-bottom: 20px;
+  }
+  .chapter-ornament {
+    text-align: center; color: var(--gold);
+    font-size: 18px; margin-bottom: 20px;
+    line-height: 1;
+  }
+  .chapter-divider {
+    width: 60px; height: 1px;
+    background: var(--gold); margin: 0 auto 20px;
+    opacity: 0.6;
+  }
+
+  /* Drop cap */
+  .drop-cap::first-letter {
+    float: left;
+    font-family: 'Playfair Display', serif;
+    font-size: 4.2em; font-weight: 900;
+    color: var(--saddle); line-height: 0.75;
+    margin: 4px 8px -4px 0;
+    text-shadow: 1px 1px 0 var(--gold);
+  }
+
+  /* Body text */
+  .page-body {
+    font-family: 'Lora', serif;
+    font-size: clamp(13px, 3.8vw, 15px);
+    color: var(--ink); line-height: 1.8;
+    text-align: justify;
+  }
+  .page-body p + p { margin-top: 14px; text-indent: 20px; }
+  .page-body em { color: var(--saddle); font-style: italic; }
+  .page-body strong { color: var(--leather); font-weight: 700; }
+
+  /* Cover page */
+  .cover-page {
+    background: linear-gradient(160deg, #5a2500, #3d1500, #1a0800) !important;
+  }
+  .cover-page::before { display: none; }
+  .cover-content {
+    padding: 40px 32px;
+    height: 100%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 20px;
+    text-align: center;
+  }
+  .cover-ornament-top {
+    width: 80px; height: 2px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+  }
+  .cover-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(26px, 8.5vw, 38px);
+    font-weight: 900; color: var(--gold-bright);
+    line-height: 1.15; font-style: italic;
+  }
+  .cover-subtitle {
+    font-family: 'Lora', serif;
+    font-size: clamp(13px, 4vw, 16px);
+    color: var(--parchment-edge);
+    font-style: italic; letter-spacing: 1px;
+  }
+  .cover-author {
+    font-family: 'IM Fell English', serif;
+    font-size: clamp(11px, 3.5vw, 14px);
+    color: var(--gold);
+    letter-spacing: 3px; text-transform: uppercase;
+  }
+  .cover-portrait-frame {
+    width: 110px; height: 140px;
+    border: 3px solid var(--gold);
+    overflow: hidden; position: relative;
+  }
+  .cover-portrait-frame::before {
+    content: '';
+    position: absolute; inset: 4px;
+    border: 1px solid rgba(212,175,55,0.4);
+    z-index: 1;
+  }
+  .cover-portrait-frame img {
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: center top;
+    filter: sepia(0.4) contrast(1.05);
+  }
+
+  /* Portrait illustration page */
+  .portrait-page-content {
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+  }
+  .portrait-page-content img {
+    width: 100%; height: 75%;
+    object-fit: cover; object-position: center top;
+    filter: sepia(0.25) contrast(1.05);
+  }
+  .portrait-caption-area {
+    padding: 16px 24px;
+    text-align: center; background: var(--parchment);
+  }
+  .portrait-caption-text {
+    font-family: 'IM Fell English', serif;
+    font-size: clamp(13px, 4vw, 16px);
+    font-style: italic; color: var(--ink-light);
+    line-height: 1.6;
+  }
+
+  /* Back cover */
+  .back-cover {
+    background: linear-gradient(160deg, #3d1500, #1a0800) !important;
+  }
+  .back-cover::before { display: none; }
+  .back-content {
+    height: 100%; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 40px 32px; gap: 20px;
+  }
+  .back-quote {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(16px, 5.5vw, 22px);
+    font-style: italic; color: var(--gold-bright);
+    line-height: 1.6;
+  }
+  .back-quote::before { content: '\201C'; font-size: 1.4em; vertical-align: -0.3em; }
+  .back-quote::after  { content: '\201D'; font-size: 1.4em; vertical-align: -0.3em; }
+  .back-author {
+    font-family: 'Lora', serif;
+    font-size: 12px; color: var(--parchment-edge);
+    letter-spacing: 3px; text-transform: uppercase;
+  }
+  .back-barcode {
+    font-family: monospace;
+    font-size: 9px; color: rgba(212,175,55,0.5);
+    letter-spacing: 2px; margin-top: 20px;
+  }
+
+  /* Navigation */
+  .book-nav {
+    position: fixed; bottom: 28px; left: 0; right: 0;
+    z-index: 20; display: flex; align-items: center; justify-content: center;
+    gap: 20px; pointer-events: all;
+  }
+  .nav-btn {
+    background: rgba(201,169,110,0.15);
+    border: 1px solid var(--gold);
+    color: var(--gold); padding: 10px 24px;
+    border-radius: 4px;
+    font-family: 'Lora', serif;
+    font-size: 13px; font-style: italic;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .nav-btn:active { background: rgba(201,169,110,0.3); transform: scale(0.97); }
+  .nav-btn:disabled { opacity: 0.3; pointer-events: none; }
+  .page-indicator {
+    font-family: 'Lora', serif;
+    font-size: 11px; font-style: italic;
+    color: var(--gold); opacity: 0.7;
+    min-width: 50px; text-align: center;
+  }
+
+  /* Spacer page (to give height) */
+  .page-spacer { min-height: 72vh; max-height: 80vh; }
+</style>
+</head>
+<body>
+
+<div class="room-bg"></div>
+<div class="table-surface"></div>
+
+<div class="book-scene">
+  <div class="book-wrapper">
+    <div class="book-spine">
+      <span class="spine-text">Written by Sudeepta for Shivani — 2024</span>
+    </div>
+
+    <div class="page-stack" id="pageStack">
+
+      <!-- PAGE 0: COVER -->
+      <div class="page cover-page visible page-spacer" id="page-0">
+        <div class="cover-content">
+          <div class="cover-ornament-top"></div>
+          <div class="cover-portrait-frame">
+            <img src="../../image.jpg" alt="Shivani">
+          </div>
+          <div class="cover-title">Written in<br>Her Eyes</div>
+          <div class="cover-subtitle">A love story in five chapters</div>
+          <div class="cover-ornament-top"></div>
+          <div class="cover-author">By Sudeepta</div>
+        </div>
+      </div>
+
+      <!-- PAGE 1: Chapter 1 — How We Met -->
+      <div class="page page-spacer" id="page-1">
+        <div class="page-content">
+          <div class="chapter-label">Chapter One</div>
+          <div class="chapter-title">How We Met</div>
+          <div class="chapter-ornament">✦ ✦ ✦</div>
+          <div class="page-body drop-cap">
+            <p>It was one of those ordinary days that somehow refuses to stay ordinary. The kind where the light falls at a strange angle and everything feels like it's been waiting.</p>
+            <p>And then there was <em>you.</em></p>
+            <p>I can tell you with certainty that I did not expect to feel the way I felt. The world has a habit of surprising us that way — quietly, without warning, in the most unexpected faces.</p>
+            <p><strong>Shivani.</strong> Even your name felt like something I had always known.</p>
+          </div>
+          <div class="page-num right">— 3 —</div>
+        </div>
+      </div>
+
+      <!-- PAGE 2: Chapter 2 — Portrait Frontispiece -->
+      <div class="page page-spacer" id="page-2">
+        <div class="portrait-page-content">
+          <img src="../../image.jpg" alt="Shivani — Frontispiece">
+          <div class="portrait-caption-area">
+            <div class="portrait-caption-text">"The most beautiful chapter."</div>
+          </div>
+        </div>
+        <div class="page-content" style="padding-top:12px;">
+          <div class="chapter-label">Chapter Two</div>
+          <div class="chapter-title">What I Love</div>
+          <div class="chapter-divider"></div>
+          <div class="page-body">
+            <p>I love the way you laugh when something genuinely surprises you. Not the polite kind — the real one, the one you can't control.</p>
+            <p>I love how you care about things that matter. How you show up. How you make a room warmer just by being in it.</p>
+            <p>I love every ordinary thing about you that would fill a thousand pages.</p>
+          </div>
+          <div class="page-num left">— 6 —</div>
+        </div>
+      </div>
+
+      <!-- PAGE 3: Chapter 3 — Our Moments -->
+      <div class="page page-spacer" id="page-3">
+        <div class="page-content">
+          <div class="chapter-label">Chapter Three</div>
+          <div class="chapter-title">Our Moments</div>
+          <div class="chapter-ornament">✦</div>
+          <div class="page-body drop-cap">
+            <p>Some moments are too small to photograph but too important to forget. The quiet conversations. The in-between times. The way a normal Tuesday can become something I carry with me for years.</p>
+            <p>Every moment with you is one I want to keep. Dog-eared. Marked with a ribbon. <em>Read again and again.</em></p>
+            <p>These are the pages I never want to reach the end of.</p>
+            <p>These are the chapters that make the whole book worth writing.</p>
+          </div>
+          <div class="page-num right">— 9 —</div>
+        </div>
+      </div>
+
+      <!-- PAGE 4: Chapter 4 — Forever -->
+      <div class="page page-spacer" id="page-4">
+        <div class="page-content">
+          <div class="chapter-label">Chapter Four</div>
+          <div class="chapter-title">Forever</div>
+          <div class="chapter-ornament">♥</div>
+          <div class="page-body drop-cap">
+            <p>I have thought about forever the way philosophers think about infinity — as a concept so large it becomes abstract. And then I think about you, and it becomes <em>specific.</em></p>
+            <p>Forever with your laugh. With your kindness. With the way you see the world.</p>
+            <p><strong>That kind of forever, I understand.</strong></p>
+            <p>That kind of forever, I want.</p>
+            <p>That kind of forever, I am asking for — if you'll have me.</p>
+          </div>
+          <div class="page-num left">— 13 —</div>
+        </div>
+      </div>
+
+      <!-- PAGE 5: BACK COVER -->
+      <div class="page back-cover page-spacer" id="page-5">
+        <div class="back-content">
+          <div class="back-quote">
+            In every version of every story I have ever imagined for myself, you are there.
+          </div>
+          <div class="back-author">— Sudeepta</div>
+          <div style="width:60px;height:1px;background:var(--gold);opacity:0.4;"></div>
+          <div class="back-barcode">|||||| ||||| ||||<br>ISBN: LOVE-4-EVER-∞</div>
+        </div>
+      </div>
+
+    </div><!-- end page-stack -->
+  </div><!-- end book-wrapper -->
+</div>
+
+<!-- Navigation -->
+<div class="book-nav">
+  <button class="nav-btn" id="prevBtn" disabled>← Previous</button>
+  <span class="page-indicator" id="pageInd">Cover</span>
+  <button class="nav-btn" id="nextBtn">Turn Page →</button>
+</div>
+
+<script>
+  const pages = document.querySelectorAll('.page');
+  const totalPages = pages.length;
+  let current = 0;
+  let transitioning = false;
+
+  const pageNames = ['Cover', 'Ch. 1', 'Ch. 2', 'Ch. 3', 'Ch. 4', 'The End'];
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const pageInd = document.getElementById('pageInd');
+
+  function updateUI() {
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === totalPages - 1;
+    nextBtn.textContent = current === totalPages - 1 ? 'The End' : 'Turn Page →';
+    prevBtn.textContent = current === 0 ? 'The Start' : '← Back';
+    pageInd.textContent = pageNames[current] || (current + 1);
+  }
+
+  function goTo(idx) {
+    if (transitioning) return;
+    if (idx < 0 || idx >= totalPages) return;
+    transitioning = true;
+
+    const outPage = pages[current];
+    const inPage = pages[idx];
+    const direction = idx > current ? 1 : -1;
+
+    outPage.classList.remove('visible');
+    outPage.classList.add('flipping-out');
+    setTimeout(() => {
+      outPage.classList.remove('flipping-out');
+      inPage.classList.add('visible');
+      inPage.classList.add('flipping-in');
+      setTimeout(() => {
+        inPage.classList.remove('flipping-in');
+        current = idx;
+        updateUI();
+        transitioning = false;
+      }, 700);
+    }, 350);
+  }
+
+  prevBtn.addEventListener('click', () => goTo(current - 1));
+  nextBtn.addEventListener('click', () => goTo(current + 1));
+
+  updateUI();
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

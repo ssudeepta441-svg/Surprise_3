@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Your Reading — Shivani</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Playfair+Display:ital,wght@0,400;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:radial-gradient(ellipse at center top, #3d0080 0%, #2d0060 40%, #0a0020 100%);
+    min-height:100vh;color:#fff;font-family:'Lato',sans-serif;
+    -webkit-tap-highlight-color:transparent;overflow-x:hidden;
+    padding:30px 16px 60px;
+  }
+
+  .stars-bg{
+    position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  }
+  .star{
+    position:absolute;border-radius:50%;background:#fff;
+    animation:twinkle 3s ease-in-out infinite;
+  }
+  @keyframes twinkle{0%,100%{opacity:0.2;}50%{opacity:0.8;}}
+
+  .page{position:relative;z-index:1;max-width:500px;margin:0 auto;}
+
+  .header{text-align:center;margin-bottom:32px;}
+  .header-eyebrow{font-size:11px;letter-spacing:4px;color:rgba(212,175,55,0.6);text-transform:uppercase;margin-bottom:8px;}
+  .header-title{font-family:'Cinzel',serif;font-size:26px;color:#d4af37;
+    text-shadow:0 0 20px rgba(212,175,55,0.4);margin-bottom:6px;}
+  .header-sub{font-family:'Playfair Display',serif;font-style:italic;
+    font-size:14px;color:rgba(255,255,255,0.6);}
+
+  /* Card spread */
+  .spread{
+    display:flex;justify-content:center;gap:10px;margin-bottom:36px;flex-wrap:wrap;
+  }
+
+  .card-container{
+    position:relative;
+    width:90px;height:140px;
+    perspective:800px;
+    cursor:pointer;
+    flex-shrink:0;
+  }
+  .card-inner{
+    width:100%;height:100%;position:relative;
+    transform-style:preserve-3d;
+    transition:transform 0.7s cubic-bezier(0.4,0,0.2,1);
+  }
+  .card-container.flipped .card-inner{transform:rotateY(180deg);}
+  .card-container.glowing .card-inner{
+    filter:drop-shadow(0 0 15px rgba(212,175,55,0.8));
+  }
+
+  .card-face{
+    position:absolute;inset:0;backface-visibility:hidden;
+    border-radius:8px;
+    border:2px solid #d4af37;
+    overflow:hidden;
+  }
+  .card-back{
+    background:linear-gradient(135deg,#2d0060,#1a0040);
+    display:flex;align-items:center;justify-content:center;
+    flex-direction:column;gap:4px;
+  }
+  /* Star pattern on back */
+  .card-back::before{
+    content:'✦ ✦ ✦';color:rgba(212,175,55,0.2);font-size:8px;
+    position:absolute;top:8px;left:0;right:0;text-align:center;
+  }
+  .card-back::after{
+    content:'✦ ✦ ✦';color:rgba(212,175,55,0.2);font-size:8px;
+    position:absolute;bottom:8px;left:0;right:0;text-align:center;
+  }
+  .card-back-symbol{font-size:28px;color:rgba(212,175,55,0.3);}
+  .card-back-roman{font-family:'Cinzel',serif;font-size:10px;color:rgba(212,175,55,0.2);
+    letter-spacing:2px;}
+
+  .card-front{
+    background:#0a0020;
+    transform:rotateY(180deg);
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:flex-start;
+    padding:0;
+  }
+  .card-art{
+    width:100%;flex:1;display:flex;align-items:center;justify-content:center;
+    position:relative;overflow:hidden;
+    background:linear-gradient(to bottom,#1a0040,#0a0020);
+  }
+  .card-art img{
+    width:100%;height:100%;object-fit:cover;object-position:center top;
+  }
+  .card-art-overlay{
+    position:absolute;inset:0;
+    background:linear-gradient(to bottom,transparent 40%,rgba(10,0,32,0.8));
+  }
+  .card-art-icon{font-size:44px;color:rgba(212,175,55,0.7);filter:drop-shadow(0 0 8px rgba(212,175,55,0.5));}
+  .card-front-title{
+    font-family:'Cinzel',serif;font-size:8px;color:#d4af37;
+    letter-spacing:1.5px;text-align:center;
+    padding:6px 4px 4px;background:#0a0020;width:100%;
+    border-top:1px solid rgba(212,175,55,0.3);
+  }
+  .card-front-roman{
+    font-family:'Cinzel',serif;font-size:7px;color:rgba(212,175,55,0.5);
+    text-align:center;padding-bottom:4px;background:#0a0020;width:100%;
+  }
+
+  .tap-hint{
+    text-align:center;font-size:11px;color:rgba(212,175,55,0.5);
+    letter-spacing:2px;margin-bottom:20px;animation:gpulse 2s ease-in-out infinite;
+  }
+  @keyframes gpulse{0%,100%{opacity:0.4;}50%{opacity:0.9;}}
+
+  /* Reading box */
+  .reading-box{
+    display:none;
+    background:rgba(212,175,55,0.05);
+    border:1px solid rgba(212,175,55,0.3);
+    border-radius:16px;padding:24px 20px;
+    margin-bottom:16px;
+  }
+  .reading-box.show{display:block;animation:fadeUp 0.5s ease;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+
+  .reading-card-name{
+    font-family:'Cinzel',serif;font-size:14px;color:#d4af37;
+    letter-spacing:3px;text-align:center;margin-bottom:16px;
+    text-shadow:0 0 10px rgba(212,175,55,0.4);
+  }
+  .reading-text{
+    font-family:'Playfair Display',serif;font-style:italic;
+    font-size:16px;color:rgba(255,255,255,0.9);line-height:1.9;
+    text-align:center;
+  }
+
+  /* Finale */
+  .finale{
+    display:none;text-align:center;padding:40px 20px;
+  }
+  .finale.show{display:block;animation:fadeUp 0.8s ease;}
+  .finale-text{
+    font-family:'Playfair Display',serif;font-style:italic;
+    font-size:18px;color:#d4af37;line-height:1.8;margin-bottom:12px;
+  }
+  .finale-sign{font-size:13px;color:rgba(255,255,255,0.5);letter-spacing:2px;}
+</style>
+</head>
+<body>
+
+<!-- Stars -->
+<div class="stars-bg" id="starsContainer"></div>
+
+<div class="page">
+  <div class="header">
+    <div class="header-eyebrow">✦ &nbsp; A reading &nbsp; ✦</div>
+    <div class="header-title">The Cards of Shivani</div>
+    <div class="header-sub">Tap each card to reveal your truth</div>
+  </div>
+
+  <div class="spread" id="spread">
+    <!-- Cards will be built by JS -->
+  </div>
+
+  <div class="tap-hint" id="tapHint">✦ tap a card ✦</div>
+
+  <div class="reading-box" id="readingBox">
+    <div class="reading-card-name" id="readingName"></div>
+    <div class="reading-text" id="readingText"></div>
+  </div>
+
+  <div class="finale" id="finale">
+    <div class="finale-text">
+      "The cards have spoken.<br>
+      They all say the same thing:<br><br>
+      You are extraordinary.<br>
+      You are loved.<br>
+      You are the whole reading."
+    </div>
+    <div class="finale-sign">— Sudeepta ♡</div>
+  </div>
+</div>
+
+<script>
+// Generate stars
+const starsContainer = document.getElementById('starsContainer');
+for(let i=0;i<60;i++){
+  const s=document.createElement('div');
+  s.className='star';
+  const size=Math.random()*2+1;
+  s.style.cssText=`width:${size}px;height:${size}px;
+    left:${Math.random()*100}%;top:${Math.random()*100}%;
+    animation-delay:${Math.random()*3}s;animation-duration:${2+Math.random()*3}s;`;
+  starsContainer.appendChild(s);
+}
+
+const cards = [
+  {
+    roman:'I', title:'THE BELOVED',
+    symbol:'♡', usePortrait:true,
+    name:'I. THE BELOVED',
+    reading:'This card reveals one who is wholly, completely loved. Not earned love — given love. The kind that existed before the first word was spoken. You are seen, Shivani. In every light, at every angle, entirely and without condition. This is not fate. This is something rarer: a choice — made every morning, joyfully, by someone who means it.'
+  },
+  {
+    roman:'II', title:'THE STRENGTH',
+    symbol:'⚭', usePortrait:false,
+    name:'II. THE STRENGTH',
+    reading:'Two figures, intertwined. Not clinging — choosing. Strength here is not solitude; it is the courage to be vulnerable with another person. You carry a quiet power, Shivani — the kind that makes others feel safe. And you have found someone who sees that power and is made stronger by standing beside it.'
+  },
+  {
+    roman:'III', title:'THE STAR',
+    symbol:'✦', usePortrait:false,
+    name:'III. THE STAR ✦',
+    reading:'There is a constellation in the sky that carries your name. The star-readers knew: some people arrive like light does — without asking, filling everything. You are navigated by. You are looked for in the dark. Even when the sky is clouded, even when you cannot be seen, the knowledge that you exist changes everything. You are someone\'s fixed point.'
+  },
+  {
+    roman:'IV', title:'THE WORLD',
+    symbol:'◉', usePortrait:false,
+    name:'IV. THE WORLD',
+    reading:'You are the world, Shivani. Not metaphorically. In the cosmology of one heart, you are everything: the horizon and the centre, the distance and the home. When Sudeepta reaches the edge of understanding — of joy, of beauty, of what it means to be alive — he finds you there. You are the circumference of what matters.'
+  },
+  {
+    roman:'V', title:'THE SUN',
+    symbol:'☀', usePortrait:false,
+    name:'V. THE SUN ☀️',
+    reading:'Radiant. That is the card\'s first word. The Sun does not try to shine — it simply is, and everything in its orbit turns toward it instinctively. You are that warmth. You are what people move toward. And for one person in particular, you are the reason the days have light in them. You are the sun. He lives in your orbit, gratefully, completely.'
+  }
+];
+
+let flippedCount = 0;
+
+const spread = document.getElementById('spread');
+const readingBox = document.getElementById('readingBox');
+const readingName = document.getElementById('readingName');
+const readingText = document.getElementById('readingText');
+const tapHint = document.getElementById('tapHint');
+const finaleEl = document.getElementById('finale');
+
+cards.forEach((card, i) => {
+  const container = document.createElement('div');
+  container.className = 'card-container';
+  container.id = 'card'+i;
+
+  let artContent = '';
+  if(card.usePortrait){
+    artContent = `<img src="../../image.jpg" alt="Shivani"><div class="card-art-overlay"></div>`;
+  } else {
+    artContent = `<div class="card-art-icon">${card.symbol}</div>`;
+  }
+
+  container.innerHTML = `
+    <div class="card-inner">
+      <div class="card-face card-back">
+        <div class="card-back-symbol">${card.symbol}</div>
+        <div class="card-back-roman">${card.roman}</div>
+      </div>
+      <div class="card-face card-front">
+        <div class="card-art">${artContent}</div>
+        <div class="card-front-title">${card.title}</div>
+        <div class="card-front-roman">${card.roman}</div>
+      </div>
+    </div>`;
+
+  container.addEventListener('click', () => flipCard(container, card, i));
+  spread.appendChild(container);
+});
+
+function flipCard(container, card, index) {
+  if(container.classList.contains('flipped')) {
+    showReading(card);
+    return;
+  }
+  container.classList.add('flipped','glowing');
+  flippedCount++;
+  tapHint.textContent = `✦ ${5 - flippedCount} card${5-flippedCount !== 1?'s':''} remaining ✦`;
+  if(flippedCount >= cards.length){
+    tapHint.style.display='none';
+    setTimeout(()=>finaleEl.classList.add('show'),800);
+  }
+  setTimeout(()=>showReading(card),400);
+}
+
+function showReading(card){
+  readingBox.classList.remove('show');
+  setTimeout(()=>{
+    readingName.textContent = card.name;
+    readingText.textContent = card.reading;
+    readingBox.classList.add('show');
+    readingBox.scrollIntoView({behavior:'smooth',block:'center'});
+  },100);
+}
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

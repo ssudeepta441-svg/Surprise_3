@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, maximum-scale=1, user-scalable=no">
+<title>Letters for Shivani</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Dancing+Script:wght@400;600;700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{
+  background:#2c1810;
+  background-image:radial-gradient(ellipse at center, #3d2415 0%, #1a0c08 100%);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  touch-action:manipulation;
+  overflow:hidden;
+  font-family:'Playfair Display',serif;
+  padding:10px;
+}
+
+/* Main scene */
+.scene{
+  width:min(88vw,380px);
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+/* Letter counter */
+.letter-counter{
+  font-family:'IM Fell English',serif;
+  font-style:italic;
+  font-size:clamp(11px,3vw,13px);
+  color:#a08060;
+  letter-spacing:2px;
+  margin-bottom:12px;
+  text-align:center;
+}
+
+/* Envelope */
+.envelope-wrap{
+  width:100%;
+  position:relative;
+}
+.envelope{
+  width:100%;
+  position:relative;
+  background:linear-gradient(160deg, #f0e8d8 0%, #e8d8c4 50%, #d8c8b0 100%);
+  border-radius:4px 4px 6px 6px;
+  box-shadow:
+    0 6px 30px rgba(0,0,0,0.5),
+    0 2px 8px rgba(0,0,0,0.3),
+    inset 0 1px 0 rgba(255,255,255,0.3);
+  overflow:hidden;
+}
+/* Envelope flap (top) */
+.envelope-flap{
+  width:100%;
+  height:0;
+  padding-bottom:40%;
+  clip-path:polygon(0 0, 100% 0, 50% 100%);
+  background:linear-gradient(180deg, #e8d8c4 0%, #d4c4a8 100%);
+  position:relative;
+  transform-origin:top center;
+  transition:transform 0.6s ease;
+  box-shadow:0 2px 8px rgba(0,0,0,0.15);
+}
+.envelope.open .envelope-flap{
+  transform:rotateX(-180deg);
+}
+/* Envelope body */
+.envelope-body{
+  width:100%;
+  padding-bottom:56%;
+  position:relative;
+  background:linear-gradient(180deg, #f0e8d8 0%, #e8d8c4 100%);
+  border-top:1px solid rgba(180,140,100,0.4);
+}
+/* Body diagonal lines */
+.envelope-body::before,.envelope-body::after{
+  content:'';
+  position:absolute;
+  width:72%;
+  height:1px;
+  background:rgba(180,140,100,0.3);
+}
+.envelope-body::before{
+  top:50%;
+  left:0;
+  transform:rotate(35deg);
+  transform-origin:left center;
+}
+.envelope-body::after{
+  top:50%;
+  right:0;
+  transform:rotate(-35deg);
+  transform-origin:right center;
+}
+
+/* Wax seal */
+.wax-seal-wrap{
+  position:absolute;
+  bottom:-22px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:10;
+  cursor:pointer;
+}
+.wax-seal{
+  width:min(16vw,60px);
+  height:min(16vw,60px);
+  border-radius:50%;
+  background:var(--seal-color,#c0392b);
+  box-shadow:
+    0 3px 10px rgba(0,0,0,0.4),
+    inset 0 2px 4px rgba(255,255,255,0.2),
+    inset 0 -2px 4px rgba(0,0,0,0.3);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:clamp(14px,5vw,22px);
+  position:relative;
+  transition:transform 0.2s ease, box-shadow 0.2s ease;
+  user-select:none;
+}
+.wax-seal:active{transform:scale(0.95);}
+.wax-seal.cracking{
+  animation:sealCrack 0.5s ease forwards;
+}
+@keyframes sealCrack{
+  0%{transform:scale(1);}
+  30%{transform:scale(1.1) rotate(5deg);}
+  60%{transform:scale(0.9) rotate(-3deg);}
+  100%{transform:scale(1) rotate(0deg);}
+}
+
+/* Crack SVG */
+.crack-svg{
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  opacity:0;
+  transition:opacity 0.3s ease 0.3s;
+}
+.crack-svg.show{opacity:1;}
+
+/* Letter */
+.letter-wrap{
+  width:100%;
+  max-height:0;
+  overflow:hidden;
+  transition:max-height 0.6s ease 0.2s;
+}
+.letter-wrap.open{
+  max-height:500px;
+}
+.letter{
+  background:#fdf6e3;
+  background-image:
+    repeating-linear-gradient(
+      transparent 0px, transparent 24px,
+      rgba(180,150,100,0.2) 24px, rgba(180,150,100,0.2) 25px
+    );
+  padding:20px 20px 25px;
+  margin-top:10px;
+  border-radius:4px;
+  box-shadow:0 4px 20px rgba(0,0,0,0.3);
+  transform-origin:top center;
+  transform:scaleY(0);
+  transition:transform 0.5s ease 0.3s;
+}
+.letter-wrap.open .letter{
+  transform:scaleY(1);
+}
+
+.letter-salutation{
+  font-family:'Dancing Script',cursive;
+  font-size:clamp(16px,5vw,20px);
+  color:#5c2d0a;
+  font-weight:600;
+  margin-bottom:10px;
+}
+.letter-body{
+  font-family:'IM Fell English',serif;
+  font-style:italic;
+  font-size:clamp(12px,3.5vw,14px);
+  color:#3a1a00;
+  line-height:1.8;
+  margin-bottom:12px;
+}
+.letter-sign{
+  font-family:'Dancing Script',cursive;
+  font-size:clamp(14px,4.5vw,18px);
+  color:#5c2d0a;
+  text-align:right;
+}
+
+/* Next letter btn */
+.next-btn{
+  display:none;
+  background:#5c2d0a;
+  border:2px solid #d4af37;
+  color:#d4af37;
+  font-family:'IM Fell English',serif;
+  font-style:italic;
+  font-size:clamp(12px,3.5vw,15px);
+  padding:10px 20px;
+  cursor:pointer;
+  border-radius:4px;
+  margin-top:15px;
+  letter-spacing:1px;
+  align-self:center;
+  box-shadow:0 2px 10px rgba(0,0,0,0.4);
+}
+.next-btn.show{display:block;}
+.next-btn:active{background:#3d1a05;}
+
+/* Tap hint */
+.tap-hint{
+  font-family:'IM Fell English',serif;
+  font-style:italic;
+  font-size:clamp(11px,3vw,13px);
+  color:#a08060;
+  text-align:center;
+  margin-top:30px;
+  letter-spacing:1px;
+  animation:hintPulse 2s infinite;
+}
+@keyframes hintPulse{0%,100%{opacity:0.5;}50%{opacity:1;}}
+
+/* Finished state */
+.finished-msg{
+  display:none;
+  text-align:center;
+  font-family:'Dancing Script',cursive;
+  font-size:clamp(16px,5vw,22px);
+  color:#d4af37;
+  line-height:1.6;
+  margin-top:20px;
+  padding:20px;
+}
+</style>
+</head>
+<body>
+
+<div class="scene">
+  <div class="letter-counter" id="letterCounter">Letter 1 of 5</div>
+
+  <div class="envelope-wrap" id="envelopeWrap">
+    <div class="envelope" id="envelope">
+      <div class="envelope-flap" id="envFlap"></div>
+      <div class="envelope-body"></div>
+      <div class="wax-seal-wrap" id="sealWrap">
+        <div class="wax-seal" id="waxSeal" style="--seal-color:#c0392b;" onclick="crackSeal()">
+          S
+          <svg class="crack-svg" id="crackSvg" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+            <line x1="30" y1="5" x2="22" y2="28" stroke="rgba(0,0,0,0.4)" stroke-width="1.5"/>
+            <line x1="30" y1="5" x2="38" y2="22" stroke="rgba(0,0,0,0.4)" stroke-width="1"/>
+            <line x1="22" y1="28" x2="15" y2="45" stroke="rgba(0,0,0,0.35)" stroke-width="1.2"/>
+            <line x1="38" y1="22" x2="48" y2="38" stroke="rgba(0,0,0,0.3)" stroke-width="1"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="letter-wrap" id="letterWrap">
+      <div class="letter">
+        <div class="letter-salutation" id="letterSalutation">My dearest Shivani,</div>
+        <div class="letter-body" id="letterBody">I sealed this letter because some things feel too tender to just say out loud. So I pressed it in wax, and I'm giving it to you — because you are the only person I trust with the parts of me I keep quiet.</div>
+        <div class="letter-sign" id="letterSign">— Sudeepta</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tap-hint" id="tapHint">↑ Tap the seal to open</div>
+  <button class="next-btn" id="nextBtn" onclick="nextLetter()">Open the next letter →</button>
+  <div class="finished-msg" id="finishedMsg">
+    I don't need a seal to keep this one —<br>
+    my love for you is open, always.<br><br>
+    <span style="font-size:clamp(12px,3.5vw,15px);font-family:'IM Fell English',serif;font-style:italic;color:#c8a060;">— Sudeepta</span>
+  </div>
+</div>
+
+<script>
+const letters = [
+  {
+    seal:'S',
+    sealColor:'#c0392b',
+    salutation:'My dearest Shivani,',
+    body:'I sealed this letter because some things feel too tender to just say out loud. So I pressed it in wax, and I am giving it to you — because you are the only person I trust with the parts of me I keep quiet.',
+    sign:'— with care, Sudeepta'
+  },
+  {
+    seal:'♥',
+    sealColor:'#d4a800',
+    salutation:'Shivani —',
+    body:'I have been trying to find words that are big enough. I have not found them. But I think you already know. The way I look at you has always said it more honestly than I can.',
+    sign:'— yours, Sudeepta'
+  },
+  {
+    seal:'★',
+    sealColor:'#27ae60',
+    salutation:'To the woman who changed everything:',
+    body:'Before you, I was fine. After you, fine is not enough anymore. You have ruined ordinary for me in the most extraordinary way. I am grateful every single day.',
+    sign:'— gratefully, Sudeepta'
+  },
+  {
+    seal:'∞',
+    sealColor:'#2980b9',
+    salutation:'Shivani, my love —',
+    body:'I want you to know: on the days you feel unseen, unheard, uncertain — I see you. Clearly. Completely. All of it. And every single thing I see, I am in awe of.',
+    sign:'— always watching over you, Sudeepta'
+  },
+  {
+    seal:'✦',
+    sealColor:'#8e44ad',
+    salutation:'Last letter. For now.',
+    body:'I don\'t need a seal to keep this one — my love for you is open, always. There are no more locked words, no more wax. Just this: I love you, Shivani. Completely. Permanently. Without condition or end.',
+    sign:'— Sudeepta'
+  }
+];
+
+let current = 0;
+let isOpen = false;
+
+function crackSeal(){
+  if(isOpen) return;
+  isOpen = true;
+
+  const seal = document.getElementById('waxSeal');
+  const crack = document.getElementById('crackSvg');
+  const flap = document.getElementById('envFlap');
+  const letterWrap = document.getElementById('letterWrap');
+  const hint = document.getElementById('tapHint');
+  const nextBtn = document.getElementById('nextBtn');
+  const envelope = document.getElementById('envelope');
+
+  // Crack animation
+  seal.classList.add('cracking');
+  setTimeout(()=>{
+    crack.classList.add('show');
+  }, 200);
+
+  // Open envelope flap
+  setTimeout(()=>{
+    envelope.classList.add('open');
+  }, 400);
+
+  // Unfold letter
+  setTimeout(()=>{
+    letterWrap.classList.add('open');
+  }, 600);
+
+  // Show next btn (if not last)
+  setTimeout(()=>{
+    hint.style.display = 'none';
+    if(current < letters.length - 1){
+      nextBtn.classList.add('show');
+    } else {
+      document.getElementById('finishedMsg').style.display = 'block';
+    }
+  }, 1200);
+}
+
+function nextLetter(){
+  current++;
+  isOpen = false;
+  const c = letters[current];
+
+  // Reset
+  const seal = document.getElementById('waxSeal');
+  const crack = document.getElementById('crackSvg');
+  const flap = document.getElementById('envFlap');
+  const letterWrap = document.getElementById('letterWrap');
+  const hint = document.getElementById('tapHint');
+  const nextBtn = document.getElementById('nextBtn');
+  const envelope = document.getElementById('envelope');
+
+  // Update content
+  document.getElementById('letterCounter').textContent = `Letter ${current+1} of ${letters.length}`;
+  document.getElementById('waxSeal').style.setProperty('--seal-color', c.sealColor);
+  seal.textContent = c.seal;
+  seal.appendChild(crack);
+  document.getElementById('letterSalutation').textContent = c.salutation;
+  document.getElementById('letterBody').textContent = c.body;
+  document.getElementById('letterSign').textContent = c.sign;
+
+  // Reset states with a brief transition pause
+  letterWrap.classList.remove('open');
+  envelope.classList.remove('open');
+  crack.classList.remove('show');
+  seal.classList.remove('cracking');
+  nextBtn.classList.remove('show');
+  hint.style.display = 'block';
+
+  // Small delay so reset renders
+  setTimeout(()=>{
+    // All ready
+  }, 50);
+}
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

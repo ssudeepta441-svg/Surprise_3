@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, maximum-scale=1, user-scalable=no">
+<title>The Shivani Sessions — Cassette</title>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{
+  background:#1a1a1a;
+  background-image:radial-gradient(ellipse at center, #2a2a2a 0%, #111 100%);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  font-family:'Courier Prime',monospace;
+  color:#f5f0e8;
+  padding:20px 10px 30px;
+  overflow-x:hidden;
+  touch-action:manipulation;
+}
+
+/* Cassette body */
+.cassette-wrap{
+  width:min(88vw,340px);
+  position:relative;
+  margin-bottom:20px;
+}
+
+.cassette{
+  width:100%;
+  background:#222;
+  border-radius:10px;
+  border:2px solid #444;
+  padding:12px;
+  box-shadow:
+    0 4px 20px rgba(0,0,0,0.6),
+    inset 0 1px 0 rgba(255,255,255,0.05),
+    inset 0 -1px 0 rgba(0,0,0,0.5);
+  position:relative;
+  transition:transform 0.6s ease;
+  transform-style:preserve-3d;
+}
+
+/* Cassette flip */
+.cassette.flipped{
+  transform:rotateY(180deg);
+}
+
+/* Label */
+.cassette-label{
+  background:#f5f0e8;
+  border-radius:4px;
+  padding:10px 12px;
+  margin-bottom:10px;
+  position:relative;
+  backface-visibility:hidden;
+}
+.cassette-label.side-b{
+  position:absolute;
+  inset:12px 12px 22px;
+  margin-bottom:0;
+  transform:rotateY(180deg);
+  background:#1a1a4a;
+  color:#aac0ff;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.label-title{
+  font-family:'Special Elite',cursive;
+  font-size:clamp(11px,3.5vw,14px);
+  color:#1a0a00;
+  font-weight:bold;
+  letter-spacing:1px;
+  margin-bottom:3px;
+}
+.cassette-label.side-b .label-title{color:#aac0ff;}
+.label-sub{
+  font-size:clamp(9px,2.5vw,11px);
+  color:#5a3a1a;
+  margin-bottom:5px;
+}
+.cassette-label.side-b .label-sub{color:#7788cc;}
+.label-tracklist{
+  font-size:clamp(8px,2.3vw,10px);
+  color:#8a6a4a;
+  font-style:italic;
+}
+.cassette-label.side-b .label-tracklist{color:#6677aa;}
+.side-badge{
+  position:absolute;
+  top:8px;right:8px;
+  background:#cc3300;
+  color:#fff;
+  font-size:10px;
+  font-weight:bold;
+  padding:2px 6px;
+  border-radius:2px;
+  letter-spacing:1px;
+}
+.cassette-label.side-b .side-badge{background:#1a3399;}
+
+/* Reel area */
+.reel-area{
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+  padding:8px 0;
+  backface-visibility:hidden;
+}
+
+.reel{
+  width:min(22vw,80px);
+  height:min(22vw,80px);
+  border-radius:50%;
+  background:radial-gradient(circle at center, #555 0%, #333 40%, #222 60%, #333 100%);
+  border:3px solid #555;
+  position:relative;
+  box-shadow:
+    inset 0 0 10px rgba(0,0,0,0.5),
+    0 2px 5px rgba(0,0,0,0.5);
+  animation:reelSpin 0.8s linear infinite;
+  animation-play-state:paused;
+}
+@keyframes reelSpin{
+  0%{transform:rotate(0deg);}
+  100%{transform:rotate(360deg);}
+}
+.reel.spinning{
+  animation-play-state:running;
+}
+/* Reel spokes */
+.reel::before{
+  content:'';
+  position:absolute;
+  inset:20%;
+  background:
+    conic-gradient(
+      #555 0deg, #555 20deg, transparent 20deg, transparent 60deg,
+      #555 60deg, #555 80deg, transparent 80deg, transparent 120deg,
+      #555 120deg, #555 140deg, transparent 140deg, transparent 180deg,
+      #555 180deg, #555 200deg, transparent 200deg, transparent 240deg,
+      #555 240deg, #555 260deg, transparent 260deg, transparent 300deg,
+      #555 300deg, #555 320deg, transparent 320deg, transparent 360deg
+    );
+  border-radius:50%;
+}
+.reel::after{
+  content:'';
+  position:absolute;
+  inset:35%;
+  background:#333;
+  border-radius:50%;
+  border:2px solid #555;
+}
+
+/* Center hole */
+.cassette-hole{
+  width:min(4vw,16px);
+  height:min(2.5vw,10px);
+  background:#1a1a1a;
+  border:1px solid #444;
+  border-radius:2px;
+}
+
+/* Tape window */
+.tape-window{
+  width:min(28vw,110px);
+  height:min(8vw,30px);
+  background:#111;
+  border:2px solid #444;
+  border-radius:3px;
+  position:relative;
+  overflow:hidden;
+}
+.tape-strip{
+  position:absolute;
+  inset:6px;
+  background:#3d2800;
+  border-radius:1px;
+}
+
+/* Controls row */
+.controls-row{
+  display:flex;
+  gap:10px;
+  justify-content:center;
+  margin:15px 0 5px;
+}
+.ctrl-btn{
+  background:#2a2a2a;
+  border:2px solid #555;
+  color:#f5f0e8;
+  font-family:'Courier Prime',monospace;
+  font-size:clamp(12px,3.5vw,15px);
+  padding:10px 20px;
+  cursor:pointer;
+  border-radius:4px;
+  letter-spacing:1px;
+  flex:1;
+  max-width:140px;
+  text-align:center;
+}
+.ctrl-btn:active{background:#333;transform:scale(0.97);}
+.ctrl-btn.play-btn{
+  background:#cc3300;
+  border-color:#ff4400;
+  color:#fff;
+}
+.ctrl-btn.play-btn.playing{
+  background:#555;
+  border-color:#777;
+}
+
+/* Paper roll */
+.paper-roll-wrap{
+  width:min(88vw,340px);
+  background:#f5f0e8;
+  border-left:3px solid #d4b896;
+  border-right:3px solid #d4b896;
+  max-height:0;
+  overflow:hidden;
+  transition:max-height 0.5s ease;
+  position:relative;
+}
+.paper-roll-wrap.open{
+  max-height:500px;
+}
+.paper-top{
+  height:15px;
+  background:repeating-linear-gradient(
+    90deg,
+    #f5f0e8 0px, #f5f0e8 8px,
+    #e8ddd0 8px, #e8ddd0 10px,
+    #f5f0e8 10px, #f5f0e8 18px
+  );
+  border-top:3px solid #d4b896;
+}
+.paper-content{
+  padding:15px 20px 20px;
+  min-height:100px;
+}
+.paper-line{
+  font-family:'Courier Prime',monospace;
+  font-size:clamp(11px,3.3vw,13px);
+  color:#1a0a00;
+  line-height:1.9;
+  border-bottom:1px solid rgba(212,184,150,0.4);
+  padding-bottom:2px;
+  margin-bottom:4px;
+  opacity:0;
+  transition:opacity 0.1s;
+}
+.paper-cursor{
+  display:inline-block;
+  width:2px;
+  height:1em;
+  background:#1a0a00;
+  vertical-align:middle;
+  margin-left:1px;
+  animation:cursorBlink 0.8s infinite;
+}
+@keyframes cursorBlink{0%,100%{opacity:1;}50%{opacity:0;}}
+.paper-bottom{
+  height:20px;
+  background:repeating-linear-gradient(
+    90deg,
+    #f5f0e8 0px, #f5f0e8 8px,
+    #e8ddd0 8px, #e8ddd0 10px,
+    #f5f0e8 10px, #f5f0e8 18px
+  );
+  border-bottom:3px solid #d4b896;
+}
+
+/* Side indicator */
+.side-indicator{
+  text-align:center;
+  font-size:clamp(10px,3vw,12px);
+  color:#888;
+  letter-spacing:2px;
+  margin-top:8px;
+}
+</style>
+</head>
+<body>
+
+<div class="cassette-wrap" id="cassetteWrap">
+  <div class="cassette" id="cassette">
+    <!-- Side A Label (front) -->
+    <div class="cassette-label">
+      <div class="side-badge">SIDE A</div>
+      <div class="label-title">THE SHIVANI SESSIONS</div>
+      <div class="label-sub">Produced with Love by Sudeepta</div>
+      <div class="label-tracklist">Tracklist: 50 reasons — All tracks written from the heart — Do not erase ♡</div>
+    </div>
+
+    <!-- Reel area (front) -->
+    <div class="reel-area" id="reelAreaFront">
+      <div class="reel" id="reelLeft"></div>
+      <div>
+        <div class="tape-window"><div class="tape-strip"></div></div>
+        <div class="cassette-hole" style="margin:6px auto;"></div>
+      </div>
+      <div class="reel" id="reelRight"></div>
+    </div>
+
+    <!-- Side B label (back, rotated) -->
+    <div class="cassette-label side-b">
+      <div class="side-badge" style="background:#1a3399;">SIDE B</div>
+      <div class="label-title">B-SIDE: 50 PROMISES</div>
+      <div class="label-sub">All tracks written from the heart</div>
+      <div class="label-tracklist">Recorded live, in feelings — For Shivani, always — Do not erase ♡</div>
+    </div>
+  </div>
+</div>
+
+<!-- Controls -->
+<div class="controls-row">
+  <button class="ctrl-btn play-btn" id="playBtn" onclick="togglePlay()">▶ PLAY</button>
+  <button class="ctrl-btn" id="sideBtn" onclick="flipSide()">⟳ SIDE B</button>
+</div>
+
+<div class="side-indicator" id="sideIndicator">— SIDE A —</div>
+
+<!-- Paper roll -->
+<div class="paper-roll-wrap" id="paperRoll">
+  <div class="paper-top"></div>
+  <div class="paper-content" id="paperContent"></div>
+  <div class="paper-bottom"></div>
+</div>
+
+<script>
+const sideALines = [
+  "Reason #01: The way you say good morning",
+  "Reason #02: How you laugh at your own jokes",
+  "Reason #03: The way you make ordinary days feel significant",
+  "Reason #04: Your stubbornness (yes, even that)",
+  "Reason #05: How you care — deeply, quietly, completely",
+  "Reason #06: The way you see things I've never noticed",
+  "Reason #07: How brave you are, even when you don't feel it",
+  "Reason #08: Your voice, reading anything, even grocery lists",
+  "Reason #09: The way time moves differently when you're near",
+  "Reason #10: Simply: you are you. That is enough. Always."
+];
+const sideBLines = [
+  "Promise #01: I will show up. Every single time.",
+  "Promise #02: I will listen — really listen, not just wait to talk",
+  "Promise #03: I will choose you. On the easy days and the hard ones.",
+  "Promise #04: I will make you laugh when you need it most",
+  "Promise #05: I will be patient with your process",
+  "Promise #06: I will notice the small things you think go unseen",
+  "Promise #07: I will grow, alongside you and because of you",
+  "Promise #08: I will never stop trying to deserve your trust",
+  "Promise #09: I will love you in whatever language you need today",
+  "Promise #10: I will still be here. Every morning. For all of them."
+];
+
+let currentSide = 'A';
+let isPlaying = false;
+let typeInterval = null;
+let currentLineArr = [];
+let lineIdx = 0;
+let charIdx = 0;
+
+function togglePlay(){
+  if(isPlaying){
+    stopPlay();
+  } else {
+    startPlay();
+  }
+}
+
+function startPlay(){
+  isPlaying = true;
+  document.getElementById('playBtn').textContent = '⏹ STOP';
+  document.getElementById('playBtn').classList.add('playing');
+  // Spin reels
+  document.getElementById('reelLeft').classList.add('spinning');
+  document.getElementById('reelRight').classList.add('spinning');
+  // Open paper roll
+  document.getElementById('paperRoll').classList.add('open');
+  // Start typing
+  currentLineArr = currentSide === 'A' ? sideALines : sideBLines;
+  lineIdx = 0;
+  charIdx = 0;
+  document.getElementById('paperContent').innerHTML = '';
+  typeNextLine();
+}
+
+function stopPlay(){
+  isPlaying = false;
+  document.getElementById('playBtn').textContent = '▶ PLAY';
+  document.getElementById('playBtn').classList.remove('playing');
+  document.getElementById('reelLeft').classList.remove('spinning');
+  document.getElementById('reelRight').classList.remove('spinning');
+  if(typeInterval) clearTimeout(typeInterval);
+  // Remove cursor
+  const cursors = document.querySelectorAll('.paper-cursor');
+  cursors.forEach(c=>c.remove());
+}
+
+function typeNextLine(){
+  if(!isPlaying) return;
+  if(lineIdx >= currentLineArr.length){
+    // Done
+    const cursors = document.querySelectorAll('.paper-cursor');
+    cursors.forEach(c=>c.remove());
+    return;
+  }
+  const content = document.getElementById('paperContent');
+  // Create new line element
+  const lineEl = document.createElement('div');
+  lineEl.className = 'paper-line';
+  lineEl.style.opacity = '1';
+  const cursor = document.createElement('span');
+  cursor.className = 'paper-cursor';
+  lineEl.appendChild(cursor);
+  content.appendChild(lineEl);
+  // Scroll into view
+  lineEl.scrollIntoView({behavior:'smooth', block:'nearest'});
+
+  const text = currentLineArr[lineIdx];
+  charIdx = 0;
+
+  function typeChar(){
+    if(!isPlaying) return;
+    if(charIdx < text.length){
+      lineEl.insertBefore(document.createTextNode(text[charIdx]), cursor);
+      charIdx++;
+      typeInterval = setTimeout(typeChar, 45 + Math.random()*25);
+    } else {
+      // Line done
+      cursor.remove();
+      lineIdx++;
+      typeInterval = setTimeout(typeNextLine, 300);
+    }
+  }
+  typeChar();
+}
+
+function flipSide(){
+  // Stop play first
+  if(isPlaying) stopPlay();
+  document.getElementById('paperRoll').classList.remove('open');
+  document.getElementById('paperContent').innerHTML = '';
+
+  const cassette = document.getElementById('cassette');
+  cassette.classList.toggle('flipped');
+
+  if(currentSide === 'A'){
+    currentSide = 'B';
+    document.getElementById('sideBtn').textContent = '⟳ SIDE A';
+    document.getElementById('sideIndicator').textContent = '— SIDE B —';
+  } else {
+    currentSide = 'A';
+    document.getElementById('sideBtn').textContent = '⟳ SIDE B';
+    document.getElementById('sideIndicator').textContent = '— SIDE A —';
+  }
+}
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

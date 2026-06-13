@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Our Story — Shivani & Sudeepta</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{background:#fafafa;font-family:'Lato',sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:hidden;}
+
+  .hero{
+    height:70vh;position:relative;overflow:hidden;
+    background:#000;
+  }
+  .hero img{
+    width:100%;height:100%;object-fit:cover;object-position:center top;
+    opacity:0.75;
+  }
+  .hero-text{
+    position:absolute;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    background:linear-gradient(to bottom,transparent 30%,rgba(0,0,0,0.7));
+  }
+  .hero-text h1{
+    font-family:'Playfair Display',serif;font-size:38px;color:#fff;
+    text-align:center;letter-spacing:2px;
+    text-shadow:0 2px 10px rgba(0,0,0,0.8);
+  }
+  .hero-text p{
+    font-family:'Playfair Display',serif;font-style:italic;
+    color:rgba(255,255,255,0.85);font-size:16px;margin-top:8px;
+    text-shadow:0 1px 6px rgba(0,0,0,0.8);letter-spacing:1px;
+  }
+
+  .timeline-container{
+    max-width:700px;margin:0 auto;padding:60px 20px 80px;
+    position:relative;
+  }
+
+  /* The vertical line */
+  .timeline-line{
+    position:absolute;left:50%;top:0;bottom:0;
+    width:2px;background:#eee;transform:translateX(-50%);
+  }
+  .timeline-line-fill{
+    position:absolute;top:0;left:0;width:100%;
+    background:linear-gradient(to bottom,#f43f5e,#fb7185,#fda4af);
+    height:0;transition:height 0.3s ease;
+  }
+
+  .node{
+    display:flex;position:relative;margin-bottom:60px;
+    opacity:0;transform:translateY(30px);
+    transition:opacity 0.6s ease,transform 0.6s ease;
+  }
+  .node.visible{opacity:1;transform:translateY(0);}
+
+  .node:nth-child(odd){flex-direction:row-reverse;}
+
+  .node-content{
+    width:calc(50% - 40px);background:#fff;
+    border-radius:12px;padding:20px;
+    box-shadow:0 4px 20px rgba(0,0,0,0.08);
+    position:relative;
+  }
+  .node:nth-child(odd) .node-content{margin-right:auto;}
+  .node:nth-child(even) .node-content{margin-left:auto;}
+
+  .node-dot{
+    position:absolute;left:50%;top:24px;
+    width:16px;height:16px;border-radius:50%;
+    background:#f43f5e;border:3px solid #fff;
+    box-shadow:0 0 0 2px #f43f5e;
+    transform:translateX(-50%);
+    z-index:2;
+  }
+  .node-dot.future{background:#fff;border-color:#ccc;box-shadow:0 0 0 2px #ccc;}
+
+  .node-date{
+    font-size:11px;letter-spacing:2px;text-transform:uppercase;
+    color:#f43f5e;font-weight:400;margin-bottom:8px;
+  }
+  .node-title{
+    font-family:'Playfair Display',serif;font-size:20px;color:#1a1a2e;
+    margin-bottom:10px;
+  }
+  .node-desc{
+    font-size:14px;color:#666;line-height:1.7;
+  }
+
+  .node-thumb{
+    width:60px;height:60px;border-radius:50%;
+    object-fit:cover;object-position:center top;
+    border:3px solid #f43f5e;margin-bottom:12px;
+    display:block;
+  }
+  .node-thumb.glow{
+    box-shadow:0 0 20px rgba(244,63,94,0.5),0 0 40px rgba(244,63,94,0.2);
+    animation:glowpulse 2s ease-in-out infinite;
+  }
+  @keyframes glowpulse{0%,100%{box-shadow:0 0 20px rgba(244,63,94,0.5);}50%{box-shadow:0 0 30px rgba(244,63,94,0.8),0 0 60px rgba(244,63,94,0.3);}}
+
+  .node-future .node-content{
+    border:2px dashed #ddd;background:transparent;
+    box-shadow:none;
+  }
+  .node-future .node-date{color:#aaa;}
+  .node-future .node-title{color:#999;}
+  .node-future .node-desc{color:#bbb;font-style:italic;}
+
+  .future-q{
+    width:50px;height:50px;border-radius:50%;
+    border:2px dashed #ddd;display:flex;align-items:center;justify-content:center;
+    font-size:22px;color:#ddd;margin-bottom:12px;
+  }
+
+  .finale{
+    text-align:center;padding:40px 20px 20px;position:relative;z-index:5;
+  }
+  .finale-img{
+    width:80px;height:80px;border-radius:50%;
+    object-fit:cover;object-position:center top;
+    border:3px solid #f43f5e;
+    box-shadow:0 0 30px rgba(244,63,94,0.5);
+    animation:glowpulse 2s ease-in-out infinite;
+    margin:0 auto 20px;display:block;
+  }
+  .finale p{
+    font-family:'Playfair Display',serif;font-style:italic;
+    font-size:17px;color:#444;line-height:1.8;max-width:320px;margin:0 auto;
+  }
+
+  @media(max-width:480px){
+    .node{flex-direction:column!important;align-items:center;}
+    .node-content{width:80%;margin:0 auto!important;}
+    .node-dot{top:-20px;left:50%;}
+    .node{padding-top:30px;margin-bottom:50px;}
+    .timeline-line{left:10px;}
+    .node-content{width:calc(100% - 40px);margin-left:40px!important;}
+    .node-dot{left:10px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <img src="../../image.jpg" alt="Shivani">
+  <div class="hero-text">
+    <h1>Our Story</h1>
+    <p>Shivani & Sudeepta</p>
+  </div>
+</div>
+
+<div class="timeline-container">
+  <div class="timeline-line"><div class="timeline-line-fill" id="lineFill"></div></div>
+
+  <!-- Node 1 -->
+  <div class="node" id="n1">
+    <div class="node-dot"></div>
+    <div class="node-content">
+      <div class="node-date">The Beginning</div>
+      <img src="../../image.jpg" alt="Shivani" class="node-thumb">
+      <div class="node-title">The Day We Met</div>
+      <div class="node-desc">There are days that split your life into before and after. This was mine. You walked in, and somehow I already knew this would matter.</div>
+    </div>
+  </div>
+
+  <!-- Node 2 -->
+  <div class="node" id="n2">
+    <div class="node-dot"></div>
+    <div class="node-content">
+      <div class="node-date">Early Days</div>
+      <img src="../../image.jpg" alt="Shivani" class="node-thumb">
+      <div class="node-title">First Coffee</div>
+      <div class="node-desc">The coffee was fine. But you — you were extraordinary. I kept talking just so you'd stay a little longer. I've been doing that ever since.</div>
+    </div>
+  </div>
+
+  <!-- Node 3 -->
+  <div class="node" id="n3">
+    <div class="node-dot"></div>
+    <div class="node-content">
+      <div class="node-date">Growing Closer</div>
+      <img src="../../image.jpg" alt="Shivani" class="node-thumb">
+      <div class="node-title">First Adventure</div>
+      <div class="node-desc">We got slightly lost. You laughed anyway. I remember thinking: I want to be slightly lost with you, always.</div>
+    </div>
+  </div>
+
+  <!-- Node 4 -->
+  <div class="node" id="n4">
+    <div class="node-dot"></div>
+    <div class="node-content">
+      <div class="node-date">The Moment</div>
+      <img src="../../image.jpg" alt="Shivani" class="node-thumb">
+      <div class="node-title">When I Knew</div>
+      <div class="node-desc">It wasn't one big moment. It was the small things — the way you listen, the way you care, the way you exist so completely. And suddenly: I knew.</div>
+    </div>
+  </div>
+
+  <!-- Node 5 — Today -->
+  <div class="node" id="n5">
+    <div class="node-dot" style="background:#f43f5e;box-shadow:0 0 0 4px rgba(244,63,94,0.3),0 0 0 2px #f43f5e;"></div>
+    <div class="node-content" style="border:2px solid rgba(244,63,94,0.3);">
+      <div class="node-date" style="color:#f43f5e;font-weight:700;">✦ Today</div>
+      <img src="../../image.jpg" alt="Shivani" class="node-thumb glow">
+      <div class="node-title">Right Now</div>
+      <div class="node-desc">I am still learning you. Still falling. Still thinking — how am I this lucky? The story is alive, right here, right now.</div>
+    </div>
+  </div>
+
+  <!-- Node 6 — Future TBD -->
+  <div class="node node-future" id="n6">
+    <div class="node-dot future"></div>
+    <div class="node-content">
+      <div class="node-date">Tomorrow</div>
+      <div class="future-q">?</div>
+      <div class="node-title">TBD ✨</div>
+      <div class="node-desc">This chapter hasn't been written yet. But I know it'll be my favourite.</div>
+    </div>
+  </div>
+
+  <div class="finale" id="finale" style="opacity:0;transition:opacity 0.8s ease;">
+    <img src="../../image.jpg" alt="Shivani" class="finale-img">
+    <p>"Our story is still being written — and I can't wait to read it with you."</p>
+    <p style="font-family:'Lato',sans-serif;font-size:13px;color:#f43f5e;margin-top:16px;letter-spacing:2px;">— Sudeepta</p>
+  </div>
+</div>
+
+<script>
+  const nodes = document.querySelectorAll('.node');
+  const lineFill = document.getElementById('lineFill');
+  const container = document.querySelector('.timeline-container');
+  const finale = document.getElementById('finale');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, {threshold: 0.2});
+
+  nodes.forEach((node, i) => {
+    node.style.transitionDelay = (i * 0.1) + 's';
+    observer.observe(node);
+  });
+
+  const finaleObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        finale.style.opacity = '1';
+      }
+    });
+  }, {threshold: 0.3});
+  finaleObserver.observe(finale);
+
+  window.addEventListener('scroll', () => {
+    const containerTop = container.getBoundingClientRect().top + window.scrollY;
+    const containerHeight = container.offsetHeight;
+    const scrolled = window.scrollY + window.innerHeight - containerTop;
+    const pct = Math.min(Math.max(scrolled / containerHeight, 0), 1);
+    lineFill.style.height = (pct * 100) + '%';
+  });
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

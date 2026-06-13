@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Piece Together Her Portrait</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{width:100%;height:100%;overflow:hidden;background:#f5f5f5;touch-action:none;}
+body{display:flex;flex-direction:column;align-items:center;font-family:'Lato',sans-serif;}
+
+#header{
+  background:#1a0030;
+  width:100%;
+  padding:12px 16px 10px;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  flex-shrink:0;
+}
+#header h1{
+  font-family:'Playfair Display',serif;
+  color:#e8c4f0;
+  font-size:clamp(14px,4.5vw,20px);
+}
+#progress-bar-outer{
+  width:min(92vw,380px);
+  height:8px;
+  background:rgba(255,255,255,0.1);
+  border-radius:4px;
+  overflow:hidden;
+}
+#progress-bar-inner{
+  height:100%;
+  background:linear-gradient(90deg,#7c3aed,#a855f7);
+  border-radius:4px;
+  width:0%;
+  transition:width 0.4s;
+}
+#progress-text{color:#b8a0d8;font-size:12px;}
+
+#hint-text{
+  position:absolute;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  text-align:center;
+  pointer-events:none;
+  z-index:50;
+  opacity:0;
+  transition:opacity 1s;
+  padding:0 20px;
+  width:100%;
+}
+#hint-text.visible{opacity:1;}
+#hint-text p{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(14px,4vw,20px);
+  color:#fff;
+  text-shadow:0 0 20px rgba(124,58,237,0.8),0 2px 4px rgba(0,0,0,0.8);
+  line-height:1.5;
+  font-style:italic;
+}
+
+/* Puzzle area */
+#puzzle-area{
+  position:relative;
+  flex:1;
+  width:100%;
+  overflow:hidden;
+}
+
+#scatter-zone{
+  position:absolute;inset:0;
+  pointer-events:none;
+}
+
+/* Target grid */
+#target-grid{
+  position:absolute;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  display:grid;
+  border:2px solid rgba(26,0,48,0.3);
+  box-shadow:0 0 0 1px rgba(26,0,48,0.1);
+}
+.target-slot{
+  border:1px solid rgba(26,0,48,0.15);
+  background:rgba(26,0,48,0.06);
+  position:relative;
+}
+.target-slot.filled{
+  background:transparent;
+  border-color:transparent;
+}
+
+/* Pieces */
+.piece{
+  position:absolute;
+  cursor:grab;
+  touch-action:none;
+  will-change:transform;
+  transition:box-shadow 0.2s;
+  background-image:url('../../image.jpg');
+  background-repeat:no-repeat;
+  background-size:var(--bg-size);
+  background-position:var(--bp-x) var(--bp-y);
+  border:1.5px solid rgba(26,0,48,0.4);
+  z-index:10;
+}
+.piece:active{
+  cursor:grabbing;
+  z-index:100;
+  box-shadow:0 8px 20px rgba(0,0,0,0.4),0 0 0 2px #7c3aed;
+  transform:scale(1.04);
+}
+.piece.snapped{
+  cursor:default;
+  pointer-events:none;
+  border-color:transparent;
+  z-index:5;
+  box-shadow:none;
+  transform:none!important;
+}
+
+/* Complete overlay */
+#complete-overlay{
+  position:fixed;inset:0;
+  background:rgba(26,0,48,0.92);
+  z-index:200;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;
+  transition:opacity 0.8s;
+  padding:20px;
+}
+#complete-overlay.visible{opacity:1;pointer-events:all;}
+#portrait-complete{
+  width:min(80vw,300px);
+  height:min(65vh,420px);
+  object-fit:cover;
+  object-position:center top;
+  border-radius:12px;
+  border:4px solid #a855f7;
+  box-shadow:0 0 40px rgba(168,85,247,0.6);
+  margin-bottom:18px;
+  animation:glow-border 2s ease-in-out infinite;
+}
+@keyframes glow-border{
+  0%,100%{box-shadow:0 0 30px rgba(168,85,247,0.5);}
+  50%{box-shadow:0 0 60px rgba(168,85,247,0.9);}
+}
+#complete-overlay h2{
+  font-family:'Playfair Display',serif;
+  color:#e0d0f8;
+  font-size:20px;
+  text-align:center;
+  margin-bottom:10px;
+}
+#complete-overlay p{
+  color:#b8a0d8;
+  font-size:14px;
+  text-align:center;
+  line-height:1.7;
+  max-width:340px;
+  font-style:italic;
+}
+</style>
+</head>
+<body>
+
+<div id="header">
+  <h1>Put the Pieces Together</h1>
+  <div id="progress-bar-outer"><div id="progress-bar-inner"></div></div>
+  <div id="progress-text">0 / 12 pieces placed</div>
+</div>
+
+<div id="puzzle-area">
+  <div id="target-grid"></div>
+  <div id="scatter-zone"></div>
+  <div id="hint-text"><p>She was always there — I just needed to put the pieces together.</p></div>
+</div>
+
+<div id="complete-overlay">
+  <img id="portrait-complete" src="../../image.jpg" alt="Shivani">
+  <h2>She was always there.</h2>
+  <p>I just needed to put the pieces together.</p>
+</div>
+
+<script>
+const COLS = 3, ROWS = 4, TOTAL = COLS*ROWS;
+let snapped = 0;
+let pieces = [];
+let dragging = null;
+let dragOffX = 0, dragOffY = 0;
+let gridX, gridY, gridW, gridH, cellW, cellH;
+
+function setup(){
+  const area = document.getElementById('puzzle-area');
+  const areaW = area.offsetWidth;
+  const areaH = area.offsetHeight;
+
+  // Target grid: occupy center 55% width
+  gridW = Math.min(areaW * 0.55, 220);
+  cellW = gridW / COLS;
+  cellH = cellW * (4/3); // portrait ratio
+  gridH = cellH * ROWS;
+
+  // Center it
+  gridX = (areaW - gridW) / 2;
+  gridY = (areaH - gridH) / 2;
+
+  const grid = document.getElementById('target-grid');
+  grid.style.width = gridW+'px';
+  grid.style.height = gridH+'px';
+  grid.style.gridTemplateColumns = `repeat(${COLS},1fr)`;
+  grid.style.gridTemplateRows = `repeat(${ROWS},1fr)`;
+  // Position grid
+  grid.style.position='absolute';
+  grid.style.left=gridX+'px';
+  grid.style.top=gridY+'px';
+  grid.style.transform='none';
+
+  // Create slots
+  grid.innerHTML='';
+  for(let i=0;i<TOTAL;i++){
+    const slot=document.createElement('div');
+    slot.className='target-slot';
+    slot.id='slot'+i;
+    grid.appendChild(slot);
+  }
+
+  // Background size for pieces: full image scaled to grid size
+  const bgSizeW = gridW;
+  const bgSizeH = gridH;
+
+  // Create pieces
+  const scatter = document.getElementById('scatter-zone');
+  scatter.innerHTML='';
+  pieces=[];
+
+  // Generate random scatter positions
+  const safeMargin = Math.max(cellW, cellH)*0.5;
+  const positions = getScatterPositions(TOTAL, areaW, areaH, cellW, cellH, safeMargin);
+
+  for(let i=0;i<TOTAL;i++){
+    const col = i%COLS;
+    const row = Math.floor(i/COLS);
+    const bpX = -(col*cellW);
+    const bpY = -(row*cellH);
+
+    const el = document.createElement('div');
+    el.className='piece';
+    el.id='piece'+i;
+    el.dataset.idx=i;
+    el.style.width=cellW+'px';
+    el.style.height=cellH+'px';
+    el.style.setProperty('--bg-size',`${bgSizeW}px ${bgSizeH}px`);
+    el.style.setProperty('--bp-x',`${bpX}px`);
+    el.style.setProperty('--bp-y',`${bpY}px`);
+
+    const p = positions[i];
+    el.style.left=p.x+'px';
+    el.style.top=p.y+'px';
+
+    scatter.appendChild(el);
+    pieces.push({el, idx:i, col, row, snapped:false,
+      targetX: gridX+col*cellW,
+      targetY: gridY+row*cellH
+    });
+
+    el.addEventListener('mousedown', e=>startDrag(e, i));
+    el.addEventListener('touchstart', e=>startDrag(e, i), {passive:false});
+  }
+
+  document.addEventListener('mousemove', moveDrag);
+  document.addEventListener('mouseup', endDrag);
+  document.addEventListener('touchmove', moveDrag, {passive:false});
+  document.addEventListener('touchend', endDrag);
+}
+
+function getScatterPositions(n, areaW, areaH, pw, ph, margin){
+  const positions = [];
+  // Split into left side and right side strips + some at top/bottom
+  for(let i=0;i<n;i++){
+    let x, y, attempts=0;
+    do {
+      // Avoid center (grid area) — place in outer regions
+      const region = Math.floor(Math.random()*4);
+      if(region===0){x=Math.random()*(gridX-pw-10)+5;}
+      else if(region===1){x=gridX+gridW+10+Math.random()*(areaW-gridX-gridW-pw-10);}
+      else if(region===2){x=Math.random()*(areaW-pw-10)+5;y=Math.random()*(gridY-ph-10)+5;}
+      else{x=Math.random()*(areaW-pw-10)+5;y=gridY+gridH+10+Math.random()*(areaH-gridY-gridH-ph-10);}
+
+      if(region<2){y=Math.random()*(areaH-ph-10)+5;}
+      x=Math.max(5,Math.min(x,areaW-pw-5));
+      y=Math.max(5,Math.min(y,areaH-ph-5));
+      attempts++;
+    } while(attempts<30 && overlapsGrid(x,y,pw,ph));
+    positions.push({x,y});
+  }
+  return positions;
+}
+
+function overlapsGrid(x,y,pw,ph){
+  const margin=20;
+  return x+pw>gridX-margin && x<gridX+gridW+margin && y+ph>gridY-margin && y<gridY+gridH+margin;
+}
+
+function getEventPos(e){
+  if(e.touches) return {x:e.touches[0].clientX,y:e.touches[0].clientY};
+  return {x:e.clientX,y:e.clientY};
+}
+
+function startDrag(e,i){
+  e.preventDefault();
+  const p=pieces[i];
+  if(p.snapped) return;
+  dragging=i;
+  const pos=getEventPos(e);
+  const rect=p.el.getBoundingClientRect();
+  dragOffX=pos.x-rect.left;
+  dragOffY=pos.y-rect.top;
+  p.el.style.zIndex=100;
+}
+
+function moveDrag(e){
+  if(dragging===null) return;
+  e.preventDefault();
+  const pos=getEventPos(e);
+  const area=document.getElementById('puzzle-area');
+  const rect=area.getBoundingClientRect();
+  const p=pieces[dragging];
+  p.el.style.left=(pos.x-rect.left-dragOffX)+'px';
+  p.el.style.top=(pos.y-rect.top-dragOffY)+'px';
+}
+
+function endDrag(e){
+  if(dragging===null) return;
+  const p=pieces[dragging];
+  const snapDist=Math.max(cellW,cellH)*0.4;
+  const cx=parseFloat(p.el.style.left)+cellW/2;
+  const cy=parseFloat(p.el.style.top)+cellH/2;
+  const tx=p.targetX+cellW/2;
+  const ty=p.targetY+cellH/2;
+  const dist=Math.sqrt((cx-tx)**2+(cy-ty)**2);
+
+  if(dist<snapDist){
+    snapPiece(dragging);
+  } else {
+    p.el.style.zIndex=10;
+  }
+  dragging=null;
+}
+
+function snapPiece(i){
+  const p=pieces[i];
+  p.snapped=true;
+  p.el.style.left=p.targetX+'px';
+  p.el.style.top=p.targetY+'px';
+  p.el.style.zIndex=5;
+  p.el.classList.add('snapped');
+
+  const slot=document.getElementById('slot'+i);
+  if(slot) slot.classList.add('filled');
+
+  snapped++;
+  const pct=snapped/TOTAL;
+  document.getElementById('progress-bar-inner').style.width=(pct*100)+'%';
+  document.getElementById('progress-text').textContent=`${snapped} / ${TOTAL} pieces placed`;
+
+  if(pct>=0.8 && snapped===Math.ceil(TOTAL*0.8)){
+    document.getElementById('hint-text').classList.add('visible');
+    setTimeout(()=>document.getElementById('hint-text').classList.remove('visible'),3000);
+  }
+
+  if(snapped===TOTAL){
+    setTimeout(showComplete,600);
+  }
+}
+
+function showComplete(){
+  document.getElementById('complete-overlay').classList.add('visible');
+}
+
+window.addEventListener('load',()=>{
+  setTimeout(setup,100);
+});
+window.addEventListener('resize',()=>{
+  // Clear and redo
+  snapped=0;
+  document.querySelectorAll('.piece').forEach(el=>el.remove());
+  setup();
+});
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

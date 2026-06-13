@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Choose Your Adventure</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{width:100%;height:100%;overflow:hidden;background:#fef9f0;touch-action:manipulation;}
+body{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;font-family:'Lato',sans-serif;}
+
+/* Page container */
+#story-container{
+  width:100%;max-width:400px;
+  height:100%;
+  position:relative;
+  overflow:hidden;
+}
+
+/* Story page */
+.story-page{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  padding:20px 20px 24px;
+  overflow-y:auto;
+  background:#fef9f0;
+  transform:translateX(100%);
+  transition:transform 0.4s cubic-bezier(0.4,0,0.2,1);
+  -webkit-overflow-scrolling:touch;
+}
+.story-page.active{transform:translateX(0);}
+.story-page.exiting{transform:translateX(-30%);}
+
+/* Breadcrumb */
+.breadcrumb{
+  font-size:10px;
+  color:#c4a882;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  margin-bottom:12px;
+  font-family:'Lato',sans-serif;
+}
+
+/* Chapter header */
+.chapter-header{
+  font-family:'Playfair Display',serif;
+  color:#5c3d2e;
+  font-size:clamp(18px,5.5vw,24px);
+  font-weight:700;
+  margin-bottom:16px;
+  line-height:1.3;
+}
+.chapter-header.italic{font-style:italic;}
+
+/* Story text */
+.story-text{
+  color:#5c3d2e;
+  font-size:clamp(14px,4vw,16px);
+  line-height:1.8;
+  margin-bottom:20px;
+  font-style:italic;
+  flex:1;
+}
+.story-text p{margin-bottom:12px;}
+
+/* Chapter icon */
+.chapter-icon{
+  font-size:40px;
+  text-align:center;
+  margin-bottom:14px;
+}
+
+/* Choices */
+.choices{
+  display:flex;flex-direction:column;
+  gap:10px;
+  margin-top:auto;
+  padding-top:10px;
+}
+.choice-btn{
+  padding:16px 20px;
+  background:#fff;
+  border:2px solid #d4a876;
+  border-radius:50px;
+  color:#5c3d2e;
+  font-family:'Playfair Display',serif;
+  font-size:clamp(13px,4vw,15px);
+  font-style:italic;
+  cursor:pointer;
+  text-align:center;
+  line-height:1.4;
+  transition:all 0.2s;
+  box-shadow:0 2px 8px rgba(92,61,46,0.08);
+}
+.choice-btn:active{
+  background:#fef0e0;
+  transform:scale(0.98);
+}
+
+/* Path tracker */
+#path-tracker{
+  position:absolute;top:16px;right:16px;
+  display:flex;flex-direction:column;gap:3px;
+  align-items:flex-end;
+  z-index:50;
+  pointer-events:none;
+}
+.path-step{
+  background:rgba(212,168,118,0.3);
+  border-radius:10px;
+  padding:2px 8px;
+  font-size:9px;
+  color:#9a7060;
+  letter-spacing:1px;
+  font-family:'Lato',sans-serif;
+}
+
+/* Finale */
+#finale-page{
+  position:absolute;inset:0;
+  background:#5c3d2e;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px 20px;
+  transform:translateX(100%);
+  transition:transform 0.5s cubic-bezier(0.4,0,0.2,1);
+  overflow-y:auto;
+}
+#finale-page.active{transform:translateX(0);}
+#finale-page img{
+  width:min(80vw,290px);
+  height:min(60vh,380px);
+  object-fit:cover;
+  object-position:center top;
+  border-radius:12px;
+  border:5px solid #d4a876;
+  box-shadow:0 0 30px rgba(212,168,118,0.4);
+  margin-bottom:18px;
+}
+#finale-page h2{
+  font-family:'Playfair Display',serif;
+  color:#fef9f0;
+  font-size:clamp(16px,5vw,22px);
+  text-align:center;
+  font-style:italic;
+  margin-bottom:12px;
+  line-height:1.4;
+}
+#finale-page p{
+  color:#d4a876;
+  font-size:13px;
+  text-align:center;
+  line-height:1.7;
+  max-width:320px;
+  font-style:italic;
+}
+.path-summary{
+  margin-top:16px;
+  background:rgba(0,0,0,0.2);
+  border-radius:10px;
+  padding:12px 16px;
+  width:100%;max-width:320px;
+}
+.path-summary h3{
+  color:#d4a876;
+  font-size:11px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  font-family:'Lato',sans-serif;
+  margin-bottom:8px;
+}
+.path-summary-items{
+  color:#c8a882;
+  font-size:11px;
+  line-height:1.8;
+  font-style:italic;
+}
+
+/* No-wrong-answers note */
+.no-wrong{
+  text-align:center;
+  color:#c4a882;
+  font-size:11px;
+  font-style:italic;
+  padding:0 10px;
+  margin-bottom:8px;
+  font-family:'Lato',sans-serif;
+}
+</style>
+</head>
+<body>
+
+<div id="story-container">
+
+  <!-- Page 1: Opening -->
+  <div class="story-page active" id="page-start">
+    <div class="breadcrumb">Chapter One</div>
+    <div class="chapter-icon">📖</div>
+    <div class="chapter-header">A Story About You</div>
+    <div class="story-text">
+      <p>You wake up on a Saturday morning. The world outside is quiet. Something feels different today — like the air itself is waiting for you to choose where this story goes.</p>
+      <p>What do you do first?</p>
+    </div>
+    <div class="no-wrong">Every choice leads somewhere beautiful.</div>
+    <div class="choices">
+      <button class="choice-btn" onclick="navigate('page-a')">You reach for your phone and smile at a message waiting there</button>
+      <button class="choice-btn" onclick="navigate('page-b')">You look out the window and wonder what today holds</button>
+    </div>
+  </div>
+
+  <!-- Path A: Phone -->
+  <div class="story-page" id="page-a">
+    <div class="breadcrumb">Chapter Two — Path A</div>
+    <div class="chapter-icon">📱</div>
+    <div class="chapter-header">The Message</div>
+    <div class="story-text">
+      <p>The message is from her. Three words, nothing more. But those three words rearrange your whole morning. You read them again. And once more after that.</p>
+      <p>How do you respond?</p>
+    </div>
+    <div class="choices">
+      <button class="choice-btn" onclick="navigate('page-a1')">You type back the same three words, plus one extra</button>
+      <button class="choice-btn" onclick="navigate('page-a2')">You decide words aren't enough — you go to her instead</button>
+    </div>
+  </div>
+
+  <!-- Path A1 -->
+  <div class="story-page" id="page-a1">
+    <div class="breadcrumb">Chapter Three — Path A1</div>
+    <div class="chapter-icon">💬</div>
+    <div class="chapter-header">"...and then some."</div>
+    <div class="story-text">
+      <p>She reads your reply. You know this because three little dots appear, then disappear, then appear again. You imagine her smiling at the screen and it makes you smile too.</p>
+      <p>She sends a voice note. Her laugh fills the room — warm, real, yours.</p>
+      <p>What happens next shapes the rest of your story together.</p>
+    </div>
+    <div class="choices">
+      <button class="choice-btn" onclick="navigate('finale')">You realize this is exactly where you belong</button>
+      <button class="choice-btn" onclick="navigate('finale')">You make a plan to be with her today</button>
+    </div>
+  </div>
+
+  <!-- Path A2 -->
+  <div class="story-page" id="page-a2">
+    <div class="breadcrumb">Chapter Three — Path A2</div>
+    <div class="chapter-icon">🚪</div>
+    <div class="chapter-header">The Better Answer</div>
+    <div class="story-text">
+      <p>You don't text back. Instead, you get up, grab your keys, and go to her. She opens the door before you can knock — as if she expected you, as if she always does.</p>
+      <p>"I was hoping you'd come," she says.</p>
+      <p>You have never made a better decision in your life.</p>
+    </div>
+    <div class="choices">
+      <button class="choice-btn" onclick="navigate('finale')">You step inside and the story truly begins</button>
+    </div>
+  </div>
+
+  <!-- Path B: Window -->
+  <div class="story-page" id="page-b">
+    <div class="breadcrumb">Chapter Two — Path B</div>
+    <div class="chapter-icon">🌤️</div>
+    <div class="chapter-header">The Window</div>
+    <div class="story-text">
+      <p>The world outside is the same as always. But something inside you is different. You've been carrying a feeling for a long time — a warmth you can't quite explain but also can't imagine living without.</p>
+      <p>You think of her. You always think of her.</p>
+      <p>What do you do with that feeling?</p>
+    </div>
+    <div class="choices">
+      <button class="choice-btn" onclick="navigate('page-b1')">You decide to tell her — properly, honestly, completely</button>
+      <button class="choice-btn" onclick="navigate('page-b2')">You almost convince yourself to wait... then change your mind</button>
+    </div>
+  </div>
+
+  <!-- Path B1 -->
+  <div class="story-page" id="page-b1">
+    <div class="breadcrumb">Chapter Three — Path B1</div>
+    <div class="chapter-icon">💌</div>
+    <div class="chapter-header">The Truth</div>
+    <div class="story-text">
+      <p>You sit down and write. Not a text. Something longer — the kind of thing you have been composing in your head for months without realizing it.</p>
+      <p>When she reads it, she is quiet for a moment. Then she writes back: "I've been waiting for you to say that."</p>
+      <p>The window outside looks brighter somehow.</p>
+    </div>
+    <div class="choices">
+      <button class="choice-btn" onclick="navigate('finale')">You realize: this is the only story that matters</button>
+    </div>
+  </div>
+
+  <!-- Path B2: Try to leave -->
+  <div class="story-page" id="page-b2">
+    <div class="breadcrumb">Chapter Three — Path B2</div>
+    <div class="chapter-icon">🌀</div>
+    <div class="chapter-header">The One That Came Back</div>
+    <div class="story-text">
+      <p>You try to talk yourself out of it. You make coffee. You go for a walk. You listen to music that somehow only reminds you of her.</p>
+      <p>You try to leave the feeling behind. You cannot. Every road curves back the same way.</p>
+      <p>Some things cannot be outwalked, outthought, or outlasted. They just are.</p>
+    </div>
+    <div class="choices">
+      <button class="choice-btn" onclick="navigate('finale')">You stop fighting it and finally go to her</button>
+    </div>
+  </div>
+
+  <!-- Finale -->
+  <div id="finale-page">
+    <img src="../../image.jpg" alt="Shivani">
+    <h2>"And you ended up exactly where you belong — with Shivani."</h2>
+    <p>Every path in this story — A, B, every detour and every shortcut — leads to the same place. Because that is how it works when something is truly meant to be.</p>
+    <p style="margin-top:10px;">There are no wrong answers in this story. There never were.</p>
+    <div class="path-summary">
+      <h3>Your path</h3>
+      <div class="path-summary-items" id="path-summary-text"></div>
+    </div>
+  </div>
+
+  <!-- Path tracker -->
+  <div id="path-tracker"></div>
+
+</div>
+
+<script>
+let history = [];
+const pageNames = {
+  'page-start': 'Woke up on a Saturday',
+  'page-a': 'Reached for the phone',
+  'page-a1': 'Typed back "and then some"',
+  'page-a2': 'Drove to her instead',
+  'page-b': 'Looked out the window',
+  'page-b1': 'Wrote the honest truth',
+  'page-b2': 'Tried to walk away',
+  'finale': 'Found her'
+};
+
+let currentPage = 'page-start';
+let transitioning = false;
+
+function navigate(targetId){
+  if(transitioning) return;
+  transitioning = true;
+
+  history.push(currentPage);
+  updatePathTracker(targetId);
+
+  const current = document.getElementById(currentPage);
+  const isFinale = targetId === 'finale';
+  const target = isFinale
+    ? document.getElementById('finale-page')
+    : document.getElementById(targetId);
+
+  // Exit current
+  current.classList.remove('active');
+  current.classList.add('exiting');
+
+  // Enter target
+  setTimeout(()=>{
+    current.classList.remove('exiting');
+    target.classList.add('active');
+    currentPage = targetId;
+
+    if(isFinale){
+      buildPathSummary();
+    }
+
+    setTimeout(()=>{transitioning=false;},50);
+  },350);
+}
+
+function updatePathTracker(targetId){
+  const tracker = document.getElementById('path-tracker');
+  const step = document.createElement('div');
+  step.className='path-step';
+  step.textContent = pageNames[currentPage] || currentPage;
+  tracker.appendChild(step);
+  // Keep only last 3
+  while(tracker.children.length>3) tracker.removeChild(tracker.firstChild);
+}
+
+function buildPathSummary(){
+  const allSteps = [...history, 'finale'];
+  const items = allSteps
+    .filter(id=>pageNames[id])
+    .map(id=>`→ ${pageNames[id]}`)
+    .join('\n');
+  document.getElementById('path-summary-text').textContent = items;
+}
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

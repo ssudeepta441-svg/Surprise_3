@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Rigged Slot Machine</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{width:100%;height:100%;overflow:hidden;background:#1a0000;touch-action:manipulation;}
+
+body{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:'Lato',sans-serif;
+  min-height:100vh;
+}
+
+/* Neon sign */
+#neon-sign{
+  font-family:'Orbitron',sans-serif;
+  font-size:clamp(11px,3.5vw,16px);
+  font-weight:900;
+  letter-spacing:3px;
+  color:#ff3366;
+  text-shadow:0 0 10px #ff3366,0 0 20px #ff3366,0 0 40px #ff3366;
+  margin-bottom:10px;
+  text-transform:uppercase;
+  animation:neon-flicker 4s infinite;
+}
+@keyframes neon-flicker{
+  0%,95%,100%{opacity:1;}
+  96%{opacity:0.4;}
+  97%{opacity:1;}
+  98%{opacity:0.3;}
+  99%{opacity:1;}
+}
+
+/* Machine body */
+#machine{
+  background:linear-gradient(180deg,#7b0000 0%,#5c0000 40%,#3d0000 100%);
+  border-radius:20px 20px 10px 10px;
+  padding:16px 14px 20px;
+  width:min(92vw,380px);
+  box-shadow:
+    inset 0 2px 6px rgba(255,255,255,0.15),
+    inset 0 -2px 6px rgba(0,0,0,0.5),
+    0 8px 30px rgba(0,0,0,0.8),
+    0 0 0 4px #d4af37,
+    0 0 0 7px #7b0000,
+    0 0 0 10px #d4af37;
+  position:relative;
+}
+
+/* Top chrome bar */
+#machine::before{
+  content:'';
+  position:absolute;top:-2px;left:10%;width:80%;height:6px;
+  background:linear-gradient(90deg,#d4af37,#ffd700,#d4af37);
+  border-radius:3px;
+}
+
+/* Rigged sign */
+#rigged-sign{
+  text-align:center;
+  font-family:'Orbitron',sans-serif;
+  font-size:clamp(7px,2vw,10px);
+  color:#d4af37;
+  letter-spacing:2px;
+  margin-bottom:12px;
+  opacity:0.7;
+}
+
+/* Jackpot lights */
+#lights-top{
+  display:flex;justify-content:space-around;
+  margin-bottom:10px;
+}
+.light{
+  width:14px;height:14px;
+  border-radius:50%;
+  background:#444;
+  transition:all 0.2s;
+}
+.light.lit-r{background:#ff3333;box-shadow:0 0 8px #ff3333;}
+.light.lit-y{background:#ffd700;box-shadow:0 0 8px #ffd700;}
+.light.lit-b{background:#3399ff;box-shadow:0 0 8px #3399ff;}
+.light.lit-g{background:#33ff66;box-shadow:0 0 8px #33ff66;}
+
+/* Reels container */
+#reels-container{
+  background:#fff;
+  border-radius:10px;
+  padding:6px;
+  display:flex;gap:6px;
+  margin-bottom:14px;
+  border:4px solid #d4af37;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,0.3);
+}
+
+.reel-frame{
+  flex:1;
+  height:90px;
+  overflow:hidden;
+  border-radius:6px;
+  border:2px solid #ccc;
+  background:#f8f8f8;
+  position:relative;
+}
+.reel-frame::before,.reel-frame::after{
+  content:'';
+  position:absolute;left:0;right:0;height:20px;z-index:5;pointer-events:none;
+}
+.reel-frame::before{top:0;background:linear-gradient(to bottom,rgba(248,248,248,1),transparent);}
+.reel-frame::after{bottom:0;background:linear-gradient(to top,rgba(248,248,248,1),transparent);}
+
+.reel-strip{
+  display:flex;flex-direction:column;
+  align-items:center;
+  transform:translateY(0);
+  transition:none;
+  will-change:transform;
+}
+.reel-symbol{
+  width:100%;
+  height:90px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:clamp(28px,8vw,40px);
+  flex-shrink:0;
+}
+
+/* Win line */
+#win-line{
+  position:absolute;
+  left:0;right:0;
+  top:50%;transform:translateY(-50%);
+  height:3px;
+  background:rgba(220,38,38,0.5);
+  pointer-events:none;
+  z-index:6;
+}
+
+/* Score */
+#score-area{
+  text-align:center;
+  margin-bottom:12px;
+}
+#message-area{
+  font-family:'Orbitron',sans-serif;
+  font-size:clamp(9px,2.8vw,13px);
+  color:#d4af37;
+  letter-spacing:1px;
+  min-height:18px;
+  text-align:center;
+}
+#pull-count{
+  color:#ff9999;
+  font-size:11px;
+  margin-top:4px;
+  font-family:'Orbitron',sans-serif;
+}
+
+/* Button area */
+#button-area{
+  display:flex;gap:12px;align-items:center;justify-content:center;
+}
+
+/* Lever */
+#lever-container{
+  display:flex;flex-direction:column;align-items:center;
+}
+#lever-shaft{
+  width:18px;height:70px;
+  background:linear-gradient(90deg,#888,#ddd,#888);
+  border-radius:9px;
+  position:relative;
+  transition:transform 0.3s;
+  transform-origin:top center;
+}
+#lever-shaft.pulled{
+  transform:rotate(40deg);
+}
+#lever-ball{
+  width:30px;height:30px;
+  background:radial-gradient(circle at 35% 35%,#ff5555,#cc0000);
+  border-radius:50%;
+  position:absolute;bottom:-15px;left:50%;transform:translateX(-50%);
+  box-shadow:0 3px 8px rgba(0,0,0,0.5);
+  cursor:pointer;
+}
+#lever-label{
+  color:#888;font-size:9px;margin-top:8px;font-family:'Orbitron',sans-serif;letter-spacing:1px;
+}
+
+/* Spin button */
+#spin-btn{
+  padding:16px 28px;
+  background:linear-gradient(135deg,#d4af37,#f5d060,#d4af37);
+  color:#7b0000;
+  border:none;
+  border-radius:50px;
+  font-family:'Orbitron',sans-serif;
+  font-weight:700;
+  font-size:clamp(11px,3vw,14px);
+  letter-spacing:2px;
+  cursor:pointer;
+  box-shadow:0 4px 15px rgba(212,175,55,0.4);
+  text-transform:uppercase;
+}
+#spin-btn:active{transform:scale(0.96);}
+#spin-btn:disabled{opacity:0.5;cursor:not-allowed;}
+
+/* Coin animation */
+.coin{
+  position:fixed;
+  width:20px;height:20px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#ffd700,#d4af37);
+  pointer-events:none;
+  z-index:200;
+  animation:coin-fall linear forwards;
+  font-size:12px;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 4px rgba(0,0,0,0.4);
+}
+@keyframes coin-fall{
+  0%{transform:translateY(-20px) rotateY(0);opacity:1;}
+  100%{transform:translateY(80vh) rotateY(720deg);opacity:0;}
+}
+
+/* Jackpot overlay */
+#jackpot-overlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,0.92);
+  z-index:100;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;
+  transition:opacity 0.6s;
+  padding:20px;
+}
+#jackpot-overlay.visible{opacity:1;pointer-events:all;}
+
+@keyframes jackpot-flash{
+  0%,100%{background:rgba(0,0,0,0.95);}
+  50%{background:rgba(100,0,0,0.95);}
+}
+#jackpot-overlay.flashing{
+  animation:jackpot-flash 0.15s 6;
+}
+
+#jackpot-overlay img{
+  width:min(80vw,300px);
+  height:min(62vh,400px);
+  object-fit:cover;
+  object-position:center top;
+  border-radius:12px;
+  border:4px solid #d4af37;
+  box-shadow:0 0 40px rgba(212,175,55,0.6);
+  margin-bottom:18px;
+}
+#jackpot-overlay h2{
+  font-family:'Orbitron',sans-serif;
+  color:#d4af37;
+  font-size:clamp(18px,5vw,26px);
+  font-weight:900;
+  text-shadow:0 0 20px #d4af37;
+  margin-bottom:12px;
+  letter-spacing:3px;
+}
+#jackpot-overlay p{
+  color:#ffd700;
+  font-size:clamp(11px,3.5vw,14px);
+  text-align:center;
+  line-height:1.7;
+  max-width:340px;
+  font-family:'Lato',sans-serif;
+}
+
+/* Lights blinking */
+@keyframes blink{
+  0%,100%{opacity:1;}50%{opacity:0;}
+}
+</style>
+</head>
+<body>
+
+<div id="neon-sign">Lucky in Love</div>
+
+<div id="machine">
+  <div id="lights-top">
+    <div class="light" id="l0"></div>
+    <div class="light" id="l1"></div>
+    <div class="light" id="l2"></div>
+    <div class="light" id="l3"></div>
+    <div class="light" id="l4"></div>
+    <div class="light" id="l5"></div>
+    <div class="light" id="l6"></div>
+    <div class="light" id="l7"></div>
+    <div class="light" id="l8"></div>
+  </div>
+
+  <div id="rigged-sign">RIGGED IN YOUR FAVOR ♡</div>
+
+  <div id="reels-container">
+    <div class="reel-frame">
+      <div class="reel-strip" id="reel0"></div>
+      <div id="win-line"></div>
+    </div>
+    <div class="reel-frame">
+      <div class="reel-strip" id="reel1"></div>
+    </div>
+    <div class="reel-frame">
+      <div class="reel-strip" id="reel2"></div>
+    </div>
+  </div>
+
+  <div id="score-area">
+    <div id="message-area">Pull to spin — feel lucky?</div>
+    <div id="pull-count"></div>
+  </div>
+
+  <div id="button-area">
+    <div id="lever-container">
+      <div id="lever-shaft">
+        <div id="lever-ball" onclick="spin()"></div>
+      </div>
+      <div id="lever-label">PULL</div>
+    </div>
+    <button id="spin-btn" onclick="spin()">SPIN</button>
+  </div>
+</div>
+
+<div id="jackpot-overlay">
+  <img src="../../image.jpg" alt="Shivani">
+  <h2>JACKPOT!</h2>
+  <p>You won: Sudeepta's entire heart.<br>Payout: UNLIMITED LOVE — no expiry, no fine print.</p>
+</div>
+
+<script>
+const symbols = ['❤️','💕','🌹','💝','🌸'];
+const reelCount = 3;
+let pullCount = 0;
+let spinning = false;
+
+function buildStrip(reel){
+  const strip = document.getElementById('reel'+reel);
+  strip.innerHTML='';
+  const all = [];
+  for(let i=0;i<20;i++){
+    all.push(symbols[Math.floor(Math.random()*symbols.length)]);
+  }
+  all.forEach(s=>{
+    const el=document.createElement('div');
+    el.className='reel-symbol';
+    el.textContent=s;
+    strip.appendChild(el);
+  });
+  strip.style.transform='translateY(0)';
+}
+
+function buildJackpotStrip(reel){
+  const strip = document.getElementById('reel'+reel);
+  strip.innerHTML='';
+  const pre = [];
+  for(let i=0;i<15;i++) pre.push(symbols[Math.floor(Math.random()*symbols.length)]);
+  pre.push('❤️');
+  pre.forEach(s=>{
+    const el=document.createElement('div');
+    el.className='reel-symbol';
+    el.textContent=s;
+    strip.appendChild(el);
+  });
+}
+
+function init(){
+  [0,1,2].forEach(buildStrip);
+}
+
+function spin(){
+  if(spinning) return;
+  spinning=true;
+  pullCount++;
+  document.getElementById('spin-btn').disabled=true;
+
+  // Lever animation
+  const shaft = document.getElementById('lever-shaft');
+  shaft.classList.add('pulled');
+  setTimeout(()=>shaft.classList.remove('pulled'),600);
+
+  const isJackpot = pullCount >= 3;
+  document.getElementById('message-area').textContent='Spinning...';
+  document.getElementById('pull-count').textContent=`Pull ${pullCount} — the reels are turning...`;
+
+  if(isJackpot){
+    // Build strips that end on hearts
+    [0,1,2].forEach(buildJackpotStrip);
+  }
+
+  const delays = [1200,1800,2400];
+  const results = isJackpot ? ['❤️','❤️','❤️'] : getRandomResult();
+
+  [0,1,2].forEach((r,i)=>{
+    animateReel(r, delays[i], isJackpot, i);
+  });
+
+  setTimeout(()=>{
+    if(isJackpot){
+      showJackpot();
+    } else {
+      document.getElementById('message-area').textContent = getResultMessage(results);
+      document.getElementById('spin-btn').disabled=false;
+      spinning=false;
+    }
+  }, delays[2]+400);
+}
+
+function animateReel(r, duration, isJackpot, idx){
+  const strip = document.getElementById('reel'+r);
+  const symbolH = 90;
+  const totalSymbols = strip.children.length;
+  const targetSymbol = isJackpot ? totalSymbols-1 : Math.floor(Math.random()*(totalSymbols-3))+1;
+  const targetY = -(targetSymbol * symbolH) + symbolH; // center the target
+
+  // Fast scroll then ease to target
+  let start = null;
+  const totalDuration = duration;
+
+  function animStep(ts){
+    if(!start) start=ts;
+    const elapsed = ts-start;
+    const progress = Math.min(elapsed/totalDuration,1);
+
+    // Ease out
+    const eased = 1-Math.pow(1-progress,3);
+    // During first 70%: scroll fast
+    const fastScrollY = -(Math.sin(progress*Math.PI*8)*symbolH*3);
+    // Final position
+    const finalY = targetY;
+
+    let currentY;
+    if(progress < 0.7){
+      currentY = fastScrollY;
+    } else {
+      const blendP = (progress-0.7)/0.3;
+      const blendEased = blendP*blendP*(3-2*blendP);
+      currentY = fastScrollY*(1-blendEased) + finalY*blendEased;
+    }
+
+    strip.style.transform=`translateY(${currentY}px)`;
+    if(progress<1) requestAnimationFrame(animStep);
+    else strip.style.transform=`translateY(${finalY}px)`;
+  }
+  requestAnimationFrame(animStep);
+}
+
+function getRandomResult(){
+  // Not all hearts
+  const options = [
+    ['💕','🌹','💝'],
+    ['🌸','💕','❤️'],
+    ['💝','🌸','💕'],
+    ['❤️','💝','🌹'],
+    ['🌹','❤️','🌸'],
+  ];
+  return options[Math.floor(Math.random()*options.length)];
+}
+
+function getResultMessage(r){
+  if(r[0]===r[1]&&r[1]===r[2]) return 'JACKPOT! ❤️';
+  if(r[0]===r[1]||r[1]===r[2]||r[0]===r[2]) return 'Two of a kind — so close! Try again 💕';
+  return 'No match yet — but love always wins. Try again!';
+}
+
+function showJackpot(){
+  blinkLights();
+  dropCoins();
+  const overlay = document.getElementById('jackpot-overlay');
+  overlay.classList.add('flashing');
+  setTimeout(()=>{
+    overlay.classList.remove('flashing');
+    overlay.classList.add('visible');
+  },900);
+  document.getElementById('message-area').textContent='JACKPOT! ❤️❤️❤️';
+}
+
+function blinkLights(){
+  const lightClasses = ['lit-r','lit-y','lit-b','lit-g'];
+  let count=0;
+  const interval = setInterval(()=>{
+    const lights = document.querySelectorAll('.light');
+    lights.forEach((l,i)=>{
+      l.className='light '+lightClasses[(i+count)%4];
+    });
+    count++;
+    if(count>20) clearInterval(interval);
+  },150);
+}
+
+function dropCoins(){
+  for(let i=0;i<40;i++){
+    setTimeout(()=>{
+      const c=document.createElement('div');
+      c.className='coin';
+      c.textContent='$';
+      c.style.left=Math.random()*100+'vw';
+      c.style.animationDuration=(0.8+Math.random()*1.5)+'s';
+      document.body.appendChild(c);
+      setTimeout(()=>c.remove(),2500);
+    },i*60);
+  }
+}
+
+init();
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

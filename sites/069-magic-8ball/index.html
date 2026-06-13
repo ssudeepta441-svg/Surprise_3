@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Magic 8-Ball</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{width:100%;height:100%;overflow:hidden;background:#111;touch-action:manipulation;}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;}
+
+/* Question area */
+#question-area{
+  text-align:center;
+  padding:16px 24px 12px;
+  width:100%;
+  max-width:400px;
+  min-height:70px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+#question-label{
+  color:#607d8b;
+  font-size:11px;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  font-family:'Orbitron',sans-serif;
+  margin-bottom:6px;
+}
+#question-text{
+  color:#cfd8dc;
+  font-family:'Orbitron',sans-serif;
+  font-size:clamp(11px,3.5vw,15px);
+  font-weight:700;
+  line-height:1.4;
+  text-align:center;
+  min-height:2.8em;
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* 8-Ball */
+#ball-container{
+  position:relative;
+  width:min(75vw,300px);
+  height:min(75vw,300px);
+  margin:8px 0;
+  cursor:pointer;
+}
+#ball{
+  width:100%;height:100%;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#3a3a3a,#1a1a1a 50%,#000 100%);
+  position:relative;
+  box-shadow:
+    inset -10px -10px 30px rgba(0,0,0,0.8),
+    inset 6px 6px 20px rgba(80,80,80,0.3),
+    0 10px 40px rgba(0,0,0,0.8),
+    0 0 0 4px #1a1a1a;
+  transition:transform 0.1s;
+}
+#ball:active{transform:scale(0.97);}
+
+/* White circle */
+#ball-circle{
+  position:absolute;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:55%;height:55%;
+  border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,#2a5fa0,#1a3d7a 60%,#0d2050);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 12px rgba(30,77,140,0.6);
+}
+
+/* 8 number */
+#ball-8{
+  font-family:'Orbitron',sans-serif;
+  font-weight:700;
+  font-size:clamp(30px,12vw,50px);
+  color:#fff;
+  text-shadow:0 2px 4px rgba(0,0,0,0.5);
+  position:absolute;
+  transition:opacity 0.3s;
+}
+
+/* Answer text */
+#ball-answer{
+  position:absolute;
+  font-family:'Orbitron',sans-serif;
+  font-size:clamp(8px,2.5vw,11px);
+  font-weight:700;
+  color:#e8f4fd;
+  text-align:center;
+  padding:8px;
+  line-height:1.4;
+  opacity:0;
+  transition:opacity 0.5s;
+  letter-spacing:1px;
+  width:80%;
+  word-break:break-word;
+  text-shadow:0 0 10px rgba(100,180,255,0.8);
+}
+
+/* Triangle pointer */
+#ball-triangle{
+  position:absolute;
+  bottom:15%;left:50%;
+  transform:translateX(-50%);
+  width:0;height:0;
+  border-left:10px solid transparent;
+  border-right:10px solid transparent;
+  border-top:16px solid rgba(255,255,255,0.15);
+  opacity:0;
+  transition:opacity 0.4s;
+}
+
+/* Ball shine */
+#ball::after{
+  content:'';
+  position:absolute;
+  top:12%;left:20%;
+  width:25%;height:25%;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,0.15),transparent);
+}
+
+/* Shake animation */
+@keyframes shake{
+  0%,100%{transform:rotate(0);}
+  10%{transform:rotate(-8deg) scale(1.03);}
+  20%{transform:rotate(8deg) scale(1.03);}
+  30%{transform:rotate(-6deg);}
+  40%{transform:rotate(6deg);}
+  50%{transform:rotate(-4deg);}
+  60%{transform:rotate(4deg);}
+  70%{transform:rotate(-2deg);}
+  80%{transform:rotate(2deg);}
+}
+#ball.shaking{
+  animation:shake 0.8s ease;
+}
+
+/* Shake prompt */
+#shake-prompt{
+  color:#546e7a;
+  font-size:12px;
+  letter-spacing:3px;
+  font-family:'Orbitron',sans-serif;
+  text-transform:uppercase;
+  animation:fade-pulse 2s ease-in-out infinite;
+  margin-top:4px;
+}
+@keyframes fade-pulse{0%,100%{opacity:0.3;}50%{opacity:1;}}
+
+/* Progress */
+#progress{
+  display:flex;gap:6px;
+  margin-top:8px;
+}
+.q-pip{
+  width:24px;height:5px;
+  border-radius:3px;
+  background:#1e2a35;
+  transition:background 0.4s;
+}
+.q-pip.done{background:#1e4d8c;}
+.q-pip.active{background:#4a90d9;}
+
+/* Crack finale */
+#crack-overlay{
+  position:fixed;inset:0;
+  background:#000;
+  z-index:100;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;
+  transition:opacity 0.8s;
+  padding:20px;
+}
+#crack-overlay.visible{opacity:1;pointer-events:all;}
+#crack-overlay img{
+  width:min(80vw,300px);
+  height:min(65vh,420px);
+  object-fit:cover;
+  object-position:center top;
+  border-radius:50%;
+  border:6px solid #1e4d8c;
+  box-shadow:0 0 60px rgba(30,77,140,0.7),0 0 100px rgba(30,77,140,0.3);
+  margin-bottom:18px;
+  animation:ball-appear 1s ease-out;
+}
+@keyframes ball-appear{
+  0%{transform:scale(0.2) rotate(180deg);opacity:0;}
+  100%{transform:scale(1) rotate(0);opacity:1;}
+}
+#crack-overlay h2{
+  font-family:'Orbitron',sans-serif;
+  color:#4a90d9;
+  font-size:clamp(13px,4vw,18px);
+  text-align:center;
+  letter-spacing:2px;
+  margin-bottom:10px;
+}
+#crack-overlay p{
+  color:#90b8d0;
+  font-size:13px;
+  text-align:center;
+  line-height:1.7;
+  max-width:320px;
+}
+</style>
+</head>
+<body>
+
+<div id="question-area">
+  <div id="question-label">The question is...</div>
+  <div id="question-text">Shake or tap the 8-Ball to begin</div>
+</div>
+
+<div id="ball-container" onclick="shakeBall()">
+  <div id="ball">
+    <div id="ball-circle">
+      <div id="ball-8">8</div>
+      <div id="ball-answer"></div>
+      <div id="ball-triangle"></div>
+    </div>
+  </div>
+</div>
+
+<div id="shake-prompt">Tap to shake</div>
+
+<div id="progress">
+  <div class="q-pip active" id="pip0"></div>
+  <div class="q-pip" id="pip1"></div>
+  <div class="q-pip" id="pip2"></div>
+  <div class="q-pip" id="pip3"></div>
+  <div class="q-pip" id="pip4"></div>
+  <div class="q-pip" id="pip5"></div>
+  <div class="q-pip" id="pip6"></div>
+  <div class="q-pip" id="pip7"></div>
+</div>
+
+<div id="crack-overlay">
+  <img src="../../image.jpg" alt="Shivani">
+  <h2>THE UNIVERSE HAS SPOKEN</h2>
+  <p>All signs point to: Shivani and Sudeepta, together, always. The 8-Ball has never been more certain of anything.</p>
+</div>
+
+<script>
+const questions = [
+  "Will Sudeepta always love Shivani?",
+  "Is Shivani his person — the one?",
+  "Was their meeting written in the stars?",
+  "Is Shivani worth every moment of every day?",
+  "Will they still make each other laugh in 50 years?",
+  "Is Shivani the most beautiful person Sudeepta has ever seen?",
+  "Will this love last a lifetime?",
+  "Does the universe want them together?"
+];
+
+const answers = [
+  "IT IS CERTAIN",
+  "WITHOUT A DOUBT",
+  "ABSOLUTELY YES",
+  "SIGNS POINT TO YES",
+  "MOST DEFINITELY",
+  "YOU MAY RELY ON IT",
+  "YES — DEFINITELY",
+  "ASK AGAIN LATER — JK. YES. FOREVER. — Love, The Universe"
+];
+
+let current = 0;
+let shaking = false;
+let answered = false;
+
+// Device motion support
+if(typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function'){
+  document.getElementById('shake-prompt').textContent='Tap to shake';
+} else {
+  window.addEventListener('devicemotion', handleMotion, {passive:true});
+}
+
+let lastMotionTime = 0;
+function handleMotion(e){
+  const acc = e.accelerationIncludingGravity;
+  if(!acc) return;
+  const total = Math.abs(acc.x)+Math.abs(acc.y)+Math.abs(acc.z);
+  const now = Date.now();
+  if(total > 25 && now-lastMotionTime > 1000){
+    lastMotionTime=now;
+    shakeBall();
+  }
+}
+
+function showQuestion(){
+  if(current < questions.length){
+    const qt = document.getElementById('question-text');
+    qt.style.opacity='0';
+    setTimeout(()=>{
+      qt.textContent=questions[current];
+      qt.style.transition='opacity 0.4s';
+      qt.style.opacity='1';
+    },200);
+  }
+}
+
+function shakeBall(){
+  if(shaking) return;
+  if(answered){
+    goNext();
+    return;
+  }
+  if(current>=questions.length){showFinale();return;}
+
+  shaking=true;
+  answered=false;
+
+  const ball=document.getElementById('ball');
+  const ball8=document.getElementById('ball-8');
+  const ballAnswer=document.getElementById('ball-answer');
+  const ballTriangle=document.getElementById('ball-triangle');
+
+  // Hide answer, show 8
+  ball8.style.opacity='1';
+  ballAnswer.style.opacity='0';
+  ballTriangle.style.opacity='0';
+
+  ball.classList.add('shaking');
+
+  setTimeout(()=>{
+    ball.classList.remove('shaking');
+    // Show answer
+    ball8.style.opacity='0';
+    ballAnswer.textContent=answers[current];
+    ballAnswer.style.opacity='1';
+    ballTriangle.style.opacity='1';
+    answered=true;
+    shaking=false;
+
+    document.getElementById('pip'+current).classList.remove('active');
+    document.getElementById('pip'+current).classList.add('done');
+
+    document.getElementById('shake-prompt').textContent='Tap for next question';
+    if(current===questions.length-1){
+      document.getElementById('shake-prompt').textContent='Tap to see the truth';
+    }
+  },900);
+}
+
+function goNext(){
+  current++;
+  answered=false;
+  if(current>=questions.length){
+    showFinale();return;
+  }
+
+  // Reset ball
+  const ball8=document.getElementById('ball-8');
+  const ballAnswer=document.getElementById('ball-answer');
+  const ballTriangle=document.getElementById('ball-triangle');
+  ball8.style.opacity='1';
+  ballAnswer.style.opacity='0';
+  ballTriangle.style.opacity='0';
+  document.getElementById('shake-prompt').textContent='Tap to shake';
+
+  if(current<questions.length){
+    document.getElementById('pip'+current).classList.add('active');
+    showQuestion();
+  }
+}
+
+function showFinale(){
+  document.getElementById('crack-overlay').classList.add('visible');
+}
+
+// Initial question
+showQuestion();
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

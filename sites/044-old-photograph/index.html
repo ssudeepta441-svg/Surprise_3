@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, maximum-scale=1, user-scalable=no">
+<title>Our Photo Album</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;600;700&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{
+  background:#2c1a0e;
+  background-image:
+    radial-gradient(ellipse at center, #3d2510 0%, #1a0d05 100%);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  font-family:'Dancing Script',cursive;
+  overflow:hidden;
+  touch-action:manipulation;
+}
+
+/* Album container */
+.album{
+  width:min(92vw,400px);
+  position:relative;
+}
+
+/* COVER */
+.album-cover{
+  width:100%;
+  background:linear-gradient(135deg,#5c2d0a 0%,#3d1a05 40%,#6b3515 100%);
+  border:6px solid #8b6914;
+  border-radius:6px 12px 12px 6px;
+  box-shadow:
+    -6px 0 20px rgba(0,0,0,0.6),
+    6px 0 30px rgba(0,0,0,0.4),
+    inset 2px 2px 10px rgba(255,200,100,0.1);
+  padding:30px 20px;
+  text-align:center;
+  min-height:380px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  cursor:pointer;
+  user-select:none;
+}
+.album-cover::before{
+  content:'';
+  position:absolute;
+  left:0;top:0;bottom:0;
+  width:16px;
+  background:linear-gradient(180deg,
+    #9b7a20 0%,#c8a850 20%,#8b6914 40%,#d4af37 60%,#8b6914 80%,#c8a850 100%
+  );
+  border-right:2px solid #5c4010;
+  border-radius:6px 0 0 6px;
+}
+.cover-title{
+  font-family:'Dancing Script',cursive;
+  font-size:clamp(22px,7vw,36px);
+  color:#d4af37;
+  font-weight:700;
+  text-shadow:1px 1px 3px rgba(0,0,0,0.6);
+  margin-bottom:8px;
+}
+.cover-subtitle{
+  font-family:'Caveat',cursive;
+  font-size:clamp(14px,4vw,18px);
+  color:#c8a850;
+  font-style:italic;
+  margin-bottom:20px;
+}
+.cover-ornament{
+  font-size:clamp(28px,9vw,48px);
+  margin:10px 0;
+}
+.cover-year{
+  font-family:'Caveat',cursive;
+  font-size:clamp(12px,3.5vw,16px);
+  color:#a08030;
+  margin-top:15px;
+}
+.cover-tap{
+  position:absolute;
+  bottom:15px;
+  right:15px;
+  font-size:12px;
+  color:#a08030;
+  font-family:'Caveat',cursive;
+  animation:tapPulse 2s infinite;
+}
+@keyframes tapPulse{0%,100%{opacity:0.5;}50%{opacity:1;}}
+
+/* Pages container */
+.pages{
+  display:none;
+  width:100%;
+  position:relative;
+}
+
+/* Single page */
+.page{
+  width:100%;
+  background:#f5e6c8;
+  background-image:
+    radial-gradient(ellipse at top right, rgba(200,160,100,0.3), transparent 60%),
+    radial-gradient(ellipse at bottom left, rgba(180,130,80,0.2), transparent 50%);
+  border:3px solid #8b6914;
+  border-radius:4px 10px 10px 4px;
+  box-shadow:
+    -4px 0 15px rgba(0,0,0,0.5),
+    4px 4px 20px rgba(0,0,0,0.3),
+    inset 0 0 30px rgba(180,130,80,0.1);
+  min-height:480px;
+  padding:20px 20px 15px;
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  position:relative;
+}
+.page.active{display:flex;}
+
+/* Page spine line */
+.page::before{
+  content:'';
+  position:absolute;
+  left:0;top:0;bottom:0;
+  width:12px;
+  background:linear-gradient(180deg,#c8a850,#8b6914,#c8a850);
+  border-right:1px solid #5c4010;
+  border-radius:4px 0 0 4px;
+}
+
+/* Page number */
+.page-num{
+  position:absolute;
+  bottom:10px;right:15px;
+  font-family:'Caveat',cursive;
+  font-size:12px;
+  color:#8b6914;
+}
+
+/* Photo on page */
+.photo-frame{
+  border:8px solid #fff;
+  box-shadow:
+    2px 3px 10px rgba(0,0,0,0.35),
+    inset 0 0 5px rgba(0,0,0,0.1);
+  position:relative;
+  background:#fff;
+  /* Deckled edge via clip-path */
+  clip-path:polygon(
+    0% 2%, 2% 0%, 98% 0%, 100% 2%,
+    99% 98%, 97% 100%, 3% 100%, 0% 98%,
+    1% 50%, 0% 25%
+  );
+  margin-bottom:12px;
+}
+.photo-frame img{
+  display:block;
+  width:200px;
+  height:240px;
+  object-fit:cover;
+  object-position:center top;
+  filter:sepia(0.85) contrast(1.1) brightness(0.95);
+}
+
+/* Color photo — transitions */
+.photo-frame img.colorize{
+  transition:filter 3s ease;
+}
+.photo-frame img.full-color{
+  filter:sepia(0) contrast(1) brightness(1);
+}
+
+/* Corner mounts */
+.mount-tl,.mount-tr,.mount-bl,.mount-br{
+  position:absolute;
+  width:14px;height:14px;
+  background:#8b6914;
+  opacity:0.7;
+}
+.mount-tl{top:0;left:0;clip-path:polygon(0 0,100% 0,0 100%);}
+.mount-tr{top:0;right:0;clip-path:polygon(0 0,100% 0,100% 100%);}
+.mount-bl{bottom:0;left:0;clip-path:polygon(0 0,0 100%,100% 100%);}
+.mount-br{bottom:0;right:0;clip-path:polygon(100% 0,100% 100%,0 100%);}
+
+/* Caption */
+.caption{
+  font-family:'Dancing Script',cursive;
+  font-size:clamp(14px,4vw,18px);
+  color:#5c2d0a;
+  text-align:center;
+  padding:5px 10px;
+  border-bottom:1px solid #c8a86a;
+  margin-bottom:10px;
+  width:100%;
+}
+
+/* Page text */
+.page-text{
+  font-family:'Caveat',cursive;
+  font-size:clamp(12px,3.5vw,15px);
+  color:#704214;
+  text-align:center;
+  line-height:1.7;
+  padding:0 10px;
+}
+
+/* Stamp / tape decoration */
+.photo-tape{
+  position:absolute;
+  top:-12px;left:50%;transform:translateX(-50%);
+  width:60px;height:18px;
+  background:rgba(255,240,200,0.6);
+  border:1px solid rgba(180,140,80,0.4);
+}
+
+/* Nav buttons */
+.page-nav{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  width:min(92vw,400px);
+  margin-top:10px;
+  gap:10px;
+}
+.page-btn{
+  background:#5c2d0a;
+  border:2px solid #8b6914;
+  color:#d4af37;
+  font-family:'Dancing Script',cursive;
+  font-size:clamp(13px,4vw,16px);
+  padding:8px 16px;
+  cursor:pointer;
+  border-radius:4px;
+  flex:1;
+  text-align:center;
+}
+.page-btn:active{background:#3d1a05;}
+.page-btn:disabled{opacity:0.3;cursor:default;}
+.page-indicator{
+  font-family:'Caveat',cursive;
+  color:#d4af37;
+  font-size:clamp(12px,3.5vw,14px);
+  text-align:center;
+  flex:0 0 auto;
+}
+
+/* Last page special */
+.last-page-msg{
+  font-family:'Dancing Script',cursive;
+  font-size:clamp(15px,4.5vw,20px);
+  color:#5c2d0a;
+  text-align:center;
+  font-style:italic;
+  margin-top:10px;
+  padding:10px;
+  border-top:1px dashed #c8a86a;
+  border-bottom:1px dashed #c8a86a;
+}
+
+/* Flip animation */
+@keyframes flipPage{
+  0%{transform:perspective(1000px) rotateY(0deg);opacity:1;}
+  50%{transform:perspective(1000px) rotateY(-90deg);opacity:0.3;}
+  100%{transform:perspective(1000px) rotateY(0deg);opacity:1;}
+}
+.page.flipping{animation:flipPage 0.4s ease;}
+</style>
+</head>
+<body>
+
+<!-- ALBUM COVER -->
+<div class="album" id="album">
+  <div class="album-cover" id="albumCover" onclick="openAlbum()">
+    <div class="cover-ornament">📷</div>
+    <div class="cover-title">Our Album</div>
+    <div class="cover-subtitle">A collection of moments</div>
+    <div class="cover-ornament" style="font-size:20px;">✦ ✦ ✦</div>
+    <div class="cover-year">Sudeepta &amp; Shivani — 2024</div>
+    <div class="cover-tap">Tap to open ↗</div>
+  </div>
+
+  <div class="pages" id="pagesWrap">
+    <!-- Page 1 -->
+    <div class="page" id="page0">
+      <div class="photo-frame" style="position:relative;">
+        <div class="photo-tape"></div>
+        <img src="../../image.jpg" alt="Shivani">
+        <div class="mount-tl"></div><div class="mount-tr"></div>
+        <div class="mount-bl"></div><div class="mount-br"></div>
+      </div>
+      <div class="caption">The Beginning ✦</div>
+      <div class="page-text">Some photographs you take on purpose. And some the universe takes for you — just to prove that something this beautiful was real.</div>
+      <div class="page-num">1</div>
+    </div>
+
+    <!-- Page 2 -->
+    <div class="page" id="page1">
+      <div class="photo-frame" style="position:relative;transform:rotate(-2deg);">
+        <div class="photo-tape"></div>
+        <img src="../../image.jpg" alt="Shivani">
+        <div class="mount-tl"></div><div class="mount-tr"></div>
+        <div class="mount-bl"></div><div class="mount-br"></div>
+      </div>
+      <div class="caption">The Golden Hour ✦</div>
+      <div class="page-text">We almost missed this one. Almost walked past this moment without noticing. But some things will not let themselves be missed.</div>
+      <div class="page-num">2</div>
+    </div>
+
+    <!-- Page 3 -->
+    <div class="page" id="page2">
+      <div class="photo-frame" style="position:relative;transform:rotate(1.5deg);">
+        <div class="photo-tape"></div>
+        <img src="../../image.jpg" alt="Shivani">
+        <div class="mount-tl"></div><div class="mount-tr"></div>
+        <div class="mount-bl"></div><div class="mount-br"></div>
+      </div>
+      <div class="caption">When I Knew ✦</div>
+      <div class="page-text">There was this one moment. I can't describe it exactly. But I knew — clearly, completely, without any doubt at all — that she was home.</div>
+      <div class="page-num">3</div>
+    </div>
+
+    <!-- Page 4 -->
+    <div class="page" id="page3">
+      <div class="photo-frame" style="position:relative;transform:rotate(-1deg);">
+        <div class="photo-tape"></div>
+        <img src="../../image.jpg" alt="Shivani">
+        <div class="mount-tl"></div><div class="mount-tr"></div>
+        <div class="mount-bl"></div><div class="mount-br"></div>
+      </div>
+      <div class="caption">Every Day After ✦</div>
+      <div class="page-text">The ordinary days are not ordinary with her. Every Tuesday is remarkable. Every quiet evening is precious. Every day with Shivani is a photograph worth keeping.</div>
+      <div class="page-num">4</div>
+    </div>
+
+    <!-- Page 5 — Last (colorizes) -->
+    <div class="page" id="page4">
+      <div class="photo-frame" style="position:relative;" id="lastPhotoFrame">
+        <div class="photo-tape"></div>
+        <img src="../../image.jpg" alt="Shivani" id="lastPhoto" class="colorize">
+        <div class="mount-tl"></div><div class="mount-tr"></div>
+        <div class="mount-bl"></div><div class="mount-br"></div>
+      </div>
+      <div class="caption">Still Our Favourite Photo ✦</div>
+      <div class="last-page-msg">Love brings color back.</div>
+      <div class="page-text">This is still the one. All these pages, all these moments — they all lead here. To her. Always her.</div>
+      <div class="page-num">5</div>
+    </div>
+  </div>
+</div>
+
+<!-- Page Navigation -->
+<div class="page-nav" id="pageNav" style="display:none;">
+  <button class="page-btn" id="prevPageBtn" onclick="prevPage()" disabled>◀ Back</button>
+  <div class="page-indicator" id="pageIndicator">Page 1 of 5</div>
+  <button class="page-btn" id="nextPageBtn" onclick="nextPage()">Next ▶</button>
+</div>
+
+<script>
+const totalPages = 5;
+let currentPage = 0;
+let albumOpen = false;
+
+function openAlbum(){
+  document.getElementById('albumCover').style.display = 'none';
+  document.getElementById('pagesWrap').style.display = 'block';
+  document.getElementById('pageNav').style.display = 'flex';
+  albumOpen = true;
+  showPage(0);
+}
+
+function showPage(idx){
+  // Hide all pages
+  for(let i=0;i<totalPages;i++){
+    const p = document.getElementById('page'+i);
+    p.classList.remove('active','flipping');
+  }
+  currentPage = idx;
+  const page = document.getElementById('page'+idx);
+  page.classList.add('active');
+
+  // Flip animation
+  void page.offsetWidth;
+  page.classList.add('flipping');
+  setTimeout(()=>page.classList.remove('flipping'), 400);
+
+  // Update nav
+  document.getElementById('prevPageBtn').disabled = idx === 0;
+  document.getElementById('nextPageBtn').disabled = idx === totalPages - 1;
+  document.getElementById('nextPageBtn').textContent = idx === totalPages - 1 ? 'The End' : 'Next ▶';
+  document.getElementById('pageIndicator').textContent = `Page ${idx+1} of ${totalPages}`;
+
+  // Last page: colorize
+  if(idx === totalPages - 1){
+    const lastPhoto = document.getElementById('lastPhoto');
+    setTimeout(()=>{
+      lastPhoto.classList.add('full-color');
+    }, 300);
+  }
+}
+
+function nextPage(){
+  if(currentPage < totalPages - 1) showPage(currentPage + 1);
+}
+function prevPage(){
+  if(currentPage > 0) showPage(currentPage - 1);
+}
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Recipe for Shivani</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:#f9f7f2;color:#1a1a1a;
+    font-family:'Lato',sans-serif;
+    min-height:100vh;-webkit-tap-highlight-color:transparent;
+    overflow-x:hidden;padding:20px 16px 60px;
+  }
+
+  .page-header{text-align:center;margin-bottom:24px;}
+  .page-header img{
+    width:70px;height:70px;border-radius:50%;
+    object-fit:cover;object-position:center top;
+    border:2px solid #365314;margin-bottom:10px;
+  }
+  .page-header h1{
+    font-family:'Playfair Display',serif;font-size:14px;
+    color:#365314;letter-spacing:3px;text-transform:uppercase;
+  }
+
+  .recipe-card{
+    max-width:480px;margin:0 auto;
+    background:#fff;border-radius:12px;
+    padding:28px 24px;
+    box-shadow:0 4px 30px rgba(0,0,0,0.08);
+    border:1px solid #e8e2d0;
+  }
+
+  /* Ruled lines background */
+  .recipe-card{
+    background-image:repeating-linear-gradient(transparent,transparent 27px,#e8e2d0 28px);
+    background-position:0 40px;
+  }
+
+  .recipe-title{
+    font-family:'Playfair Display',serif;font-size:26px;color:#1a1a1a;
+    margin-bottom:6px;line-height:1.3;
+  }
+  .recipe-meta{
+    display:flex;gap:20px;flex-wrap:wrap;margin-bottom:20px;
+    padding-bottom:12px;border-bottom:2px solid #365314;
+  }
+  .meta-item{font-size:12px;color:#555;letter-spacing:1px;}
+  .meta-item strong{color:#365314;display:block;font-size:11px;text-transform:uppercase;margin-bottom:2px;}
+
+  /* Section */
+  .section-title{
+    font-family:'Playfair Display',serif;font-size:18px;color:#365314;
+    margin:24px 0 14px;padding-bottom:4px;border-bottom:1px solid #e8e2d0;
+  }
+
+  /* Ingredients */
+  .ingredient-item{
+    display:flex;align-items:flex-start;gap:12px;
+    padding:10px 0;border-bottom:1px solid rgba(232,226,208,0.5);
+    cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  .ingredient-item:last-child{border-bottom:none;}
+  .ingredient-checkbox{
+    width:18px;height:18px;border:2px solid #365314;border-radius:3px;
+    flex-shrink:0;margin-top:1px;
+    display:flex;align-items:center;justify-content:center;
+    transition:background 0.2s;
+  }
+  .ingredient-item.checked .ingredient-checkbox{background:#365314;}
+  .ingredient-item.checked .ingredient-checkbox::after{content:'✓';color:#fff;font-size:11px;}
+  .ingredient-amount{font-size:12px;color:#365314;font-weight:700;min-width:80px;flex-shrink:0;line-height:1.5;}
+  .ingredient-name{font-family:'Playfair Display',serif;font-style:italic;font-size:15px;color:#333;line-height:1.5;}
+  .ingredient-item.checked .ingredient-name{text-decoration:line-through;color:#aaa;}
+  .ingredient-item.checked .ingredient-amount{color:#bbb;}
+
+  /* Method steps */
+  .method-step{
+    display:flex;gap:14px;padding:12px 0;border-bottom:1px solid rgba(232,226,208,0.5);
+  }
+  .method-step:last-child{border-bottom:none;}
+  .step-num{
+    width:28px;height:28px;border-radius:50%;background:#365314;
+    color:#fff;font-size:13px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .step-text{font-size:15px;color:#333;line-height:1.7;padding-top:3px;}
+
+  /* Result */
+  .result-box{
+    background:linear-gradient(135deg,#f0f7e8,#e8f5d8);
+    border:2px solid #365314;border-radius:10px;
+    padding:20px;margin:24px 0;text-align:center;
+  }
+  .result-label{font-size:11px;letter-spacing:3px;color:#365314;text-transform:uppercase;margin-bottom:10px;}
+  .result-text{font-family:'Playfair Display',serif;font-style:italic;font-size:17px;color:#1a1a1a;line-height:1.7;}
+
+  /* Serving */
+  .serving-box{
+    background:#fffdf7;border:1px dashed #c9b870;border-radius:8px;
+    padding:16px;margin-top:16px;
+  }
+  .serving-title{font-size:12px;letter-spacing:2px;color:#8a6a00;text-transform:uppercase;margin-bottom:10px;}
+  .serving-item{font-size:14px;color:#444;line-height:1.8;padding-left:16px;position:relative;}
+  .serving-item::before{content:'✦';position:absolute;left:0;color:#c9b870;font-size:10px;top:3px;}
+
+  /* Timer button */
+  .timer-section{text-align:center;margin-top:24px;}
+  .timer-btn{
+    background:#365314;color:#fff;border:none;
+    padding:12px 28px;border-radius:30px;
+    font-family:'Playfair Display',serif;font-size:15px;
+    cursor:pointer;letter-spacing:1px;
+    box-shadow:0 4px 16px rgba(54,83,20,0.3);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .timer-display{
+    font-family:'Playfair Display',serif;font-size:26px;color:#365314;
+    margin-top:14px;min-height:36px;
+    font-style:italic;
+  }
+
+  .footer-note{
+    text-align:center;margin-top:24px;
+    font-family:'Playfair Display',serif;font-style:italic;
+    font-size:14px;color:#888;
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <img src="../../image.jpg" alt="Shivani">
+  <h1>A Recipe by Sudeepta</h1>
+</div>
+
+<div class="recipe-card">
+  <div class="recipe-title">Recipe for Shivani</div>
+  <div class="recipe-meta">
+    <div class="meta-item"><strong>Makes</strong>1 Sudeepta's Entire Heart</div>
+    <div class="meta-item"><strong>Prep time</strong>A lifetime</div>
+    <div class="meta-item"><strong>Serves</strong>One very lucky Sudeepta</div>
+    <div class="meta-item"><strong>Difficulty</strong>Irreplaceable</div>
+  </div>
+
+  <div class="section-title">Ingredients</div>
+  <div id="ingredientsList">
+    <!-- Built by JS -->
+  </div>
+
+  <div class="section-title">Method</div>
+  <div id="methodList">
+    <!-- Built by JS -->
+  </div>
+
+  <div class="result-box">
+    <div class="result-label">✦ The Result ✦</div>
+    <div class="result-text">
+      An irreplaceable person.<br>
+      No substitutions. No alternatives.<br>
+      No other recipe exists — and none is needed.
+    </div>
+  </div>
+
+  <div class="serving-box">
+    <div class="serving-title">Serving Suggestion</div>
+    <div class="serving-item">Best served with undivided attention and genuine presence</div>
+    <div class="serving-item">Pairs well with: good coffee, quiet evenings, honest conversation</div>
+    <div class="serving-item">Do not rush. She is worth every unhurried moment</div>
+    <div class="serving-item">Store: in your heart, permanently, under "irreplaceable"</div>
+    <div class="serving-item">Shelf life: ∞ — this one only improves with time</div>
+  </div>
+
+  <div class="timer-section">
+    <button class="timer-btn" id="timerBtn" onclick="startCounter()">How many hearts served?</button>
+    <div class="timer-display" id="timerDisplay"></div>
+  </div>
+
+  <div class="footer-note">
+    ✦ No recipe note can capture what she is. This is merely an attempt. ✦
+  </div>
+</div>
+
+<script>
+const ingredients = [
+  { amount: '2 cups', name: 'Her laugh (freshly measured, unfiltered)' },
+  { amount: '∞ tbsp', name: 'Kindness — do not reduce under any circumstances' },
+  { amount: '1 whole', name: 'Perfectly imperfect smile' },
+  { amount: 'A generous pinch', name: 'Patience — she gives this to me freely' },
+  { amount: 'Entire amount', name: 'Her eyes — use all of it, there is no excess' },
+  { amount: '3 heaped cups', name: 'Intelligence, quiet and precise' },
+  { amount: 'To taste', name: 'Warmth — you will use more than expected' },
+  { amount: '1 measure', name: 'Her voice — the morning version and the laughing version' },
+  { amount: 'Unmeasured', name: 'Courage — the kind that wears grace, not armour' },
+  { amount: 'Love, to taste', name: 'You will use all of it. Every last drop.' },
+];
+
+const method = [
+  'Begin with her laugh. Let it fill the room. Do not stop it — let it run entirely.',
+  'Add her kindness slowly, folding it in with patience. This cannot be rushed.',
+  'Introduce her presence. Notice how everything shifts. This is not a variable — it is the recipe.',
+  'Combine her voice and her eyes. The result will be overwhelming. This is expected. Continue.',
+  'Allow everything to settle into something that cannot be named but only known.',
+  'Wait. Then, one ordinary day, realise: this is it. This is the one. Say nothing yet. Just know.',
+];
+
+const list = document.getElementById('ingredientsList');
+ingredients.forEach(ing => {
+  const div = document.createElement('div');
+  div.className = 'ingredient-item';
+  div.innerHTML = `
+    <div class="ingredient-checkbox"></div>
+    <div class="ingredient-amount">${ing.amount}</div>
+    <div class="ingredient-name">${ing.name}</div>`;
+  div.onclick = function() { this.classList.toggle('checked'); };
+  list.appendChild(div);
+});
+
+const methodList = document.getElementById('methodList');
+method.forEach((step, i) => {
+  const div = document.createElement('div');
+  div.className = 'method-step';
+  div.innerHTML = `<div class="step-num">${i+1}</div><div class="step-text">${step}</div>`;
+  methodList.appendChild(div);
+});
+
+let counting = false;
+let heartCount = 0;
+let counterInterval = null;
+
+function startCounter() {
+  if(counting) return;
+  counting = true;
+  document.getElementById('timerBtn').textContent = 'Counting...';
+  const display = document.getElementById('timerDisplay');
+  counterInterval = setInterval(() => {
+    heartCount++;
+    display.textContent = '♡'.repeat(Math.min(heartCount % 8 + 1, 7)) + ' ' + heartCount.toLocaleString() + ' hearts served';
+    if(heartCount >= 1000) {
+      clearInterval(counterInterval);
+      display.textContent = '∞ hearts served — and counting.';
+      document.getElementById('timerBtn').style.display = 'none';
+    }
+  }, 20);
+}
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

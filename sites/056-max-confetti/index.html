@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Maximum Confetti — Shivani</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Montserrat:wght@300;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  width:100vw;height:100vh;
+  background:#1a0030;
+  overflow:hidden;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+#confettiCanvas{
+  position:fixed;
+  top:0;left:0;
+  width:100%;height:100%;
+  z-index:1;
+  pointer-events:none;
+}
+
+.center-content{
+  position:relative;
+  z-index:5;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:20px;
+  pointer-events:none;
+}
+
+.portrait-frame{
+  position:relative;
+  width:min(220px,56vw);
+  height:min(300px,75vw);
+  opacity:0;
+  transition:opacity 1.2s;
+}
+
+.portrait-frame.show{opacity:1;}
+
+.portrait-frame img{
+  width:100%;height:100%;
+  object-fit:cover;
+  object-position:center top;
+  display:block;
+  border-radius:16px;
+  border:3px solid rgba(255,255,255,0.3);
+}
+
+.portrait-glow{
+  position:absolute;
+  inset:-8px;
+  border-radius:20px;
+  box-shadow:
+    0 0 20px rgba(255,105,180,0.5),
+    0 0 40px rgba(200,50,255,0.3),
+    0 0 60px rgba(255,105,180,0.2);
+  pointer-events:none;
+  animation:glowPulse 2.5s ease-in-out infinite;
+}
+
+@keyframes glowPulse{
+  0%,100%{box-shadow:0 0 20px rgba(255,105,180,0.5),0 0 40px rgba(200,50,255,0.3);}
+  50%{box-shadow:0 0 30px rgba(255,105,180,0.8),0 0 60px rgba(200,50,255,0.5),0 0 80px rgba(255,215,0,0.2);}
+}
+
+.message{
+  font-family:'Playfair Display',serif;
+  color:#fff;
+  font-size:clamp(0.85rem,3.8vw,1.2rem);
+  text-align:center;
+  line-height:1.5;
+  max-width:280px;
+  opacity:0;
+  transition:opacity 1s;
+  padding:0 20px;
+  text-shadow:0 0 20px rgba(255,100,180,0.5);
+}
+
+.message.show{opacity:1;}
+
+.tap-hint{
+  font-family:'Montserrat',sans-serif;
+  font-size:0.65rem;
+  letter-spacing:3px;
+  color:rgba(255,255,255,0.4);
+  text-transform:uppercase;
+  opacity:0;
+  transition:opacity 1s;
+}
+
+.tap-hint.show{opacity:1;}
+
+#tapArea{
+  position:fixed;
+  inset:0;
+  z-index:10;
+  cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<canvas id="confettiCanvas"></canvas>
+
+<div class="center-content">
+  <div class="portrait-frame" id="portraitFrame">
+    <img src="../../image.jpg" alt="Shivani">
+    <div class="portrait-glow"></div>
+  </div>
+  <div class="message" id="mainMsg">
+    I've been waiting to celebrate you.
+  </div>
+  <div class="message" id="subMsg" style="font-size:clamp(0.75rem,3.2vw,1rem);font-family:'Montserrat',sans-serif;font-weight:300;color:rgba(255,200,230,0.8);transition-delay:0.4s;">
+    Every day with you is worth celebrating.
+  </div>
+  <div class="tap-hint" id="tapHint">TAP FOR MORE CONFETTI</div>
+</div>
+
+<div id="tapArea"></div>
+
+<script>
+const canvas = document.getElementById('confettiCanvas');
+const ctx = canvas.getContext('2d');
+let W, H;
+
+function resize(){
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const COLORS = [
+  '#ff2d78','#ffd700','#c724ff','#00e5c8','#ff6b35',
+  '#ff006e','#39ff14','#ff8c00','#00bfff','#ff69b4',
+  '#ffffff','#a8ff3e'
+];
+
+const SYMBOLS = ['rect','rect','rect','heart','heart','star'];
+
+class Particle{
+  constructor(x, y, burst){
+    this.x = x;
+    this.y = y;
+    this.color = COLORS[Math.floor(Math.random()*COLORS.length)];
+    this.type = SYMBOLS[Math.floor(Math.random()*SYMBOLS.length)];
+    const isHeart = this.type === 'heart';
+    const isStar = this.type === 'star';
+    this.size = isHeart ? (Math.random()>0.7?18:10) : (isStar?10:5+Math.random()*8);
+    this.h = isHeart?this.size:3+Math.random()*5;
+    const angle = burst ? (Math.random()*Math.PI*2) : (Math.random()*Math.PI*0.6 + Math.PI*0.2);
+    const speed = burst ? (3+Math.random()*10) : (4+Math.random()*8);
+    this.vx = Math.cos(angle)*speed * (burst?1:1);
+    this.vy = burst ? Math.sin(angle)*speed : -(3+Math.random()*8);
+    this.gravity = 0.18+Math.random()*0.12;
+    this.rot = Math.random()*Math.PI*2;
+    this.rotV = (Math.random()-0.5)*0.25;
+    this.alpha = 1;
+    this.drag = 0.98;
+    this.wobble = Math.random()*Math.PI*2;
+    this.wobbleSpeed = 0.1+Math.random()*0.1;
+    this.done = false;
+  }
+
+  update(){
+    this.wobble += this.wobbleSpeed;
+    this.vx *= this.drag;
+    this.vy += this.gravity;
+    this.x += this.vx + Math.sin(this.wobble)*0.5;
+    this.y += this.vy;
+    this.rot += this.rotV;
+    if(this.y > H+30) this.done = true;
+    if(this.x < -50 || this.x > W+50) this.done = true;
+  }
+
+  draw(ctx){
+    ctx.save();
+    ctx.globalAlpha = this.alpha;
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.rot);
+    ctx.fillStyle = this.color;
+
+    if(this.type === 'rect'){
+      ctx.fillRect(-this.size/2, -this.h/2, this.size, this.h);
+    } else if(this.type === 'heart'){
+      const s = this.size*0.5;
+      ctx.beginPath();
+      ctx.moveTo(0, s*0.3);
+      ctx.bezierCurveTo(-s*2,-s*1.2,-s*2,s*0.6,0,s*1.5);
+      ctx.bezierCurveTo(s*2,s*0.6,s*2,-s*1.2,0,s*0.3);
+      ctx.fill();
+    } else if(this.type === 'star'){
+      const r = this.size;
+      ctx.beginPath();
+      for(let i=0;i<5;i++){
+        const a = (i*4*Math.PI/5)-Math.PI/2;
+        const ai = a+Math.PI/5;
+        if(i===0) ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r);
+        else ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);
+        ctx.lineTo(Math.cos(ai)*r*0.4,Math.sin(ai)*r*0.4);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+let particles = [];
+let firstSettled = false;
+let settleTimer = null;
+
+function launchFromPoint(x, y, count, burst){
+  for(let i=0;i<count;i++){
+    particles.push(new Particle(x, y, burst));
+  }
+}
+
+function initialExplosion(){
+  // Multiple launch points across the top
+  const points = [
+    [W*0.15, H*0.1],[W*0.35, H*0.05],[W*0.5, H*0.15],
+    [W*0.65, H*0.05],[W*0.85, H*0.1],[W*0.5, -10],
+    [W*0.2, -10],[W*0.8, -10]
+  ];
+  points.forEach(([px,py])=>{
+    launchFromPoint(px, py, 25, false);
+  });
+}
+
+function loop(){
+  ctx.clearRect(0,0,W,H);
+  particles = particles.filter(p=>{ p.update(); p.draw(ctx); return !p.done; });
+
+  if(!firstSettled && particles.length < 5){
+    firstSettled = true;
+    showPortrait();
+  }
+
+  requestAnimationFrame(loop);
+}
+
+function showPortrait(){
+  document.getElementById('portraitFrame').classList.add('show');
+  setTimeout(()=>{ document.getElementById('mainMsg').classList.add('show'); },800);
+  setTimeout(()=>{ document.getElementById('subMsg').classList.add('show'); },1400);
+  setTimeout(()=>{ document.getElementById('tapHint').classList.add('show'); },2500);
+}
+
+const tapArea = document.getElementById('tapArea');
+
+function handleTap(x,y){
+  launchFromPoint(x, y, 40, true);
+}
+
+tapArea.addEventListener('click', e=> handleTap(e.clientX, e.clientY));
+tapArea.addEventListener('touchend', e=>{
+  e.preventDefault();
+  const t = e.changedTouches[0];
+  handleTap(t.clientX, t.clientY);
+},{passive:false});
+
+// Start
+initialExplosion();
+loop();
+// Portrait shown after a short delay if confetti doesn't settle fast enough
+setTimeout(()=>{
+  if(!firstSettled){
+    firstSettled = true;
+    showPortrait();
+  }
+},4000);
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

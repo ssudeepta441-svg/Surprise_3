@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Pop Art — Shivani</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  background:#fff;
+  overflow-y:auto;
+  overflow-x:hidden;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  font-family:'Bangers',cursive;
+}
+
+/* Ben-day dots background */
+.dots-bg{
+  position:fixed;
+  inset:0;
+  background-image:radial-gradient(circle, #ffcc00 1.5px, transparent 1.5px);
+  background-size:12px 12px;
+  opacity:0.3;
+  z-index:0;
+  pointer-events:none;
+}
+
+/* Panels */
+.panels{
+  position:relative;
+  z-index:1;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  grid-template-rows:auto auto auto auto;
+  gap:4px;
+  padding:4px;
+  min-height:100vh;
+}
+
+.panel{
+  border:3px solid #000;
+  background:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  overflow:hidden;
+  opacity:0;
+  transform:scale(0.8);
+  transition:opacity 0.3s, transform 0.3s;
+}
+
+.panel.show{
+  opacity:1;
+  transform:scale(1);
+}
+
+/* Panel 1 — red dots + WOW */
+.p1{
+  background:#ff0000;
+  background-image:radial-gradient(circle,#cc0000 2px,transparent 2px);
+  background-size:14px 14px;
+  min-height:100px;
+  padding:16px;
+}
+
+.wow-text{
+  font-family:'Bangers',cursive;
+  font-size:clamp(3rem,16vw,6rem);
+  color:#fff;
+  -webkit-text-stroke:3px #000;
+  letter-spacing:4px;
+  text-align:center;
+  line-height:1;
+}
+
+/* Panel 2 — yellow + portrait */
+.p2{
+  background:#ffff00;
+  min-height:160px;
+  position:relative;
+}
+
+.p2-portrait{
+  width:100%;
+  height:100%;
+  min-height:180px;
+  object-fit:cover;
+  object-position:center top;
+  display:block;
+  filter:contrast(2) saturate(0) brightness(0.85);
+}
+
+.dot-overlay{
+  position:absolute;
+  inset:0;
+  background-image:radial-gradient(circle,rgba(255,0,0,0.55) 2px,transparent 2px);
+  background-size:8px 8px;
+  mix-blend-mode:multiply;
+}
+
+.color-overlay{
+  position:absolute;
+  inset:0;
+  background:rgba(255,210,0,0.35);
+  mix-blend-mode:color;
+}
+
+/* Panel 3 — blue speech bubble */
+.p3{
+  background:#0000ff;
+  background-image:radial-gradient(circle,#0000aa 2px,transparent 2px);
+  background-size:12px 12px;
+  min-height:100px;
+  padding:14px;
+}
+
+.speech-bubble{
+  background:#fff;
+  border:3px solid #000;
+  border-radius:12px;
+  padding:10px 14px;
+  position:relative;
+  font-family:'Bangers',cursive;
+  font-size:clamp(0.9rem,5vw,1.5rem);
+  letter-spacing:1px;
+  line-height:1.3;
+  text-align:center;
+}
+
+.speech-bubble::after{
+  content:'';
+  position:absolute;
+  bottom:-16px;
+  left:20px;
+  width:0;height:0;
+  border-left:10px solid transparent;
+  border-right:6px solid transparent;
+  border-top:16px solid #000;
+}
+
+.speech-bubble::before{
+  content:'';
+  position:absolute;
+  bottom:-12px;
+  left:22px;
+  width:0;height:0;
+  border-left:8px solid transparent;
+  border-right:4px solid transparent;
+  border-top:13px solid #fff;
+  z-index:1;
+}
+
+/* Panel 4 — white + text */
+.p4{
+  background:#fff;
+  min-height:100px;
+  padding:14px;
+  flex-direction:column;
+  gap:8px;
+  border:3px solid #000;
+}
+
+.pop-text{
+  font-family:'Bangers',cursive;
+  font-size:clamp(0.9rem,4.5vw,1.4rem);
+  letter-spacing:2px;
+  text-align:center;
+  line-height:1.4;
+}
+
+/* Panel 5 full width — portrait with halftone */
+.p5{
+  grid-column:1/-1;
+  min-height:240px;
+  background:#ff0000;
+  position:relative;
+}
+
+.p5-portrait{
+  width:100%;
+  height:260px;
+  object-fit:cover;
+  object-position:center top;
+  display:block;
+}
+
+.p5-dots{
+  position:absolute;
+  inset:0;
+  background-image:radial-gradient(circle,rgba(0,0,255,0.4) 2px,transparent 2px);
+  background-size:10px 10px;
+  mix-blend-mode:multiply;
+}
+
+.p5-caption{
+  position:absolute;
+  bottom:0;left:0;right:0;
+  background:rgba(255,255,0,0.9);
+  border-top:3px solid #000;
+  padding:8px 12px;
+  text-align:center;
+}
+
+.p5-caption .big{
+  font-family:'Bangers',cursive;
+  font-size:clamp(1rem,5vw,1.8rem);
+  letter-spacing:2px;
+  -webkit-text-stroke:1px #000;
+}
+
+/* Panels 6,7 */
+.p6{
+  background:#ffff00;
+  min-height:100px;
+  padding:14px;
+  flex-direction:column;
+  gap:6px;
+}
+
+.p7{
+  background:#0000ff;
+  min-height:100px;
+  padding:14px;
+}
+
+/* KAPOW panel */
+.p8{
+  grid-column:1/-1;
+  background:#ff0000;
+  min-height:160px;
+  position:relative;
+  overflow:visible;
+}
+
+.kapow{
+  position:relative;
+  display:inline-block;
+}
+
+.kapow-star{
+  position:absolute;
+  inset:-30px;
+  background:#ffff00;
+  clip-path:polygon(
+    50% 0%,58% 35%,93% 15%,71% 45%,100% 50%,
+    71% 55%,93% 85%,58% 65%,50% 100%,
+    42% 65%,7% 85%,29% 55%,0% 50%,
+    29% 45%,7% 15%,42% 35%
+  );
+  z-index:-1;
+  animation:kapowStar 1s ease-out;
+}
+
+@keyframes kapowStar{
+  0%{transform:scale(0);opacity:0;}
+  60%{transform:scale(1.3);}
+  100%{transform:scale(1);opacity:1;}
+}
+
+.kapow-text{
+  font-family:'Bangers',cursive;
+  font-size:clamp(3rem,18vw,7rem);
+  color:#ff0000;
+  -webkit-text-stroke:3px #000;
+  letter-spacing:4px;
+  animation:kapowBounce 0.6s cubic-bezier(0.175,0.885,0.32,1.275);
+  position:relative;
+  z-index:1;
+}
+
+@keyframes kapowBounce{
+  0%{transform:scale(0);}
+  70%{transform:scale(1.25);}
+  100%{transform:scale(1);}
+}
+
+.emoji-blast{
+  font-size:clamp(2rem,10vw,4rem);
+  animation:kapowBounce 0.6s 0.1s cubic-bezier(0.175,0.885,0.32,1.275) both;
+}
+
+.tap-btn{
+  position:fixed;
+  bottom:20px;right:20px;
+  background:#ff0000;
+  color:#fff;
+  border:3px solid #000;
+  font-family:'Bangers',cursive;
+  font-size:1rem;
+  letter-spacing:2px;
+  padding:10px 18px;
+  border-radius:4px;
+  cursor:pointer;
+  z-index:100;
+  box-shadow:3px 3px 0 #000;
+  -webkit-tap-highlight-color:transparent;
+}
+</style>
+</head>
+<body>
+
+<div class="dots-bg"></div>
+
+<div class="panels" id="panels">
+  <!-- Panel 1: WOW -->
+  <div class="panel p1" id="pn1">
+    <div class="wow-text">WOW!</div>
+  </div>
+
+  <!-- Panel 2: Portrait -->
+  <div class="panel p2" id="pn2">
+    <img class="p2-portrait" src="../../image.jpg" alt="Shivani">
+    <div class="dot-overlay"></div>
+    <div class="color-overlay"></div>
+  </div>
+
+  <!-- Panel 3: Speech bubble -->
+  <div class="panel p3" id="pn3">
+    <div class="speech-bubble">SHE'S<br>INCREDIBLE!</div>
+  </div>
+
+  <!-- Panel 4: Text -->
+  <div class="panel p4" id="pn4">
+    <div class="pop-text">SUDEEPTA</div>
+    <div class="pop-text" style="color:#ff0000;font-size:clamp(1.2rem,6vw,2rem);">IS SO<br>IN LOVE!</div>
+  </div>
+
+  <!-- Panel 5: Full portrait -->
+  <div class="panel p5" id="pn5">
+    <img class="p5-portrait" src="../../image.jpg" alt="Shivani">
+    <div class="p5-dots"></div>
+    <div class="p5-caption">
+      <div class="big">AND SHE'S ALL HIS!</div>
+    </div>
+  </div>
+
+  <!-- Panel 6 -->
+  <div class="panel p6" id="pn6">
+    <div class="speech-bubble" style="font-size:clamp(0.8rem,4vw,1.2rem);font-family:'Bangers',cursive;letter-spacing:1px;">
+      MY<br>HEART!
+    </div>
+  </div>
+
+  <!-- Panel 7 -->
+  <div class="panel p7" id="pn7">
+    <div class="pop-text" style="color:#ffff00;font-size:clamp(1rem,5vw,1.7rem);-webkit-text-stroke:1px #000;">
+      SHIVANI = ♥
+    </div>
+  </div>
+
+  <!-- Panel 8: KAPOW -->
+  <div class="panel p8" id="pn8">
+    <div class="kapow" id="kapow">
+      <div class="kapow-star"></div>
+      <div class="kapow-text">KAPOW!</div>
+    </div>
+    <div class="emoji-blast">💥</div>
+  </div>
+</div>
+
+<button class="tap-btn" id="tapBtn">NEXT PANEL!</button>
+
+<script>
+const panelIds = ['pn1','pn2','pn3','pn4','pn5','pn6','pn7','pn8'];
+let shown = 0;
+
+function showNext(){
+  if(shown < panelIds.length){
+    document.getElementById(panelIds[shown]).classList.add('show');
+    shown++;
+    if(shown>=panelIds.length){
+      document.getElementById('tapBtn').textContent='💥 AGAIN!';
+    }
+  } else {
+    // Reset
+    panelIds.forEach(id=> document.getElementById(id).classList.remove('show'));
+    shown=0;
+    setTimeout(showNext,200);
+  }
+}
+
+// Auto-show first 2 panels on load
+setTimeout(()=>showNext(),300);
+setTimeout(()=>showNext(),800);
+
+document.getElementById('tapBtn').addEventListener('click', showNext);
+document.getElementById('tapBtn').addEventListener('touchend', e=>{e.preventDefault();showNext();},{passive:false});
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

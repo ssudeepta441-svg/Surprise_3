@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>For Shivani — Sunflower</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: pan-y;
+    font-family: 'Lato', sans-serif;
+  }
+
+  /* SKY */
+  .sky {
+    position: relative;
+    width: 100%;
+    height: 100svh;
+    overflow: hidden;
+    background: #0f172a;
+    animation: skyGrow 4s ease forwards;
+  }
+  @keyframes skyGrow {
+    0% { background: #0f172a; }
+    40% { background: #1e3a5f; }
+    70% { background: #7ab0d4; }
+    100% { background: #bfdbfe; }
+  }
+
+  /* Light rays behind sun */
+  .light-rays {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%) translateY(calc(var(--sun-offset, 200px)));
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: conic-gradient(
+      rgba(253,230,138,0.5) 0deg, transparent 15deg,
+      rgba(253,230,138,0.3) 30deg, transparent 45deg,
+      rgba(253,230,138,0.5) 60deg, transparent 75deg,
+      rgba(253,230,138,0.3) 90deg, transparent 105deg,
+      rgba(253,230,138,0.5) 120deg, transparent 135deg,
+      rgba(253,230,138,0.3) 150deg, transparent 165deg,
+      rgba(253,230,138,0.5) 180deg, transparent 195deg,
+      rgba(253,230,138,0.3) 210deg, transparent 225deg,
+      rgba(253,230,138,0.5) 240deg, transparent 255deg,
+      rgba(253,230,138,0.3) 270deg, transparent 285deg,
+      rgba(253,230,138,0.5) 300deg, transparent 315deg,
+      rgba(253,230,138,0.3) 330deg, transparent 345deg
+    );
+    animation: raysRotate 20s linear infinite, sunRise 3.5s 0.5s ease forwards;
+    opacity: 0;
+    z-index: 1;
+  }
+  @keyframes raysRotate { to { transform: translate(-50%, -50%) translateY(var(--sun-offset-final, 0px)) rotate(360deg); } }
+  @keyframes sunRise {
+    0% { opacity: 0; transform: translate(-50%, -50%) translateY(220px); }
+    100% { opacity: 0.7; transform: translate(-50%, -50%) translateY(-10px); }
+  }
+
+  /* SUN = portrait */
+  .sun-circle {
+    position: absolute;
+    top: 40%; left: 50%;
+    transform: translate(-50%, 250px);
+    width: min(200px, 55vw);
+    height: min(200px, 55vw);
+    border-radius: 50%;
+    overflow: hidden;
+    z-index: 4;
+    box-shadow:
+      0 0 0 8px rgba(253,230,138,0.5),
+      0 0 0 20px rgba(253,230,138,0.25),
+      0 0 60px rgba(245,158,11,0.6),
+      0 0 120px rgba(245,158,11,0.3);
+    animation: sunCircleRise 3.5s 0.5s cubic-bezier(0.22,1,0.36,1) forwards;
+    cursor: pointer;
+    transition: box-shadow 0.3s;
+  }
+  .sun-circle:active {
+    box-shadow:
+      0 0 0 12px rgba(253,230,138,0.7),
+      0 0 0 30px rgba(253,230,138,0.35),
+      0 0 80px rgba(245,158,11,0.8);
+  }
+  @keyframes sunCircleRise {
+    0% { transform: translate(-50%, 250px); opacity: 0; }
+    30% { opacity: 1; }
+    100% { transform: translate(-50%, -50%); opacity: 1; }
+  }
+  .sun-img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+  .sun-pulse {
+    position: absolute; inset: -10px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(253,230,138,0.4) 0%, transparent 70%);
+    animation: pulseSun 2.5s ease-in-out infinite;
+  }
+  @keyframes pulseSun { 0%,100%{transform:scale(1);opacity:0.8} 50%{transform:scale(1.1);opacity:0.4} }
+
+  /* FIELD */
+  .field {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 42%;
+    z-index: 3;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 0;
+    padding-bottom: 0;
+    background: linear-gradient(to bottom, transparent, #1a5c00 40%);
+    overflow: hidden;
+  }
+
+  /* CSS Sunflower */
+  .flower {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform-origin: bottom center;
+    transform: scaleY(0);
+    position: relative;
+    animation: flowerGrow 0.8s ease forwards;
+  }
+  @keyframes flowerGrow { to { transform: scaleY(1); } }
+  .flower-bob {
+    animation: flowerBob 3s ease-in-out infinite;
+  }
+  @keyframes flowerBob { 0%,100%{transform:rotate(-2deg)} 50%{transform:rotate(2deg)} }
+
+  .petal-ring {
+    position: relative;
+    width: 40px; height: 40px;
+    flex-shrink: 0;
+  }
+  .petal {
+    position: absolute;
+    width: 10px; height: 22px;
+    background: #f59e0b;
+    border-radius: 50% 50% 30% 30%;
+    left: 50%; top: 50%;
+    transform-origin: bottom center;
+  }
+  .flower-center {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #78350f 30%, #92400e 100%);
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+    box-shadow: inset 0 1px 4px rgba(0,0,0,0.4);
+  }
+  .stem {
+    width: 4px;
+    background: #16a34a;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .leaf {
+    width: 18px; height: 10px;
+    background: #15803d;
+    border-radius: 50% 50% 50% 0;
+    position: absolute;
+    top: 12px;
+  }
+
+  /* MESSAGES */
+  .messages-section {
+    background: linear-gradient(180deg, #bfdbfe 0%, #fef9c3 60%, #fde68a 100%);
+    padding: 60px 24px 80px;
+    position: relative;
+    z-index: 5;
+  }
+  .sun-quote {
+    text-align: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-style: italic;
+    color: #78350f;
+    margin-bottom: 48px;
+    padding: 0 12px;
+    line-height: 1.6;
+  }
+  .sun-quote span {
+    display: block;
+    font-size: 14px;
+    letter-spacing: 0.25em;
+    font-style: normal;
+    font-family: 'Lato', sans-serif;
+    color: #ca8a04;
+    margin-top: 10px;
+    font-weight: 300;
+  }
+  .msg-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 440px;
+    margin: 0 auto;
+  }
+  .msg-item {
+    background: rgba(255,255,255,0.7);
+    border: 1px solid rgba(245,158,11,0.3);
+    border-radius: 12px;
+    padding: 22px 20px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .msg-icon { font-size: 24px; flex-shrink: 0; }
+  .msg-text { font-size: 15px; color: #3d1a00; line-height: 1.7; }
+
+  .finale {
+    background: #f59e0b;
+    padding: 60px 28px 80px;
+    text-align: center;
+  }
+  .finale-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-style: italic;
+    color: #fff;
+    line-height: 1.7;
+    text-shadow: 0 2px 10px rgba(120,53,15,0.3);
+  }
+  .finale-sub {
+    margin-top: 16px;
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    color: rgba(255,255,255,0.75);
+  }
+
+  /* Message reveal from sun tap */
+  #sun-reveal {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(245,158,11,0.95);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s;
+    padding: 28px;
+  }
+  #sun-reveal.show { opacity: 1; pointer-events: auto; }
+  .reveal-inner { text-align: center; color: #fff; }
+  .reveal-title { font-size: 48px; margin-bottom: 16px; }
+  .reveal-msg { font-family: 'Playfair Display', serif; font-size: 22px; font-style: italic; line-height: 1.7; margin-bottom: 24px; }
+  .reveal-close { font-size: 12px; letter-spacing: 0.3em; opacity: 0.7; margin-top: 30px; }
+</style>
+</head>
+<body>
+
+<section class="sky" id="sky">
+  <div class="light-rays"></div>
+
+  <!-- Sunflower Field -->
+  <div class="field" id="field"></div>
+
+  <!-- Sun = Portrait -->
+  <div class="sun-circle" onclick="revealSun()">
+    <div class="sun-pulse"></div>
+    <img class="sun-img" src="../../image.jpg" alt="Shivani">
+  </div>
+</section>
+
+<!-- MESSAGES -->
+<section class="messages-section">
+  <div class="sun-quote">
+    "You are my sunshine —<br>and I mean that literally."
+    <span>— tap the sun above to see why</span>
+  </div>
+  <div class="msg-grid">
+    <div class="msg-item">
+      <span class="msg-icon">🌻</span>
+      <div class="msg-text">Like the sunflower, I turn toward you — naturally, completely, without thinking. You are the light I orient myself to.</div>
+    </div>
+    <div class="msg-item">
+      <span class="msg-icon">☀️</span>
+      <div class="msg-text">You rise every morning and the whole world looks different. Warmer. Brighter. More worth being in.</div>
+    </div>
+    <div class="msg-item">
+      <span class="msg-icon">🌱</span>
+      <div class="msg-text">You make things grow. Not just flowers — you make me grow. Into someone better, softer, more alive.</div>
+    </div>
+    <div class="msg-item">
+      <span class="msg-icon">💛</span>
+      <div class="msg-text">Golden hour is my favorite time of day. But honestly, any hour with you is golden.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FINALE -->
+<section class="finale">
+  <div class="finale-text">
+    In a field of a million flowers,<br>
+    I would still find you —<br>
+    the one that faces the sun.
+  </div>
+  <div class="finale-sub">for Shivani, my sunshine — Sudeepta</div>
+</section>
+
+<!-- SUN REVEAL OVERLAY -->
+<div id="sun-reveal" onclick="closeSunReveal()">
+  <div class="reveal-inner">
+    <div class="reveal-title">🌻</div>
+    <div class="reveal-msg">Because every morning you wake up, the world gets a little brighter. Every room you walk into is suddenly full of light. You are warmth itself. You are golden. You are my favorite thing about being alive.</div>
+    <div class="reveal-close">tap anywhere to close</div>
+  </div>
+</div>
+
+<script>
+// Build flower field
+const field = document.getElementById('field');
+const FLOWERS = [
+  {h:110, delay:0.5, bob:0},
+  {h:90, delay:1.0, bob:0.5},
+  {h:130, delay:0.2, bob:1},
+  {h:100, delay:0.8, bob:1.5},
+  {h:120, delay:1.4, bob:0.2},
+  {h:85, delay:0.3, bob:0.8},
+  {h:115, delay:1.1, bob:1.2},
+  {h:95, delay:0.6, bob:0.4},
+];
+
+FLOWERS.forEach((f, i) => {
+  const wrap = document.createElement('div');
+  wrap.style.display = 'flex';
+  wrap.style.flexDirection = 'column';
+  wrap.style.alignItems = 'center';
+  wrap.style.flexShrink = '0';
+  wrap.style.width = '40px';
+
+  const flower = document.createElement('div');
+  flower.className = 'flower flower-bob';
+  flower.style.animationDelay = f.delay + 's, ' + f.bob + 's';
+  flower.style.animationDuration = '0.8s, 3s';
+
+  // Petal ring
+  const ring = document.createElement('div');
+  ring.className = 'petal-ring';
+  const N_PETALS = 8;
+  for (let p = 0; p < N_PETALS; p++) {
+    const petal = document.createElement('div');
+    petal.className = 'petal';
+    const angle = (p / N_PETALS) * 360;
+    petal.style.transform = `translate(-50%, -100%) rotate(${angle}deg)`;
+    ring.appendChild(petal);
+  }
+  const center = document.createElement('div');
+  center.className = 'flower-center';
+  ring.appendChild(center);
+  flower.appendChild(ring);
+
+  const stem = document.createElement('div');
+  stem.className = 'stem';
+  stem.style.height = f.h + 'px';
+  stem.style.position = 'relative';
+  const leaf = document.createElement('div');
+  leaf.className = 'leaf';
+  leaf.style.left = i % 2 === 0 ? '-14px' : '4px';
+  leaf.style.transform = i % 2 === 0 ? 'none' : 'scaleX(-1)';
+  stem.appendChild(leaf);
+  flower.appendChild(stem);
+
+  wrap.appendChild(flower);
+  field.appendChild(wrap);
+});
+
+function revealSun() {
+  document.getElementById('sun-reveal').classList.add('show');
+}
+function closeSunReveal() {
+  document.getElementById('sun-reveal').classList.remove('show');
+}
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

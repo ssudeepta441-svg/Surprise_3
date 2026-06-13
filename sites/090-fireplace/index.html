@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>By the Fire</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Dancing+Script:wght@600;700&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#0a0504;overflow:hidden;width:100vw;height:100vh;touch-action:manipulation;font-family:'Playfair Display',serif}
+
+.room{position:relative;width:100%;height:100vh;overflow:hidden}
+
+/* WALLS */
+.wall-back{position:absolute;inset:0;background:linear-gradient(180deg,#0f0705 0%,#150a06 50%,#0a0504 100%)}
+.wall-texture{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(80,40,10,0.03) 0px,rgba(80,40,10,0.03) 1px,transparent 1px,transparent 30px),repeating-linear-gradient(0deg,rgba(80,40,10,0.03) 0px,rgba(80,40,10,0.03) 1px,transparent 1px,transparent 30px);pointer-events:none}
+
+/* FIREPLACE SURROUND */
+.fp-surround{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(70vw,280px)}
+.fp-mantle{width:calc(100% + 40px);height:20px;background:linear-gradient(180deg,#5a3010,#3d1e08);margin-left:-20px;border-radius:4px 4px 0 0;box-shadow:0 -2px 8px rgba(0,0,0,0.4),0 4px 0 rgba(80,40,10,0.3)}
+.fp-mantle-front{position:absolute;top:-8px;left:-30px;right:-30px;height:10px;background:linear-gradient(180deg,#6b3a18,#4a2408);border-radius:3px 3px 0 0}
+.fp-body{width:100%;height:28vh;background:linear-gradient(180deg,#1a0800,#0f0402);border:4px solid #3d1e08;border-bottom:none;position:relative;overflow:hidden}
+
+/* FIRE */
+.fire-container{position:absolute;bottom:0;left:10%;right:10%;height:85%;overflow:hidden}
+.flame-layer{position:absolute;bottom:0;border-radius:50% 50% 20% 20%;transform-origin:bottom center}
+.fl-0{width:60%;left:20%;height:80%;background:linear-gradient(0deg,#ff2d00,#ff6b35,rgba(255,200,50,0.8));animation:fl0 0.35s ease-in-out infinite alternate}
+.fl-1{width:45%;left:28%;height:95%;background:linear-gradient(0deg,#ff4500,#ff8c00,rgba(255,220,50,0.7));animation:fl1 0.28s ease-in-out infinite alternate;animation-delay:0.1s}
+.fl-2{width:35%;left:33%;height:100%;background:linear-gradient(0deg,#ff6b35,#ffd700,rgba(255,255,255,0.4));animation:fl2 0.32s ease-in-out infinite alternate;animation-delay:0.05s}
+.fl-3{width:50%;left:5%;height:65%;background:linear-gradient(0deg,#ff2d00,#ff6b00,rgba(255,150,50,0.6));animation:fl3 0.4s ease-in-out infinite alternate;animation-delay:0.15s}
+.fl-4{width:40%;right:5%;height:60%;background:linear-gradient(0deg,#cc2200,#ff4500,rgba(255,120,30,0.6));animation:fl4 0.38s ease-in-out infinite alternate;animation-delay:0.08s}
+.fl-5{width:25%;left:38%;height:100%;background:linear-gradient(0deg,#ff8c00,rgba(255,240,100,0.6),rgba(255,255,255,0.2));animation:fl0 0.25s ease-in-out infinite alternate}
+@keyframes fl0{0%{transform:scaleX(1) scaleY(1) rotate(-3deg)}100%{transform:scaleX(0.9) scaleY(1.08) rotate(3deg)}}
+@keyframes fl1{0%{transform:scaleX(1.05) scaleY(0.95) rotate(2deg)}100%{transform:scaleX(0.92) scaleY(1.1) rotate(-2deg)}}
+@keyframes fl2{0%{transform:scaleX(0.95) scaleY(1.05) rotate(-1deg)}100%{transform:scaleX(1.05) scaleY(0.98) rotate(2deg)}}
+@keyframes fl3{0%{transform:scaleX(1) scaleY(1) rotate(4deg)}100%{transform:scaleX(0.88) scaleY(1.12) rotate(-4deg)}}
+@keyframes fl4{0%{transform:scaleX(1.08) scaleY(0.9) rotate(-3deg)}100%{transform:scaleX(0.9) scaleY(1.08) rotate(4deg)}}
+
+/* FIRE GLOW */
+.fire-glow{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:200%;height:50%;background:radial-gradient(ellipse at bottom,rgba(255,107,53,0.3) 0%,rgba(255,45,0,0.15) 40%,transparent 70%);pointer-events:none}
+
+/* EMBER CANVAS */
+.ember-canvas{position:absolute;bottom:0;left:0;right:0;top:0;pointer-events:none}
+
+/* LOGS */
+.logs{position:absolute;bottom:0;left:5%;right:5%;height:20px}
+.log{position:absolute;bottom:0;height:12px;border-radius:6px;background:linear-gradient(90deg,#3d1a06,#5a2a0a)}
+.log-1{left:0;width:55%;transform:rotate(-8deg);transform-origin:left bottom}
+.log-2{right:0;width:55%;transform:rotate(8deg);transform-origin:right bottom}
+
+/* FLOOR / HEARTH */
+.hearth{position:absolute;bottom:0;left:-10%;right:-10%;height:8px;background:linear-gradient(90deg,#4a2808,#6b3a18,#4a2808);border-radius:2px}
+
+/* SIDE PANELS */
+.fp-side{position:absolute;top:0;width:8px;height:100%;background:linear-gradient(90deg,#3d1e08,#2d1205)}
+.fp-side.left{left:0}
+.fp-side.right{right:0}
+
+/* MANTLE DECORATIONS */
+.mantle-area{position:absolute;bottom:calc(28vh + 20px);left:50%;transform:translateX(-50%);width:min(90vw,360px);display:flex;justify-content:space-between;align-items:flex-end;padding:0 8px}
+
+/* PORTRAIT FRAME */
+.portrait-frame{position:relative;width:min(30vw,120px);height:min(40vw,160px);left:50%;transform:translateX(-50%);position:absolute;bottom:calc(28vh + 22px);left:50%;transform:translateX(-50%)}
+.portrait-border{width:100%;height:100%;border:5px solid #8b6a20;background:#1a0a04;border-radius:3px;overflow:hidden;position:relative;box-shadow:0 0 20px rgba(255,107,53,0.2),0 4px 15px rgba(0,0,0,0.6)}
+.portrait-border::before{content:'';position:absolute;inset:3px;border:1px solid rgba(180,130,40,0.3);z-index:1;pointer-events:none;border-radius:1px}
+.portrait-border img{width:100%;height:100%;object-fit:cover;object-position:center top}
+.frame-ornament{position:absolute;top:-8px;left:50%;transform:translateX(-50%);color:rgba(180,130,40,0.8);font-size:14px}
+
+/* SIDE PHOTOS */
+.side-photo{width:min(14vw,55px);height:min(18vw,70px);background:rgba(40,20,8,0.8);border:2px solid rgba(100,60,20,0.5);border-radius:2px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.4)}
+.side-photo img{width:100%;height:100%;object-fit:cover;object-position:center top;filter:brightness(0.7) sepia(0.3)}
+
+/* CLOCK */
+.clock{background:rgba(40,20,8,0.9);border:2px solid rgba(100,70,25,0.6);border-radius:4px;padding:4px 8px;text-align:center}
+.clock-time{color:rgba(253,230,138,0.8);font-family:'Caveat',cursive;font-size:13px;font-weight:600;display:block}
+.clock-date{color:rgba(253,230,138,0.4);font-size:9px;display:block}
+
+/* FLAME MESSAGES */
+.flame-messages{position:absolute;bottom:calc(28vh + 20px);left:0;right:0;height:40vh;pointer-events:none;overflow:hidden}
+.flame-msg{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(13px,3.5vw,17px);color:rgba(255,107,53,0);text-shadow:0 0 15px rgba(255,107,53,0.6),0 0 30px rgba(255,45,0,0.3);animation:rise-msg linear forwards}
+@keyframes rise-msg{0%{bottom:-10px;opacity:0;color:rgba(255,107,53,0)}10%{opacity:1;color:rgba(255,200,80,0.9)}60%{opacity:0.9;color:rgba(255,107,53,0.8)}100%{bottom:100%;opacity:0;color:rgba(255,107,53,0)}}
+
+/* AMBIENT ROOM GLOW */
+.room-glow{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:80%;height:40%;background:radial-gradient(ellipse at bottom,rgba(255,107,53,0.06) 0%,transparent 70%);pointer-events:none}
+
+/* FLOOR */
+.floor{position:absolute;bottom:0;left:0;right:0;height:5vh;background:linear-gradient(180deg,rgba(30,12,4,0.6),rgba(15,6,2,0.9))}
+
+/* SIDE WALLS SHADOW */
+.wall-shadow-l{position:absolute;top:0;left:0;bottom:0;width:15vw;background:linear-gradient(90deg,rgba(0,0,0,0.5),transparent);pointer-events:none}
+.wall-shadow-r{position:absolute;top:0;right:0;bottom:0;width:15vw;background:linear-gradient(270deg,rgba(0,0,0,0.5),transparent);pointer-events:none}
+</style>
+</head>
+<body>
+<div class="room">
+  <div class="wall-back"></div>
+  <div class="wall-texture"></div>
+  <div class="room-glow"></div>
+
+  <!-- PORTRAIT ABOVE MANTLE -->
+  <div class="portrait-frame">
+    <div class="portrait-border">
+      <img src="../../image.jpg" alt="Shivani">
+    </div>
+    <div class="frame-ornament">✦</div>
+  </div>
+
+  <!-- MANTLE AREA -->
+  <div class="mantle-area">
+    <div class="side-photo"><img src="../../image.jpg" alt="memory"></div>
+    <div class="clock">
+      <span class="clock-time" id="clockTime">--:--</span>
+      <span class="clock-date" id="clockDate">---</span>
+    </div>
+    <div class="side-photo" style="transform:rotate(2deg)"><img src="../../image.jpg" alt="memory"></div>
+  </div>
+
+  <!-- FIREPLACE -->
+  <div class="fp-surround">
+    <div class="fp-mantle">
+      <div class="fp-mantle-front"></div>
+    </div>
+    <div class="fp-body">
+      <div class="fp-side left"></div>
+      <div class="fp-side right"></div>
+      <div class="fire-container">
+        <div class="flame-layer fl-3"></div>
+        <div class="flame-layer fl-4"></div>
+        <div class="flame-layer fl-0"></div>
+        <div class="flame-layer fl-1"></div>
+        <div class="flame-layer fl-2"></div>
+        <div class="flame-layer fl-5"></div>
+        <div class="logs">
+          <div class="log log-1"></div>
+          <div class="log log-2"></div>
+        </div>
+        <div class="hearth"></div>
+      </div>
+      <div class="fire-glow"></div>
+      <canvas class="ember-canvas" id="emberCanvas"></canvas>
+    </div>
+  </div>
+
+  <!-- FLAME MESSAGES LAYER -->
+  <div class="flame-messages" id="flameMsgs"></div>
+
+  <!-- FLOOR -->
+  <div class="floor"></div>
+
+  <!-- WALL SHADOWS -->
+  <div class="wall-shadow-l"></div>
+  <div class="wall-shadow-r"></div>
+</div>
+
+<script>
+// CLOCK
+function updateClock(){
+  const n=new Date();
+  const h=n.getHours().toString().padStart(2,'0');
+  const m=n.getMinutes().toString().padStart(2,'0');
+  document.getElementById('clockTime').textContent=`${h}:${m}`;
+  const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('clockDate').textContent=`${days[n.getDay()]} ${n.getDate()} ${months[n.getMonth()]}`;
+}
+updateClock();setInterval(updateClock,30000);
+
+// EMBERS CANVAS
+const ec=document.getElementById('emberCanvas');
+const ectx=ec.getContext('2d');
+const fpBody=document.querySelector('.fp-body');
+ec.width=fpBody.offsetWidth||280;
+ec.height=fpBody.offsetHeight||200;
+
+const embers=[];
+function spawnEmber(){
+  embers.push({
+    x:ec.width*0.2+Math.random()*ec.width*0.6,
+    y:ec.height*0.7+Math.random()*ec.height*0.2,
+    vx:(Math.random()-0.5)*1.5,
+    vy:-(1+Math.random()*2),
+    r:1+Math.random()*2,
+    life:1,
+    decay:0.008+Math.random()*0.012,
+    hue:Math.random()*40+10,
+  });
+}
+
+function animEmbers(){
+  ectx.clearRect(0,0,ec.width,ec.height);
+  if(Math.random()<0.3)spawnEmber();
+  for(let i=embers.length-1;i>=0;i--){
+    const e=embers[i];
+    e.x+=e.vx;e.y+=e.vy;
+    e.vx*=0.99;e.vy*=0.99;
+    e.life-=e.decay;
+    if(e.life<=0){embers.splice(i,1);continue;}
+    ectx.globalAlpha=e.life*0.8;
+    ectx.fillStyle=`hsl(${e.hue},100%,60%)`;
+    ectx.beginPath();
+    ectx.arc(e.x,e.y,e.r,0,Math.PI*2);
+    ectx.fill();
+  }
+  ectx.globalAlpha=1;
+  requestAnimationFrame(animEmbers);
+}
+animEmbers();
+
+// FLAME MESSAGES
+const flameMessages=[
+  "She warms every room she walks into. She always has.",
+  "I found warmth before I found her — then she redefined it.",
+  "She is the fire and the comfort both.",
+  "Some people make the cold feel further away.",
+  "She is one of them.",
+  "I would stay by this fire forever if you were here.",
+  "The warmth is real. So is the love.",
+  "Shivani — you light up everything.",
+  "I love you more than words can hold.",
+  "Every flame here burns for you.",
+  "Quiet evenings with you — this is the dream.",
+  "You and me, by the fire, forever.",
+  "— Sudeepta ♡",
+];
+
+const msgArea=document.getElementById('flameMsgs');
+let msgIdx=0;
+
+function spawnFlameMessage(){
+  const text=flameMessages[msgIdx%flameMessages.length];
+  msgIdx++;
+  const el=document.createElement('div');
+  el.className='flame-msg';
+  el.textContent=text;
+  const left=20+Math.random()*60;
+  el.style.left=left+'%';
+  el.style.transform='translateX(-50%)';
+  const dur=5+Math.random()*4;
+  el.style.animationDuration=dur+'s';
+  msgArea.appendChild(el);
+  setTimeout(()=>el.remove(),(dur+0.5)*1000);
+}
+
+// Spawn messages
+spawnFlameMessage();
+setInterval(spawnFlameMessage,3500);
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

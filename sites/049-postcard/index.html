@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, maximum-scale=1, user-scalable=no">
+<title>Postcards for Shivani</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;600;700&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{
+  background:#e8e0d8;
+  background-image:radial-gradient(ellipse at center, #f0e8e0 0%, #d4c8bc 100%);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  touch-action:pan-y;
+  overflow:hidden;
+  font-family:'Dancing Script',cursive;
+}
+
+/* Postcard stack wrapper */
+.postcard-scene{
+  width:min(88vw,360px);
+  position:relative;
+}
+
+/* Postcard */
+.postcard{
+  width:100%;
+  aspect-ratio:1.6/1;
+  position:relative;
+  cursor:pointer;
+  user-select:none;
+}
+
+.card-inner{
+  width:100%;
+  height:100%;
+  position:relative;
+  transform-style:preserve-3d;
+  transition:transform 0.7s cubic-bezier(0.4,0,0.2,1);
+}
+.postcard.flipped .card-inner{
+  transform:rotateY(180deg);
+}
+
+/* Front and Back */
+.card-front,.card-back{
+  position:absolute;
+  inset:0;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  border-radius:6px;
+  box-shadow:0 4px 20px rgba(0,0,0,0.25), 0 2px 6px rgba(0,0,0,0.15);
+}
+
+/* Front — photo */
+.card-front{
+  overflow:hidden;
+  background:#ddd;
+}
+.card-front img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center top;
+  display:block;
+}
+.card-front-overlay{
+  position:absolute;
+  bottom:0;left:0;right:0;
+  background:linear-gradient(transparent, rgba(0,0,0,0.55));
+  padding:12px 15px 10px;
+  font-family:'Dancing Script',cursive;
+  font-size:clamp(13px,4vw,17px);
+  color:#fff;
+  text-shadow:1px 1px 3px rgba(0,0,0,0.8);
+}
+.card-location{
+  font-size:clamp(10px,3vw,12px);
+  color:#ddd;
+  letter-spacing:1px;
+  font-family:'Caveat',cursive;
+}
+
+/* Back */
+.card-back{
+  transform:rotateY(180deg);
+  background:#fff;
+  background-image:
+    radial-gradient(ellipse at top right, rgba(240,230,210,0.5), transparent 60%);
+  padding:10px 12px;
+  display:flex;
+  flex-direction:column;
+}
+
+/* Postcard back layout: dividing line */
+.back-layout{
+  display:flex;
+  gap:10px;
+  height:100%;
+}
+.back-left{
+  flex:1;
+  border-right:1px solid #ccc;
+  padding-right:10px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+.back-right{
+  width:38%;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+
+/* Stamp */
+.stamp{
+  width:min(16vw,58px);
+  height:min(12vw,44px);
+  border:2px solid #aaa;
+  background:var(--stamp-bg, #cc4444);
+  position:relative;
+  align-self:flex-end;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:clamp(14px,4vw,20px);
+}
+/* Perforated edge */
+.stamp::after{
+  content:'';
+  position:absolute;
+  inset:-5px;
+  border:2px dotted #aaa;
+  background:transparent;
+}
+
+/* Postmark */
+.postmark{
+  border:2px solid #aaa;
+  border-radius:50%;
+  width:min(14vw,52px);
+  height:min(14vw,52px);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  font-family:'Caveat',cursive;
+  font-size:clamp(7px,2vw,9px);
+  color:#888;
+  text-align:center;
+  line-height:1.3;
+  overflow:hidden;
+  position:relative;
+  transform:rotate(-15deg);
+  align-self:flex-end;
+}
+.postmark::before{
+  content:'';
+  position:absolute;
+  inset:3px;
+  border:1px solid #ccc;
+  border-radius:50%;
+}
+
+/* Address area */
+.address{
+  font-family:'Caveat',cursive;
+  font-size:clamp(10px,3vw,13px);
+  color:#555;
+  line-height:1.6;
+}
+.address-to{
+  font-size:clamp(9px,2.5vw,11px);
+  color:#aaa;
+  letter-spacing:1px;
+  margin-bottom:3px;
+}
+.address-name{
+  font-family:'Dancing Script',cursive;
+  font-size:clamp(12px,4vw,16px);
+  color:#333;
+  font-weight:600;
+}
+
+/* Message text */
+.back-message{
+  font-family:'Dancing Script',cursive;
+  font-size:clamp(10px,3.2vw,13px);
+  color:#2255aa;
+  line-height:1.7;
+  flex:1;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+}
+
+/* Navigation */
+.nav-area{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-top:14px;
+  width:min(88vw,360px);
+  justify-content:center;
+}
+.nav-btn{
+  background:#fff;
+  border:2px solid #ccc;
+  color:#555;
+  font-family:'Dancing Script',cursive;
+  font-size:clamp(13px,4vw,16px);
+  padding:8px 18px;
+  cursor:pointer;
+  border-radius:30px;
+  flex:0 0 auto;
+  box-shadow:0 2px 6px rgba(0,0,0,0.1);
+}
+.nav-btn:active{background:#f0e8e0;transform:scale(0.97);}
+.nav-btn:disabled{opacity:0.3;}
+.card-dots{
+  display:flex;
+  gap:6px;
+}
+.card-dot{
+  width:7px;height:7px;
+  border-radius:50%;
+  background:#ccc;
+}
+.card-dot.active{background:#888;}
+
+/* Flip hint */
+.flip-hint{
+  text-align:center;
+  font-family:'Caveat',cursive;
+  font-size:clamp(11px,3vw,13px);
+  color:#aaa;
+  margin-top:8px;
+  letter-spacing:1px;
+}
+
+/* Slide animation */
+@keyframes slideInRight{
+  from{transform:translateX(80px);opacity:0;}
+  to{transform:translateX(0);opacity:1;}
+}
+@keyframes slideInLeft{
+  from{transform:translateX(-80px);opacity:0;}
+  to{transform:translateX(0);opacity:1;}
+}
+.slide-in-right{animation:slideInRight 0.4s ease;}
+.slide-in-left{animation:slideInLeft 0.4s ease;}
+</style>
+</head>
+<body>
+
+<div class="postcard-scene" id="postcardScene">
+  <div class="postcard" id="postcard" onclick="flipCard()">
+    <div class="card-inner">
+      <div class="card-front">
+        <img src="../../image.jpg" alt="Shivani" id="frontImg">
+        <div class="card-front-overlay">
+          <div class="card-location" id="frontLocation">POSTCARD #1</div>
+          <div id="frontTitle">The Day We Met</div>
+        </div>
+      </div>
+      <div class="card-back">
+        <div class="back-layout">
+          <div class="back-left">
+            <div class="back-message" id="backMessage">
+              From the day we met —<br>I've been sending you<br>my heart ever since.
+            </div>
+            <div style="font-family:'Caveat',cursive;font-size:clamp(9px,2.5vw,11px);color:#aaa;margin-top:4px;">— Sudeepta</div>
+          </div>
+          <div class="back-right">
+            <div class="stamp" id="stampEl">🌸</div>
+            <div class="postmark" id="postmarkEl">
+              <div>LOVE</div>
+              <div>CITY</div>
+              <div>2024</div>
+            </div>
+            <div class="address">
+              <div class="address-to">TO:</div>
+              <div class="address-name">Shivani</div>
+              <div style="font-size:clamp(9px,2.5vw,10px);color:#aaa;">c/o My Heart</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="flip-hint" id="flipHint">Tap to read →</div>
+
+<div class="nav-area">
+  <button class="nav-btn" id="prevBtn" onclick="prevCard()" disabled>← Back</button>
+  <div class="card-dots" id="cardDots"></div>
+  <button class="nav-btn" id="nextBtn" onclick="nextCard()">Next →</button>
+</div>
+
+<script>
+const cards = [
+  {
+    location:'FIRST MEETING',
+    title:'The Day We Met',
+    stamp:'🌸',
+    stampColor:'#e07070',
+    postmarkCity:'LOVE CITY',
+    message:'From the day we met —\nI\'ve been sending you\nmy heart ever since.',
+  },
+  {
+    location:'FIRST ADVENTURE',
+    title:'Our First Adventure',
+    stamp:'✈️',
+    stampColor:'#4477cc',
+    postmarkCity:'ADVENTURE',
+    message:'From our first adventure —\nI want a thousand more.\nEvery road, with you.',
+  },
+  {
+    location:'ORDINARY TUESDAY',
+    title:'The Ordinary Days',
+    stamp:'☕',
+    stampColor:'#8b5e3c',
+    postmarkCity:'TUESDAY',
+    message:'From the quiet mornings —\nthe ordinary days with you\nare my favourite kind.',
+  },
+  {
+    location:'THAT ONE EVENING',
+    title:'When I Knew',
+    stamp:'🌅',
+    stampColor:'#dd7700',
+    postmarkCity:'GOLDEN HOUR',
+    message:'From the golden hour —\nthat evening I decided:\nthis. Always this.',
+  },
+  {
+    location:'RIGHT NOW',
+    title:'From Today',
+    stamp:'💌',
+    stampColor:'#aa3399',
+    postmarkCity:'TODAY',
+    message:'From this very moment —\nI love you. Completely.\nAnd I will keep sending.',
+  }
+];
+
+let current = 0;
+let flipped = false;
+
+function buildDots(){
+  const container = document.getElementById('cardDots');
+  container.innerHTML = '';
+  cards.forEach((_,i)=>{
+    const d = document.createElement('div');
+    d.className = 'card-dot' + (i===current?' active':'');
+    container.appendChild(d);
+  });
+}
+
+function loadCard(idx, direction){
+  current = idx;
+  const c = cards[idx];
+  flipped = false;
+  document.getElementById('postcard').classList.remove('flipped');
+
+  // Update content
+  document.getElementById('frontLocation').textContent = c.location;
+  document.getElementById('frontTitle').textContent = c.title;
+  document.getElementById('backMessage').textContent = c.message;
+  document.getElementById('stampEl').textContent = c.stamp;
+  document.getElementById('stampEl').style.background = c.stampColor;
+  document.getElementById('postmarkEl').innerHTML = `<div>${c.postmarkCity.split(' ')[0]||c.postmarkCity}</div><div>${c.postmarkCity.split(' ')[1]||''}</div><div>2024</div>`;
+
+  // Slide animation
+  const scene = document.getElementById('postcardScene');
+  scene.classList.remove('slide-in-right','slide-in-left');
+  void scene.offsetWidth;
+  scene.classList.add(direction === 'right' ? 'slide-in-right' : 'slide-in-left');
+
+  // Nav state
+  document.getElementById('prevBtn').disabled = idx === 0;
+  document.getElementById('nextBtn').disabled = idx === cards.length - 1;
+  document.getElementById('nextBtn').textContent = idx === cards.length - 1 ? 'The End' : 'Next →';
+
+  buildDots();
+  document.getElementById('flipHint').textContent = 'Tap to read →';
+}
+
+function flipCard(){
+  flipped = !flipped;
+  document.getElementById('postcard').classList.toggle('flipped', flipped);
+  document.getElementById('flipHint').textContent = flipped ? 'Tap to see front ←' : 'Tap to read →';
+}
+
+function nextCard(){
+  if(current < cards.length - 1){
+    loadCard(current + 1, 'right');
+  }
+}
+function prevCard(){
+  if(current > 0) loadCard(current - 1, 'left');
+}
+
+// Swipe support
+let touchStartX = 0;
+document.addEventListener('touchstart', e=>{ touchStartX = e.touches[0].clientX; }, {passive:true});
+document.addEventListener('touchend', e=>{
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if(Math.abs(dx) > 50){
+    if(dx < 0) nextCard();
+    else prevCard();
+  }
+});
+
+loadCard(0, 'right');
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

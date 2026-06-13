@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>100 — For Shivani</title>
+<link href="https://fonts.googleapis.com/css2?family=Sacramento&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{width:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;}
+  body{background:#000;color:#fff;font-family:'Lato',sans-serif;}
+
+  /* ─── SECTION 1: Cinematic Opening ─── */
+  #s1{
+    position:fixed;inset:0;z-index:1000;background:#000;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    transition:opacity 1s ease;
+  }
+  #s1.out{opacity:0;pointer-events:none;}
+  .bars-top,.bars-bottom{
+    position:absolute;left:0;right:0;height:80px;background:#000;
+    transition:transform 1.5s ease;
+  }
+  .bars-top{top:0;}
+  .bars-bottom{bottom:0;}
+  .cinematic-text{
+    font-family:'Cinzel',serif;font-size:13px;letter-spacing:6px;
+    color:rgba(255,255,255,0.7);text-transform:uppercase;
+    opacity:0;animation:fadeInOut 2.5s ease 0.5s forwards;
+    text-align:center;
+  }
+  @keyframes fadeInOut{0%{opacity:0;}30%{opacity:1;}80%{opacity:1;}100%{opacity:0;}display:none;}
+  .cinematic-text2{
+    font-family:'Playfair Display',serif;font-style:italic;font-size:18px;
+    color:rgba(255,255,255,0.8);margin-top:12px;
+    opacity:0;animation:fadeInOut 2.5s ease 1.5s forwards;
+  }
+  .hundred-badge{
+    font-family:'Cinzel',serif;font-size:100px;font-weight:700;color:#fff;
+    opacity:0;letter-spacing:-4px;
+    animation:fadeInOut 2s ease 3.5s forwards;
+    text-shadow:0 0 40px rgba(255,255,255,0.3);
+  }
+
+  /* ─── SCROLL CONTAINER ─── */
+  #scrollWrap{display:none;}
+
+  /* ─── SECTION 2: Galaxy Portrait ─── */
+  #s2{
+    min-height:100vh;position:relative;overflow:hidden;
+    background:radial-gradient(ellipse at 50% 30%, #1a0040 0%, #080018 60%, #000 100%);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:60px 20px;
+  }
+  #galaxyCanvas{
+    position:absolute;inset:0;z-index:0;
+  }
+  .galaxy-content{position:relative;z-index:2;text-align:center;}
+  .galaxy-portrait{
+    width:65vw;max-width:260px;height:65vw;max-height:260px;
+    border-radius:50%;object-fit:cover;object-position:center top;
+    border:3px solid rgba(180,100,255,0.6);
+    box-shadow:0 0 50px rgba(180,100,255,0.4),0 0 100px rgba(100,50,200,0.2);
+    animation:kenBurns 8s ease-in-out infinite alternate;
+    margin-bottom:28px;display:block;margin-left:auto;margin-right:auto;
+  }
+  @keyframes kenBurns{from{transform:scale(1.0);}to{transform:scale(1.05);}}
+  .galaxy-title{
+    font-family:'Cinzel',serif;font-size:13px;letter-spacing:5px;
+    color:rgba(180,150,255,0.7);text-transform:uppercase;margin-bottom:10px;
+  }
+  .galaxy-name{
+    font-family:'Sacramento',cursive;font-size:72px;color:#fff;
+    text-shadow:0 0 30px rgba(200,150,255,0.8),0 0 60px rgba(150,100,255,0.4);
+    line-height:1;
+  }
+  .galaxy-sub{
+    font-family:'Playfair Display',serif;font-style:italic;
+    font-size:15px;color:rgba(255,255,255,0.6);margin-top:12px;
+  }
+
+  /* ─── SECTION 3: Big Type ─── */
+  #s3{
+    min-height:80vh;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    background:#0a0015;padding:40px 20px;text-align:center;
+    position:relative;overflow:hidden;
+  }
+  .big-love{
+    font-family:'Cinzel',serif;font-size:clamp(42px,12vw,80px);
+    font-weight:700;color:#fff;letter-spacing:8px;
+    text-shadow:0 0 40px rgba(255,100,180,0.5);
+    animation:neonPulse 3s ease-in-out infinite;
+  }
+  @keyframes neonPulse{
+    0%,100%{text-shadow:0 0 20px rgba(255,100,180,0.5),0 0 40px rgba(255,50,150,0.3);}
+    50%{text-shadow:0 0 40px rgba(255,100,180,0.9),0 0 80px rgba(255,50,150,0.6),0 0 120px rgba(200,0,100,0.3);}
+  }
+  .big-name{
+    font-family:'Sacramento',cursive;font-size:clamp(60px,18vw,120px);
+    color:#f43f5e;line-height:1.1;margin-top:10px;
+    text-shadow:0 0 30px rgba(244,63,94,0.6);
+  }
+  .portrait-clip-wrap{
+    width:85vw;max-width:360px;
+    display:flex;align-items:center;justify-content:center;
+    margin-top:20px;
+  }
+  .portrait-clip-img{
+    width:100%;border-radius:16px;
+    object-fit:cover;object-position:center top;
+    height:40vw;max-height:160px;
+    opacity:0.7;
+    box-shadow:0 10px 40px rgba(244,63,94,0.3);
+  }
+
+  /* ─── SECTION 4: Timeline ─── */
+  #s4{
+    background:linear-gradient(to bottom,#0a0015,#fff);
+    padding:60px 20px;position:relative;
+  }
+  .s4-title{
+    font-family:'Playfair Display',serif;font-size:26px;color:#fff;
+    text-align:center;margin-bottom:8px;
+  }
+  .s4-sub{
+    font-family:'Playfair Display',serif;font-style:italic;
+    text-align:center;font-size:14px;color:rgba(255,255,255,0.5);margin-bottom:40px;
+  }
+  .tl-wrap{max-width:500px;margin:0 auto;position:relative;}
+  .tl-line{position:absolute;left:28px;top:0;bottom:0;width:2px;background:#f43f5e;opacity:0.3;}
+  .tl-node{
+    display:flex;gap:20px;margin-bottom:32px;align-items:flex-start;
+    opacity:0;transform:translateX(-20px);transition:opacity 0.5s ease,transform 0.5s ease;
+  }
+  .tl-node.vis{opacity:1;transform:translateX(0);}
+  .tl-dot{
+    width:18px;height:18px;border-radius:50%;background:#f43f5e;flex-shrink:0;
+    margin-top:4px;box-shadow:0 0 10px rgba(244,63,94,0.5);z-index:2;
+    border:2px solid #fff;
+  }
+  .tl-content{background:rgba(255,255,255,0.06);border-radius:10px;padding:14px 16px;flex:1;}
+  .tl-date{font-size:11px;letter-spacing:2px;color:#f43f5e;text-transform:uppercase;margin-bottom:4px;}
+  .tl-event{font-family:'Playfair Display',serif;font-size:16px;color:#fff;margin-bottom:6px;}
+  .tl-desc{font-size:13px;color:rgba(255,255,255,0.6);line-height:1.6;}
+
+  /* ─── SECTION 5: Reasons Grid ─── */
+  #s5{
+    background:#fff;padding:60px 16px;
+  }
+  .s5-title{
+    font-family:'Playfair Display',serif;font-size:24px;color:#1a1a2e;
+    text-align:center;margin-bottom:6px;
+  }
+  .s5-sub{
+    font-family:'Playfair Display',serif;font-style:italic;font-size:14px;color:#aaa;
+    text-align:center;margin-bottom:32px;
+  }
+  .bubbles-grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:500px;margin:0 auto;
+  }
+  .bubble{
+    background:linear-gradient(135deg,#ffeef4,#fff0f5);
+    border:2px solid #fda4af;border-radius:50%;
+    aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;transition:transform 0.2s,background 0.3s;
+    padding:12px;text-align:center;
+    font-family:'Playfair Display',serif;font-style:italic;
+    font-size:12px;color:#f43f5e;line-height:1.3;
+    position:relative;overflow:hidden;
+  }
+  .bubble.revealed{background:linear-gradient(135deg,#f43f5e,#fb7185);color:#fff;border-color:#f43f5e;}
+  .bubble.revealed span{display:block;}
+  .bubble-q{font-size:22px;color:#f43f5e;}
+  .bubble.revealed .bubble-q{display:none;}
+  .bubble span{display:none;}
+  .bubble:active{transform:scale(0.95);}
+
+  /* ─── SECTION 6: Love Counter ─── */
+  #s6{
+    background:linear-gradient(135deg,#0d0020,#1a0040);
+    padding:60px 20px;text-align:center;
+  }
+  .counter-label{font-size:11px;letter-spacing:4px;color:rgba(255,215,100,0.6);text-transform:uppercase;margin-bottom:16px;}
+  .counter-title{font-family:'Playfair Display',serif;font-size:22px;color:#fff;margin-bottom:32px;}
+  .counter-grid{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-bottom:24px;}
+  .counter-digit{text-align:center;}
+  .cdig{
+    font-size:clamp(32px,10vw,54px);font-weight:700;color:#ffd700;
+    font-family:'Cinzel',serif;letter-spacing:-1px;
+    text-shadow:0 0 20px rgba(255,215,100,0.4);
+    display:block;
+  }
+  .clab{font-size:10px;color:rgba(255,215,100,0.5);letter-spacing:2px;text-transform:uppercase;margin-top:4px;}
+  .counter-note{
+    font-family:'Playfair Display',serif;font-style:italic;
+    font-size:15px;color:rgba(255,255,255,0.6);
+    max-width:320px;margin:0 auto;line-height:1.7;
+  }
+
+  /* ─── SECTION 7: Flip Promises ─── */
+  #s7{
+    background:#f9f7f2;padding:60px 16px;
+  }
+  .s7-title{font-family:'Playfair Display',serif;font-size:24px;color:#1a1a2e;text-align:center;margin-bottom:6px;}
+  .s7-sub{font-family:'Playfair Display',serif;font-style:italic;font-size:14px;color:#aaa;text-align:center;margin-bottom:30px;}
+  .promises-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:500px;margin:0 auto;}
+  .promise-card{
+    height:120px;perspective:600px;cursor:pointer;
+  }
+  .promise-inner{
+    width:100%;height:100%;transform-style:preserve-3d;
+    transition:transform 0.6s ease;position:relative;
+  }
+  .promise-card.flipped .promise-inner{transform:rotateY(180deg);}
+  .promise-face{
+    position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;padding:14px;text-align:center;
+  }
+  .promise-front{background:linear-gradient(135deg,#1a1a2e,#2d1a5a);color:rgba(255,255,255,0.3);font-size:28px;}
+  .promise-back{
+    background:#fff;transform:rotateY(180deg);
+    border:2px solid #f43f5e;
+    font-family:'Playfair Display',serif;font-style:italic;
+    font-size:13px;color:#333;line-height:1.5;
+  }
+
+  /* ─── SECTION 8: Confetti + 100 ─── */
+  #s8{
+    background:linear-gradient(to bottom,#fff,#fff8f0);
+    padding:60px 20px;text-align:center;position:relative;overflow:hidden;
+  }
+  .hundred-display{
+    font-family:'Cinzel',serif;font-size:clamp(80px,25vw,160px);font-weight:700;
+    color:transparent;-webkit-text-stroke:2px #f43f5e;
+    line-height:1;margin-bottom:16px;
+    text-shadow:none;
+  }
+  .hundred-sub{
+    font-family:'Playfair Display',serif;font-style:italic;
+    font-size:18px;color:#f43f5e;margin-bottom:8px;
+  }
+  .hundred-text{
+    font-family:'Playfair Display',serif;font-size:14px;color:#888;
+    max-width:320px;margin:0 auto 30px;line-height:1.8;
+  }
+  #confettiBtn{
+    background:#f43f5e;color:#fff;border:none;
+    padding:14px 32px;border-radius:30px;font-family:'Playfair Display',serif;
+    font-size:15px;cursor:pointer;letter-spacing:1px;
+    box-shadow:0 4px 20px rgba(244,63,94,0.4);
+    -webkit-tap-highlight-color:transparent;
+  }
+
+  /* ─── SECTION 9: Final Screen ─── */
+  #s9{
+    min-height:100vh;position:relative;overflow:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:#000;padding:40px 20px;text-align:center;
+  }
+  .final-portrait{
+    width:75vw;max-width:300px;height:75vw;max-height:300px;
+    border-radius:50%;object-fit:cover;object-position:center top;
+    border:4px solid rgba(244,63,94,0.6);
+    box-shadow:0 0 60px rgba(244,63,94,0.4),0 0 120px rgba(244,63,94,0.2);
+    margin-bottom:30px;
+    animation:kenBurns 8s ease-in-out infinite alternate;
+  }
+  .final-names{
+    font-family:'Sacramento',cursive;font-size:48px;color:#fff;
+    line-height:1.2;margin-bottom:16px;
+    text-shadow:0 0 20px rgba(255,255,255,0.3);
+  }
+  .final-text{
+    font-family:'Playfair Display',serif;font-style:italic;
+    font-size:17px;color:rgba(255,255,255,0.8);
+    line-height:1.8;max-width:320px;margin:0 auto 24px;
+  }
+  .final-extra{
+    font-size:13px;color:rgba(255,255,255,0.4);
+    letter-spacing:1px;max-width:300px;margin:0 auto 30px;line-height:1.6;
+  }
+  #shareBtn{
+    background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.3);
+    color:#fff;padding:12px 28px;border-radius:30px;
+    font-size:13px;letter-spacing:2px;cursor:pointer;
+    text-transform:uppercase;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #shareConfirm{
+    font-size:12px;color:#f43f5e;margin-top:10px;height:16px;letter-spacing:1px;
+    opacity:0;transition:opacity 0.3s;
+  }
+
+  /* Canvas overlays */
+  #petalsCanvas{position:fixed;inset:0;pointer-events:none;z-index:5;}
+  #confettiCanvas{position:fixed;inset:0;pointer-events:none;z-index:10;}
+</style>
+</head>
+<body>
+
+<canvas id="petalsCanvas"></canvas>
+<canvas id="confettiCanvas"></canvas>
+
+<!-- S1: Cinematic Opening -->
+<div id="s1">
+  <div class="bars-top"></div>
+  <div class="cinematic-text">A Sudeepta Production</div>
+  <div class="cinematic-text2">Presents</div>
+  <div class="hundred-badge">100</div>
+  <div class="bars-bottom"></div>
+</div>
+
+<!-- Main scroll content (revealed after intro) -->
+<div id="scrollWrap">
+
+  <!-- S2: Galaxy Portrait -->
+  <section id="s2">
+    <canvas id="galaxyCanvas"></canvas>
+    <div class="galaxy-content">
+      <img src="../../image.jpg" alt="Shivani" class="galaxy-portrait">
+      <div class="galaxy-title">Site 100 of 100</div>
+      <div class="galaxy-name">Shivani</div>
+      <div class="galaxy-sub">assembled from stardust &amp; everything I love</div>
+    </div>
+  </section>
+
+  <!-- S3: Big Type -->
+  <section id="s3">
+    <div class="big-love">I LOVE YOU</div>
+    <div class="big-name">Shivani</div>
+    <div class="portrait-clip-wrap">
+      <img src="../../image.jpg" alt="Shivani" class="portrait-clip-img">
+    </div>
+  </section>
+
+  <!-- S4: Timeline -->
+  <section id="s4">
+    <div class="s4-title">Our Story</div>
+    <div class="s4-sub">six moments that changed everything</div>
+    <div class="tl-wrap">
+      <div class="tl-line"></div>
+      <div class="tl-node" id="tn0">
+        <div class="tl-dot"></div>
+        <div class="tl-content">
+          <div class="tl-date">The Beginning</div>
+          <div class="tl-event">The Day We Met</div>
+          <div class="tl-desc">My life quietly divided into before and after.</div>
+        </div>
+      </div>
+      <div class="tl-node" id="tn1">
+        <div class="tl-dot"></div>
+        <div class="tl-content">
+          <div class="tl-date">Early Days</div>
+          <div class="tl-event">First Coffee</div>
+          <div class="tl-desc">I kept talking just so you'd stay a little longer.</div>
+        </div>
+      </div>
+      <div class="tl-node" id="tn2">
+        <div class="tl-dot"></div>
+        <div class="tl-content">
+          <div class="tl-date">Growing Closer</div>
+          <div class="tl-event">First Adventure</div>
+          <div class="tl-desc">We got slightly lost. You laughed anyway. I thought: I want this always.</div>
+        </div>
+      </div>
+      <div class="tl-node" id="tn3">
+        <div class="tl-dot"></div>
+        <div class="tl-content">
+          <div class="tl-date">The Realisation</div>
+          <div class="tl-event">When I Knew</div>
+          <div class="tl-desc">Not one moment — a hundred small ones, arriving like light.</div>
+        </div>
+      </div>
+      <div class="tl-node" id="tn4">
+        <div class="tl-dot" style="background:#ffd700;box-shadow:0 0 15px rgba(255,215,0,0.7);"></div>
+        <div class="tl-content" style="border:1px solid rgba(255,215,0,0.3);">
+          <div class="tl-date" style="color:#ffd700;">✦ Today</div>
+          <div class="tl-event">Right Now</div>
+          <div class="tl-desc">Still falling. Still grateful. Still — how am I this lucky?</div>
+        </div>
+      </div>
+      <div class="tl-node" id="tn5">
+        <div class="tl-dot" style="background:transparent;border:2px dashed rgba(244,63,94,0.4);box-shadow:none;"></div>
+        <div class="tl-content" style="border:1px dashed rgba(244,63,94,0.2);background:transparent;">
+          <div class="tl-date" style="color:rgba(244,63,94,0.4);">Tomorrow</div>
+          <div class="tl-event" style="color:rgba(255,255,255,0.3);">TBD ✨</div>
+          <div class="tl-desc" style="font-style:italic;">This chapter hasn't been written yet. It'll be my favourite.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S5: Reasons Bubbles -->
+  <section id="s5">
+    <div class="s5-title">12 of the Reasons</div>
+    <div class="s5-sub">tap to reveal — there are infinite more</div>
+    <div class="bubbles-grid" id="bubblesGrid">
+      <!-- built by JS -->
+    </div>
+  </section>
+
+  <!-- S6: Love Counter -->
+  <section id="s6">
+    <div class="counter-label">Live — right now</div>
+    <div class="counter-title">Time since Jan 14, 2024</div>
+    <div class="counter-grid">
+      <div class="counter-digit"><span class="cdig" id="cDays">0</span><div class="clab">Days</div></div>
+      <div class="counter-digit"><span class="cdig" id="cHours">0</span><div class="clab">Hours</div></div>
+      <div class="counter-digit"><span class="cdig" id="cMins">0</span><div class="clab">Mins</div></div>
+      <div class="counter-digit"><span class="cdig" id="cSecs">0</span><div class="clab">Secs</div></div>
+    </div>
+    <div class="counter-note">Every second of this has been worth it. Every single one.</div>
+  </section>
+
+  <!-- S7: Flip Promises -->
+  <section id="s7">
+    <div class="s7-title">Five Promises</div>
+    <div class="s7-sub">tap to turn</div>
+    <div class="promises-grid" id="promisesGrid">
+      <!-- built by JS -->
+    </div>
+  </section>
+
+  <!-- S8: The 100 + Confetti -->
+  <section id="s8">
+    <div class="hundred-display">100</div>
+    <div class="hundred-sub">100 ways — one love — one Shivani</div>
+    <div class="hundred-text">
+      You've seen 100 ways I love you.<br>
+      Here's the truth: there are infinite more.<br>
+      This was never meant to be complete.<br>
+      It was meant to begin.
+    </div>
+    <button id="confettiBtn" onclick="launchConfetti()">Celebrate ♡</button>
+  </section>
+
+  <!-- S9: Final Screen -->
+  <section id="s9">
+    <img src="../../image.jpg" alt="Shivani" class="final-portrait">
+    <div class="final-names">Shivani &amp; Sudeepta</div>
+    <div class="final-text">
+      "You are my greatest story —<br>
+      and I choose you<br>
+      as my forever."
+    </div>
+    <div class="final-extra">
+      100 websites.<br>100 love letters in disguise.<br>
+      One person behind all of them.<br>
+      One person in all of them: you.
+    </div>
+    <button id="shareBtn" onclick="shareLove()">Share the love</button>
+    <div id="shareConfirm">Copied to clipboard ♡</div>
+  </section>
+
+</div>
+
+<script>
+// ─── INTRO ───
+setTimeout(() => {
+  document.getElementById('s1').classList.add('out');
+  setTimeout(() => {
+    document.getElementById('s1').style.display='none';
+    document.getElementById('scrollWrap').style.display='block';
+    startPetals();
+    startGalaxy();
+    startCounter();
+  }, 1000);
+}, 5500);
+
+// ─── GALAXY CANVAS ───
+function startGalaxy() {
+  const canvas = document.getElementById('galaxyCanvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth;
+  canvas.height = canvas.offsetHeight;
+  const stars = [];
+  for(let i=0;i<120;i++){
+    stars.push({
+      x:Math.random()*canvas.width,
+      y:Math.random()*canvas.height,
+      r:Math.random()*1.5+0.3,
+      alpha:Math.random(),
+      speed:Math.random()*0.01+0.003
+    });
+  }
+  function draw() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    stars.forEach(s=>{
+      s.alpha = (Math.sin(Date.now()*s.speed)+1)/2;
+      ctx.globalAlpha = s.alpha * 0.8;
+      ctx.fillStyle='#fff';
+      ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();
+    });
+    ctx.globalAlpha=1;
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// ─── PETALS ───
+function startPetals() {
+  const canvas = document.getElementById('petalsCanvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const petals = [];
+  function makePetal(){
+    return{
+      x:Math.random()*canvas.width,
+      y:-20,
+      size:Math.random()*8+4,
+      vx:(Math.random()-0.5)*1.5,
+      vy:Math.random()*1.2+0.5,
+      rot:Math.random()*Math.PI*2,
+      rotSpeed:(Math.random()-0.5)*0.05,
+      color:['#ffc8d0','#ffd6e7','#ffb3c6','#ffe4ef','#fff0f3'][Math.floor(Math.random()*5)],
+      alpha:Math.random()*0.4+0.2,
+      sway:Math.random()*0.02,
+      swayAmp:Math.random()*1+0.5
+    };
+  }
+  for(let i=0;i<15;i++) petals.push(makePetal());
+  function drawPetals(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    petals.forEach(p=>{
+      p.y+=p.vy;p.x+=p.vx+Math.sin(Date.now()*p.sway)*p.swayAmp;
+      p.rot+=p.rotSpeed;
+      if(p.y>canvas.height+20){Object.assign(p,makePetal());p.y=-20;}
+      ctx.save();ctx.globalAlpha=p.alpha;ctx.fillStyle=p.color;
+      ctx.translate(p.x,p.y);ctx.rotate(p.rot);
+      ctx.beginPath();
+      ctx.ellipse(0,0,p.size,p.size*0.6,0,0,Math.PI*2);
+      ctx.fill();ctx.restore();
+    });
+    if(petals.length<20&&Math.random()<0.02) petals.push(makePetal());
+    requestAnimationFrame(drawPetals);
+  }
+  drawPetals();
+}
+
+// ─── TIMELINE OBSERVER ───
+const tlNodes = document.querySelectorAll('.tl-node');
+const tlObs = new IntersectionObserver(entries=>{
+  entries.forEach((e,i)=>{if(e.isIntersecting)e.target.classList.add('vis');});
+},{threshold:0.2});
+tlNodes.forEach((n,i)=>{n.style.transitionDelay=(i*0.12)+'s';tlObs.observe(n);});
+
+// ─── BUBBLES ───
+const bubbleReasons = [
+  "Her laugh",
+  "Her kindness",
+  "Her eyes",
+  "How she listens",
+  "Her courage",
+  "Her warmth",
+  "How she loves",
+  "Her voice",
+  "Her patience",
+  "She chose me",
+  "Everything",
+  "She is Shivani",
+];
+const bubblesGrid = document.getElementById('bubblesGrid');
+bubbleReasons.forEach(r=>{
+  const div=document.createElement('div');div.className='bubble';
+  div.innerHTML=`<div class="bubble-q">?</div><span>${r}</span>`;
+  div.onclick=function(){this.classList.add('revealed');};
+  bubblesGrid.appendChild(div);
+});
+
+// ─── COUNTER ───
+function startCounter(){
+  const origin=new Date('2024-01-14T00:00:00');
+  function update(){
+    const now=new Date();const diff=now-origin;
+    const d=Math.floor(diff/86400000);
+    const h=Math.floor((diff%86400000)/3600000);
+    const m=Math.floor((diff%3600000)/60000);
+    const s=Math.floor((diff%60000)/1000);
+    document.getElementById('cDays').textContent=d;
+    document.getElementById('cHours').textContent=String(h).padStart(2,'0');
+    document.getElementById('cMins').textContent=String(m).padStart(2,'0');
+    document.getElementById('cSecs').textContent=String(s).padStart(2,'0');
+  }
+  update();setInterval(update,1000);
+}
+
+// ─── PROMISES ───
+const promises=[
+  "I will notice you — every day, in every light.",
+  "I will choose you again, as many times as I get to.",
+  "I will be the person who holds your difficult days gently.",
+  "I will never stop finding new things to love about you.",
+  "I will love you — with everything I have, for as long as I exist.",
+];
+const promisesGrid=document.getElementById('promisesGrid');
+promises.forEach((p,i)=>{
+  const card=document.createElement('div');card.className='promise-card';
+  card.innerHTML=`<div class="promise-inner">
+    <div class="promise-face promise-front">♡</div>
+    <div class="promise-face promise-back">${p}</div>
+  </div>`;
+  card.onclick=function(){this.classList.toggle('flipped');};
+  promisesGrid.appendChild(card);
+});
+
+// ─── CONFETTI ───
+const confCanvas=document.getElementById('confettiCanvas');
+const confCtx=confCanvas.getContext('2d');
+confCanvas.width=window.innerWidth;confCanvas.height=window.innerHeight;
+let confPieces=[];
+
+function launchConfetti(){
+  confPieces=[];
+  for(let i=0;i<200;i++){
+    confPieces.push({
+      x:Math.random()*confCanvas.width,
+      y:-20,
+      r:Math.random()*6+2,
+      color:['#f43f5e','#fb7185','#fda4af','#ffd700','#fff','#c0f','#0cf'][Math.floor(Math.random()*7)],
+      vx:(Math.random()-0.5)*5,
+      vy:Math.random()*4+2,
+      alpha:1,gravity:0.05,
+      spin:(Math.random()-0.5)*0.15
+    });
+  }
+  animConf();
+}
+function animConf(){
+  confCtx.clearRect(0,0,confCanvas.width,confCanvas.height);
+  confPieces.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;p.vy+=p.gravity;p.alpha-=0.006;p.vx+=p.spin;
+    if(p.alpha<=0)return;
+    confCtx.globalAlpha=p.alpha;confCtx.fillStyle=p.color;
+    confCtx.beginPath();confCtx.arc(p.x,p.y,p.r,0,Math.PI*2);confCtx.fill();
+  });
+  confCtx.globalAlpha=1;
+  confPieces=confPieces.filter(p=>p.alpha>0&&p.y<confCanvas.height);
+  if(confPieces.length>0)requestAnimationFrame(animConf);
+}
+
+// ─── SHARE ───
+function shareLove(){
+  const msg="Shivani — I made 100 websites for you. 100 love letters in disguise. You are every single one of them. — Sudeepta ♡";
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(msg).then(()=>{
+      const c=document.getElementById('shareConfirm');
+      c.style.opacity='1';
+      setTimeout(()=>c.style.opacity='0',2500);
+    });
+  }
+}
+
+// Resize canvases on orientation change
+window.addEventListener('resize',()=>{
+  confCanvas.width=window.innerWidth;confCanvas.height=window.innerHeight;
+  document.getElementById('petalsCanvas').width=window.innerWidth;
+  document.getElementById('petalsCanvas').height=window.innerHeight;
+});
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

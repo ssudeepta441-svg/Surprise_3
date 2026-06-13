@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>For Shivani</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: #0a0a0a;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: pan-y;
+  }
+  .section {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+  .big-word {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(5rem, 28vw, 28vw);
+    letter-spacing: -0.03em;
+    color: #f5f5f5;
+    will-change: transform;
+    line-height: 0.85;
+    text-align: center;
+    user-select: none;
+  }
+  #sec-i .big-word { color: #f5f5f5; }
+  #sec-love .big-word { color: #f5f5f5; }
+  #sec-you .big-word { color: #f5f5f5; }
+
+  /* SHIVANI section — portrait clips through letters */
+  #sec-shivani {
+    background: #0a0a0a;
+    position: relative;
+  }
+  #sec-shivani .big-word {
+    font-size: clamp(3.5rem, 19vw, 19vw);
+    background-image: url('../../image.jpg');
+    background-size: cover;
+    background-position: center top;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    filter: brightness(1.2) contrast(1.1);
+    letter-spacing: -0.01em;
+  }
+
+  /* Final message section */
+  #sec-final {
+    background: #0a0a0a;
+    flex-direction: column;
+    gap: 4vh;
+    padding: 4vh 6vw;
+  }
+  #sec-final .tagline {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(1.2rem, 3.8vw, 2.8rem);
+    color: rgba(245,245,245,0.9);
+    text-align: center;
+    line-height: 1.5;
+    max-width: 600px;
+  }
+  #sec-final .tagline span { color: #e11d48; }
+
+  .scroll-hint {
+    position: fixed;
+    bottom: 5vh;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    opacity: 1;
+    transition: opacity 0.6s;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .scroll-hint span {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.7rem;
+    color: rgba(245,245,245,0.3);
+    letter-spacing: 0.2em;
+  }
+  .scroll-arrow {
+    width: 1px;
+    height: 30px;
+    background: linear-gradient(to bottom, rgba(245,245,245,0.3), transparent);
+    animation: scrollpulse 1.5s ease infinite;
+  }
+  @keyframes scrollpulse {
+    0%,100%{opacity:0.3} 50%{opacity:0.8}
+  }
+</style>
+</head>
+<body>
+
+<div class="section" id="sec-i">
+  <div class="big-word" data-parallax="0.3">I</div>
+</div>
+
+<div class="section" id="sec-love">
+  <div class="big-word" data-parallax="0.25">LOVE</div>
+</div>
+
+<div class="section" id="sec-you">
+  <div class="big-word" data-parallax="0.2">YOU</div>
+</div>
+
+<div class="section" id="sec-shivani">
+  <div class="big-word" data-parallax="0">SHIVANI</div>
+</div>
+
+<div class="section" id="sec-final">
+  <div class="tagline">
+    Three words.<br>One name.<br>Everything I mean,<br>every time I say it—<br><span>Shivani</span>.
+  </div>
+</div>
+
+<div class="scroll-hint" id="scrollHint">
+  <span>scroll</span>
+  <div class="scroll-arrow"></div>
+</div>
+
+<script>
+  const hint = document.getElementById('scrollHint');
+  let hintHidden = false;
+
+  window.addEventListener('scroll', () => {
+    if (!hintHidden && window.scrollY > 60) {
+      hint.style.opacity = '0';
+      hintHidden = true;
+    }
+
+    // Parallax on big words
+    document.querySelectorAll('[data-parallax]').forEach(el => {
+      const section = el.closest('.section');
+      const rect = section.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const ratio = (vh / 2 - rect.top - rect.height / 2) / vh;
+      const factor = parseFloat(el.dataset.parallax);
+      el.style.transform = `translateY(${ratio * factor * 100}px)`;
+    });
+  }, { passive: true });
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

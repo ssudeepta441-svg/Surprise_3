@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Scratch & Reveal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{width:100%;height:100%;overflow:hidden;background:#1a1a2e;touch-action:none;}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Lato',sans-serif;}
+
+#header{
+  text-align:center;
+  padding:16px 20px 12px;
+  width:100%;
+}
+#header h1{
+  font-family:'Playfair Display',serif;
+  color:#e0d0f8;
+  font-size:clamp(18px,5.5vw,26px);
+}
+#header p{
+  color:#9080b0;
+  font-size:13px;
+  margin-top:4px;
+}
+
+#card-progress{
+  display:flex;gap:8px;justify-content:center;margin-bottom:14px;
+}
+.prog-pip{
+  width:32px;height:6px;
+  border-radius:3px;
+  background:#2a2a4a;
+  transition:background 0.4s;
+}
+.prog-pip.done{background:#c084fc;}
+
+#card-wrapper{
+  position:relative;
+  width:min(86vw,360px);
+  height:min(56vw,240px);
+  border-radius:16px;
+  overflow:hidden;
+  box-shadow:0 8px 30px rgba(0,0,0,0.5),0 0 0 3px rgba(192,132,252,0.4);
+}
+
+#card-reveal{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:20px;
+  text-align:center;
+  border-radius:16px;
+}
+#card-reveal .reveal-emoji{font-size:36px;margin-bottom:8px;}
+#card-reveal .reveal-text{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(13px,4vw,18px);
+  line-height:1.5;
+  font-style:italic;
+}
+
+#scratch-canvas{
+  position:absolute;inset:0;
+  border-radius:16px;
+  cursor:crosshair;
+  touch-action:none;
+}
+
+#portrait-reveal{
+  position:absolute;inset:0;
+  border-radius:16px;
+  overflow:hidden;
+  opacity:0;
+  transition:opacity 0.6s;
+}
+#portrait-reveal img{
+  width:100%;height:100%;
+  object-fit:cover;
+  object-position:center top;
+}
+#portrait-reveal.visible{opacity:1;}
+
+#scratch-hint{
+  color:#9080b0;
+  font-size:12px;
+  text-align:center;
+  margin:12px 0 6px;
+  letter-spacing:1px;
+}
+
+#next-btn{
+  padding:14px 40px;
+  background:linear-gradient(135deg,#7c3aed,#a855f7);
+  color:#fff;
+  border:none;
+  border-radius:50px;
+  font-family:'Lato',sans-serif;
+  font-weight:700;
+  font-size:15px;
+  cursor:pointer;
+  display:none;
+  box-shadow:0 4px 20px rgba(124,58,237,0.4);
+  margin-top:10px;
+}
+#next-btn.visible{display:block;}
+#next-btn:active{transform:scale(0.97);}
+
+#finale-overlay{
+  position:fixed;inset:0;
+  background:#1a1a2e;
+  z-index:100;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;
+  transition:opacity 0.8s;
+  padding:20px;
+}
+#finale-overlay.visible{opacity:1;pointer-events:all;}
+#finale-overlay img{
+  width:min(82vw,320px);
+  height:min(68vh,440px);
+  object-fit:cover;
+  object-position:center top;
+  border-radius:12px;
+  border:4px solid #a855f7;
+  box-shadow:0 0 40px rgba(168,85,247,0.5);
+  margin-bottom:20px;
+}
+#finale-overlay h2{
+  font-family:'Playfair Display',serif;
+  color:#e0d0f8;
+  font-size:22px;
+  text-align:center;
+  margin-bottom:10px;
+}
+#finale-overlay p{
+  color:#b8a0d8;
+  font-size:14px;
+  text-align:center;
+  line-height:1.7;
+  max-width:340px;
+  font-style:italic;
+}
+</style>
+</head>
+<body>
+
+<div id="header">
+  <h1>Scratch & Reveal</h1>
+  <p>Scratch away to discover what's underneath</p>
+</div>
+
+<div id="card-progress">
+  <div class="prog-pip" id="pp0"></div>
+  <div class="prog-pip" id="pp1"></div>
+  <div class="prog-pip" id="pp2"></div>
+  <div class="prog-pip" id="pp3"></div>
+  <div class="prog-pip" id="pp4"></div>
+</div>
+
+<div id="card-wrapper">
+  <div id="card-reveal">
+    <div class="reveal-emoji"></div>
+    <div class="reveal-text"></div>
+  </div>
+  <div id="portrait-reveal"><img src="../../image.jpg" alt="Shivani"></div>
+  <canvas id="scratch-canvas"></canvas>
+</div>
+
+<div id="scratch-hint">✦ Scratch to reveal ✦</div>
+<button id="next-btn" onclick="nextCard()">Next Card &rarr;</button>
+
+<div id="finale-overlay">
+  <img src="../../image.jpg" alt="Shivani">
+  <h2>Every card revealed the truth.</h2>
+  <p>You already won — my heart. The rest is just bonus. But since you kept scratching... here she is. The greatest prize of all.</p>
+</div>
+
+<script>
+const cards = [
+  {
+    bg:'linear-gradient(135deg,#e91e8c,#9c27b0)',
+    textColor:'#fff',
+    emoji:'💖',
+    text:'You are the thought that starts my morning and the smile that ends my night.'
+  },
+  {
+    bg:'linear-gradient(135deg,#ff6b35,#f7931e)',
+    textColor:'#fff',
+    emoji:'🌹',
+    text:'Loving you is the easiest thing I have ever done — and the best decision I ever made.'
+  },
+  {
+    bg:'linear-gradient(135deg,#1e88e5,#00acc1)',
+    textColor:'#fff',
+    emoji:'⭐',
+    text:'You are not just someone I love. You are the person I want beside me for everything that comes next.'
+  },
+  {
+    bg:'linear-gradient(135deg,#43a047,#66bb6a)',
+    textColor:'#fff',
+    emoji:'🌸',
+    text:'In every version of my life I could imagine, you are the best part of each one.'
+  },
+  {
+    isPortrait: true,
+    bg:'#000',
+    textColor:'#fff',
+    emoji:'',
+    text:''
+  }
+];
+
+let currentCard = 0;
+let canvas, ctx, isDrawing = false, lastPos = null;
+let scratchInterval = null;
+
+function init(){
+  canvas = document.getElementById('scratch-canvas');
+  ctx = canvas.getContext('2d');
+  loadCard(0);
+
+  canvas.addEventListener('mousedown', e=>{isDrawing=true;scratch(e);});
+  canvas.addEventListener('mousemove', e=>{if(isDrawing)scratch(e);});
+  canvas.addEventListener('mouseup', ()=>{isDrawing=false;lastPos=null;});
+  canvas.addEventListener('touchstart', e=>{e.preventDefault();isDrawing=true;scratch(e.touches[0]);},{passive:false});
+  canvas.addEventListener('touchmove', e=>{e.preventDefault();if(isDrawing)scratch(e.touches[0]);},{passive:false});
+  canvas.addEventListener('touchend', ()=>{isDrawing=false;lastPos=null;});
+}
+
+function loadCard(i){
+  const c = cards[i];
+  const wrapper = document.getElementById('card-wrapper');
+  const reveal = document.getElementById('card-reveal');
+  const portrait = document.getElementById('portrait-reveal');
+  const btn = document.getElementById('next-btn');
+  const hint = document.getElementById('scratch-hint');
+
+  btn.classList.remove('visible');
+  portrait.classList.remove('visible');
+  hint.style.display='block';
+
+  if(c.isPortrait){
+    reveal.style.background='#000';
+    reveal.querySelector('.reveal-emoji').textContent='';
+    reveal.querySelector('.reveal-text').textContent='';
+    portrait.classList.add('visible');
+  } else {
+    reveal.style.background=c.bg;
+    reveal.querySelector('.reveal-emoji').textContent=c.emoji;
+    reveal.querySelector('.reveal-text').textContent=c.text;
+    reveal.querySelector('.reveal-text').style.color=c.textColor;
+  }
+
+  // Resize canvas
+  const rect = wrapper.getBoundingClientRect();
+  canvas.width = rect.width;
+  canvas.height = rect.height;
+
+  // Fill with silver gradient
+  const gradient = ctx.createLinearGradient(0,0,rect.width,rect.height);
+  gradient.addColorStop(0,'#c0c0c0');
+  gradient.addColorStop(0.3,'#e8e8e8');
+  gradient.addColorStop(0.6,'#a8a8a8');
+  gradient.addColorStop(1,'#d0d0d0');
+  ctx.fillStyle=gradient;
+  ctx.fillRect(0,0,rect.width,rect.height);
+
+  // Add shimmer text
+  ctx.fillStyle='rgba(100,100,100,0.4)';
+  ctx.font='bold 14px Lato,sans-serif';
+  ctx.textAlign='center';
+  ctx.fillText('SCRATCH HERE',rect.width/2,rect.height/2);
+
+  canvas.style.display='block';
+  startScratchCheck();
+}
+
+function getPos(e){
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width/rect.width;
+  const scaleY = canvas.height/rect.height;
+  return {
+    x:(e.clientX-rect.left)*scaleX,
+    y:(e.clientY-rect.top)*scaleY
+  };
+}
+
+function scratch(e){
+  const pos = getPos(e);
+  ctx.globalCompositeOperation='destination-out';
+  ctx.beginPath();
+  if(lastPos){
+    ctx.moveTo(lastPos.x,lastPos.y);
+    ctx.lineTo(pos.x,pos.y);
+  } else {
+    ctx.arc(pos.x,pos.y,20,0,Math.PI*2);
+  }
+  ctx.lineWidth=40;
+  ctx.lineCap='round';
+  ctx.stroke();
+  lastPos=pos;
+  ctx.globalCompositeOperation='source-over';
+}
+
+function startScratchCheck(){
+  if(scratchInterval) clearInterval(scratchInterval);
+  scratchInterval = setInterval(checkScratch,300);
+}
+
+function checkScratch(){
+  const imageData = ctx.getImageData(0,0,canvas.width,canvas.height);
+  let clear=0,total=imageData.data.length/4;
+  for(let i=3;i<imageData.data.length;i+=4){
+    if(imageData.data[i]<10) clear++;
+  }
+  const pct = clear/total;
+  if(pct>0.55){
+    clearInterval(scratchInterval);
+    canvas.style.display='none';
+    if(currentCard<4){
+      document.getElementById('next-btn').classList.add('visible');
+      document.getElementById('scratch-hint').style.display='none';
+    } else {
+      setTimeout(showFinale,500);
+    }
+    document.getElementById('pp'+currentCard).classList.add('done');
+  }
+}
+
+function nextCard(){
+  currentCard++;
+  if(currentCard>=5){showFinale();return;}
+  document.getElementById('next-btn').classList.remove('visible');
+  loadCard(currentCard);
+}
+
+function showFinale(){
+  document.getElementById('finale-overlay').classList.add('visible');
+}
+
+window.addEventListener('load',init);
+window.addEventListener('resize',()=>{if(currentCard<5)loadCard(currentCard);});
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

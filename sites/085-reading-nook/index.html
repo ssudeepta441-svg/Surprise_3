@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Shivani — A Love Story</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Dancing+Script:wght@600;700&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#1a0a04;overflow:hidden;width:100vw;height:100vh;touch-action:manipulation;font-family:'Playfair Display',serif}
+
+.scene{width:100%;height:100vh;position:relative;overflow:hidden}
+
+/* LAMP LIGHT */
+.lamp-light{position:absolute;top:0;right:8%;width:200px;height:300px;background:radial-gradient(ellipse at top,rgba(253,230,138,0.25) 0%,rgba(245,158,11,0.1) 40%,transparent 70%);pointer-events:none;transition:opacity 1s}
+
+/* WALLS */
+.wall{position:absolute;inset:0;background:linear-gradient(180deg,#1a0a04,#2d1208)}
+
+/* BOOKSHELF */
+.shelf-unit{position:absolute;top:5vh;left:2vw;right:2vw;height:58vh;background:linear-gradient(180deg,#3d1a06,#2d1208);border:3px solid rgba(139,90,43,0.4);border-radius:4px;overflow:visible}
+
+.shelf-row{position:absolute;left:0;right:0;height:6px;background:linear-gradient(90deg,#6b3a1a,#8b5213,#6b3a1a);box-shadow:0 2px 6px rgba(0,0,0,0.5)}
+.shelf-row:nth-child(1){top:33%}
+.shelf-row:nth-child(2){top:66%}
+
+/* BOOKS */
+.books-container{position:absolute;inset:0;display:flex;flex-direction:column;padding:4px 4px}
+.shelf-books{display:flex;align-items:flex-end;height:33%;padding:0 4px 6px;gap:2px}
+
+.book-spine{position:relative;cursor:pointer;border-radius:2px 0 0 2px;transition:transform 0.3s ease,box-shadow 0.3s;flex-shrink:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.book-spine:hover,.book-spine.active{transform:translateY(-10px) scale(1.03);z-index:10}
+.book-spine.active{box-shadow:0 10px 30px rgba(0,0,0,0.6)}
+.book-spine-text{writing-mode:vertical-rl;text-orientation:mixed;transform:rotate(180deg);font-size:9px;font-weight:bold;color:rgba(255,255,255,0.8);white-space:nowrap;padding:4px 2px;letter-spacing:1px;font-family:'Caveat',cursive;font-size:11px}
+.book-special{background:linear-gradient(180deg,#8b1a2a,#6b1020)!important;border:1px solid rgba(253,200,80,0.6)!important}
+.book-special .book-spine-text{color:#fde68a!important;font-family:'Dancing Script',cursive!important;font-size:10px!important}
+
+/* FIREPLACE */
+.fireplace{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:55vw;max-width:220px}
+.fireplace-surround{width:100%;height:20vh;background:linear-gradient(180deg,#2d1208,#1a0a04);border:3px solid rgba(100,60,25,0.5);border-bottom:none;border-radius:4px 4px 0 0;position:relative;overflow:hidden}
+.fire-area{position:absolute;bottom:0;left:10%;right:10%;height:80%;overflow:hidden}
+.flame{position:absolute;bottom:0;border-radius:50% 50% 20% 20%;animation:flame-anim ease-in-out infinite alternate;transform-origin:bottom center;opacity:0;transition:opacity 1s}
+.flame.lit{opacity:1}
+@keyframes flame-anim{0%{transform:scale(1) rotate(-3deg)}100%{transform:scale(1.1) rotate(3deg)}}
+.ember{position:absolute;width:3px;height:3px;border-radius:50%;background:#ff9500;animation:ember-float 2s ease-in infinite;opacity:0}
+.ember.lit{opacity:1}
+@keyframes ember-float{0%{transform:translateY(0);opacity:0.8}100%{transform:translateY(-60px) translateX(calc((var(--dx,0)) * 1px));opacity:0}}
+.mantle{width:calc(100% + 20px);height:16px;background:linear-gradient(180deg,#6b3a1a,#4a2408);margin-left:-10px;border-radius:3px 3px 0 0}
+
+/* PORTRAIT ABOVE MANTLE */
+.portrait-above{position:absolute;bottom:calc(20vh + 16px);left:50%;transform:translateX(-50%);width:28vw;max-width:110px;opacity:0;transition:opacity 1.5s ease;pointer-events:none}
+.portrait-above.visible{opacity:1}
+.portrait-frame-art{border:4px solid rgba(180,130,50,0.7);border-radius:3px;overflow:hidden;background:#000;box-shadow:0 0 20px rgba(245,158,11,0.3),0 4px 15px rgba(0,0,0,0.5)}
+.portrait-frame-art img{width:100%;aspect-ratio:9/16;object-fit:cover;object-position:center top}
+.frame-label{text-align:center;margin-top:4px;font-family:'Dancing Script',cursive;font-size:12px;color:rgba(253,230,138,0.6)}
+
+/* LAMP POST */
+.lamp-post{position:absolute;top:5vh;right:6vw;display:flex;flex-direction:column;align-items:center}
+.lamp-head{width:30px;height:20px;background:linear-gradient(180deg,rgba(253,230,138,0.3),rgba(245,158,11,0.5));clip-path:polygon(15% 0%,85% 0%,100% 100%,0% 100%);border-radius:0 0 3px 3px}
+.lamp-post-stem{width:3px;height:12vh;background:rgba(130,80,30,0.6)}
+
+/* BOOK MODAL */
+.book-modal{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:200;display:none;align-items:center;justify-content:center;padding:16px}
+.book-modal.open{display:flex}
+.open-book{width:min(92vw,420px);max-height:80vh;background:linear-gradient(90deg,#f0e8d4,#fdf6e3);border-radius:4px 8px 8px 4px;box-shadow:0 20px 60px rgba(0,0,0,0.6);display:flex;overflow:hidden;position:relative}
+.book-left-page{flex:1;padding:20px 12px 20px 20px;background:#f0e8d4;border-right:2px solid rgba(139,90,43,0.2);position:relative}
+.book-right-page{flex:1;padding:20px 20px 20px 12px;background:#fdf6e3;overflow-y:auto}
+.book-page-lines{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 26px,rgba(100,80,50,0.1) 26px,rgba(100,80,50,0.1) 27px);pointer-events:none}
+.book-close{position:absolute;top:10px;right:10px;background:rgba(61,26,8,0.8);color:#fde68a;border:none;width:30px;height:30px;border-radius:50%;font-size:16px;cursor:pointer;z-index:10}
+.book-chapter{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#8b6a40;font-family:'Playfair Display',serif;margin-bottom:8px}
+.book-heading{font-family:'Playfair Display',serif;font-style:italic;font-size:18px;color:#3d1a00;margin-bottom:12px}
+.book-body{font-family:'Caveat',cursive;font-size:16px;color:#4a2808;line-height:1.7}
+.special-portrait{width:100%;aspect-ratio:9/16;object-fit:cover;object-position:center top;border-radius:4px;box-shadow:2px 2px 8px rgba(0,0,0,0.2)}
+.book-dedication{font-family:'Dancing Script',cursive;font-size:16px;color:#6b3a1a;text-align:center;margin-top:12px;line-height:1.6}
+
+/* HELP TEXT */
+.help-text{position:absolute;bottom:22vh;left:0;right:0;text-align:center;color:rgba(253,230,138,0.5);font-size:12px;font-family:'Caveat',cursive;font-size:14px;pointer-events:none;animation:fade-hint 2s infinite}
+@keyframes fade-hint{0%,100%{opacity:0.4}50%{opacity:0.8}}
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="wall"></div>
+  <div class="lamp-light"></div>
+
+  <!-- LAMP -->
+  <div class="lamp-post">
+    <div class="lamp-head"></div>
+    <div class="lamp-post-stem"></div>
+  </div>
+
+  <!-- BOOKSHELF -->
+  <div class="shelf-unit">
+    <div class="shelf-row"></div>
+    <div class="shelf-row"></div>
+    <div class="books-container" id="booksContainer"></div>
+  </div>
+
+  <!-- FIREPLACE -->
+  <div class="fireplace">
+    <div class="mantle"></div>
+    <div class="fireplace-surround">
+      <div class="fire-area" id="fireArea"></div>
+    </div>
+  </div>
+
+  <!-- PORTRAIT ABOVE MANTLE -->
+  <div class="portrait-above" id="portraitAbove">
+    <div class="portrait-frame-art">
+      <img src="../../image.jpg" alt="Shivani">
+    </div>
+    <div class="frame-label">Shivani ✦</div>
+  </div>
+
+  <div class="help-text" id="helpText">Tap a book to read it</div>
+</div>
+
+<!-- BOOK MODAL -->
+<div class="book-modal" id="bookModal">
+  <div class="open-book">
+    <button class="book-close" onclick="closeBook()">✕</button>
+    <div class="book-left-page">
+      <div class="book-page-lines"></div>
+      <div class="book-chapter" id="modalChapter">Chapter One</div>
+      <div class="book-heading" id="modalHeading">Title</div>
+      <div id="modalLeftContent"></div>
+    </div>
+    <div class="book-right-page">
+      <div class="book-body" id="modalBody"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const bookData=[
+  // Row 1
+  {letter:'S',title:'Shivani',chapter:'The Beginning',heading:'The Letter S',color:'#4a6741',textColor:'#fff',left:'',body:'Every great story starts with a name.<br><br>Yours starts with S.<br><br>S for the way you Smile first, always.<br>S for how you make everything feel Soft.<br>S for the Sound of your voice that I hear when I close my eyes.',width:20,height:'90%'},
+  {letter:'H',title:'Her',chapter:'Chapter H',heading:'The Letter H',color:'#6b4130',textColor:'#fde68a',left:'',body:'H is for Home.<br><br>I never knew what home felt like before you. Then I did — and it turned out home isn\'t a place. It\'s you.',width:22,height:'95%'},
+  {letter:'I',title:'Is',chapter:'Chapter I',heading:'The Letter I',color:'#2d5a6b',textColor:'#fff',left:'',body:'I is for "I know."<br><br>I know you\'re the one.<br>I know this is real.<br>I know I\'d choose this — choose you — every time.',width:16,height:'85%'},
+  {letter:'V',title:'Very',chapter:'Chapter V',heading:'The Letter V',color:'#6b5530',textColor:'#fde68a',left:'',body:'V is for how I feel every time you laugh.<br><br>Vividly. Completely. Every sense of me alive to the fact of you.',width:22,height:'92%'},
+  {letter:'A',title:'Amazing',chapter:'Chapter A',heading:'The Letter A',color:'#4a3060',textColor:'#fff',left:'',body:'A is for Amazing.<br><br>But the word is too small. You exceed it. You exceed every word I know for you.<br><br>— Sudeepta',width:20,height:'88%'},
+  {letter:'N',title:'Natural',chapter:'Chapter N',heading:'The Letter N',color:'#5a3520',textColor:'#fde68a',left:'',body:'N is for Natural.<br><br>Nothing about loving you has ever felt like effort. It\'s the easiest, most natural thing I\'ve ever done.',width:18,height:'90%'},
+  {letter:'I',title:'Incredible',chapter:'Chapter I',heading:'The Letter I (again)',color:'#1a4a35',textColor:'#fff',left:'',body:'Another I.<br><br>Because once isn\'t enough.<br><br>Incredible. Irreplaceable. Infinitely loved.',width:16,height:'87%'},
+  // Row 2
+  {letter:'is',title:'is',chapter:'Interlude',heading:'"is"',color:'#8b6a40',textColor:'#fff',left:'',body:'The smallest word doing the biggest work.<br><br>"Shivani is" — and whatever comes next is something wonderful.',width:22,height:'82%'},
+  {letter:'my',title:'my',chapter:'Possession (loving kind)',heading:'"my"',color:'#6b2030',textColor:'#fde68a',left:'',body:'My person.<br>My favourite.<br>My home.<br><br>All of these, and still not enough words.',width:22,height:'88%'},
+  {letter:'fav',title:'favourite',chapter:'Chapter: Favourite',heading:'Favourite',color:'#2a5040',textColor:'#fff',left:'',body:'You are my favourite story.<br>My favourite surprise.<br>My favourite sound.<br>My favourite reason to look forward to things.',width:26,height:'91%'},
+  {letter:'our',title:'ite',chapter:'(continued)',heading:'...ourite',color:'#5a4010',textColor:'#fde68a',left:'',body:'My favourite person to be quiet with.<br>My favourite adventure.<br>My favourite everything.',width:22,height:'85%'},
+  {letter:'ite',title:'story',chapter:'The End (of this word)',heading:'...ite',color:'#3a2a5a',textColor:'#fff',left:'',body:'— and that\'s just what you are.<br><br>My absolute favourite.',width:20,height:'89%'},
+  {letter:'story',title:'story',chapter:'The Main Chapter',heading:'Story',color:'#6b4020',textColor:'#fde68a',left:'',body:'We are a story I never want to finish reading.<br><br>Every page better than the last.<br>Every chapter worth staying up too late for.',width:26,height:'93%'},
+  // Row 3 — special book
+  {letter:'📖',title:'Shivani — A Love Story',chapter:'The Complete Edition',heading:'Shivani — A Love Story',color:'#8b1a2a',textColor:'#fde68a',isSpecial:true,left:'photo',body:'This is the book I keep returning to.<br><br>It starts with you walking in.<br>It never ends.<br><br>Every page is my favourite.<br><br>I love you more than this tiny book can hold. More than all the books on this shelf.<br><br>More than words, honestly.<br><br>— Sudeepta',width:32,height:'95%'},
+];
+
+// Build shelves
+const container=document.getElementById('booksContainer');
+const row1=document.createElement('div');row1.className='shelf-books';
+const row2=document.createElement('div');row2.className='shelf-books';
+const row3=document.createElement('div');row3.className='shelf-books';
+container.appendChild(row1);container.appendChild(row2);container.appendChild(row3);
+
+let openedBooks=0;
+const totalBooks=bookData.length;
+
+bookData.forEach((b,i)=>{
+  const el=document.createElement('div');
+  el.className='book-spine'+(b.isSpecial?' book-special':'');
+  el.style.cssText=`width:${b.width}px;height:${b.height};background:${b.color};border:1px solid rgba(255,255,255,0.1)`;
+  el.innerHTML=`<div class="book-spine-text" style="color:${b.textColor}">${b.letter}</div>`;
+  el.addEventListener('click',()=>openBook(b,el));
+  if(i<7)row1.appendChild(el);
+  else if(i<13)row2.appendChild(el);
+  else row3.appendChild(el);
+});
+
+function openBook(b,el){
+  el.classList.add('active');
+  setTimeout(()=>el.classList.remove('active'),600);
+  openedBooks++;
+  if(openedBooks>=totalBooks-1)triggerFireplace();
+
+  document.getElementById('modalChapter').textContent=b.chapter;
+  document.getElementById('modalHeading').textContent=b.heading;
+
+  const leftEl=document.getElementById('modalLeftContent');
+  const bodyEl=document.getElementById('modalBody');
+
+  if(b.left==='photo'){
+    leftEl.innerHTML=`<img src="../../image.jpg" alt="Shivani" class="special-portrait"><div class="book-dedication">For Shivani,<br>my favourite story.<br>— Sudeepta ♡</div>`;
+  } else {
+    leftEl.innerHTML=`<div class="book-chapter" style="margin-top:20px;font-size:28px">${b.letter}</div>`;
+  }
+  bodyEl.innerHTML=b.body;
+  document.getElementById('bookModal').classList.add('open');
+}
+
+function closeBook(){
+  document.getElementById('bookModal').classList.remove('open');
+}
+
+function triggerFireplace(){
+  // Build flames
+  const area=document.getElementById('fireArea');
+  area.innerHTML='';
+  const flameColors=[['#ff6b35','#ff2d00'],['#ffd700','#ff8c00'],['#ff4500','#ff6b00']];
+  for(let f=0;f<6;f++){
+    const fl=document.createElement('div');
+    fl.className='flame';
+    const [c1,c2]=flameColors[f%3];
+    fl.style.cssText=`left:${10+f*13}%;width:${20+Math.random()*15}%;height:${50+Math.random()*40}%;background:linear-gradient(0deg,${c2},${c1},rgba(255,220,50,0.7));animation-duration:${0.4+Math.random()*0.3}s;animation-delay:${f*0.05}s`;
+    area.appendChild(fl);
+    setTimeout(()=>fl.classList.add('lit'),100+f*50);
+  }
+  for(let e=0;e<8;e++){
+    const em=document.createElement('div');
+    em.className='ember';
+    em.style.cssText=`left:${20+Math.random()*60}%;bottom:${10+Math.random()*20}%;animation-duration:${1+Math.random()}s;animation-delay:${Math.random()*2}s;--dx:${(Math.random()-0.5)*40}`;
+    area.appendChild(em);
+    setTimeout(()=>em.classList.add('lit'),200+e*100);
+  }
+  // Show portrait
+  setTimeout(()=>{
+    document.getElementById('portraitAbove').classList.add('visible');
+    document.getElementById('helpText').textContent='Shivani — A Love Story ✦';
+  },800);
+}
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

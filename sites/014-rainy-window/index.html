@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>For Shivani — Rainy Window</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: #2a3f5f;
+    font-family: 'Lato', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #bg-img {
+    position: fixed;
+    inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    z-index: 1;
+    filter: blur(8px) brightness(0.6);
+    transition: filter 2s ease;
+  }
+  #bg-img.cleared { filter: blur(0px) brightness(0.85); }
+
+  .amber-glow {
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse at 60% 40%, rgba(255,180,80,0.18) 0%, transparent 65%);
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  #rain-canvas {
+    position: fixed; inset: 0;
+    z-index: 3;
+    cursor: crosshair;
+  }
+
+  /* Message popups */
+  .msg-popup {
+    position: fixed;
+    z-index: 10;
+    background: rgba(255,248,225,0.96);
+    border: 1px solid rgba(255,160,80,0.4);
+    border-radius: 8px;
+    padding: 14px 18px;
+    max-width: 220px;
+    pointer-events: none;
+    opacity: 0;
+    transform: scale(0.8);
+    transition: opacity 0.4s, transform 0.4s;
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: #3d2b1a;
+    line-height: 1.6;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  .msg-popup.show { opacity: 1; transform: scale(1); }
+
+  /* Counter */
+  .counter {
+    position: fixed;
+    top: 20px; right: 20px;
+    z-index: 20;
+    color: rgba(255,255,255,0.7);
+    font-size: 12px;
+    letter-spacing: 0.2em;
+  }
+
+  /* Hint */
+  .hint {
+    position: fixed;
+    bottom: 36px; left: 0; right: 0;
+    text-align: center;
+    z-index: 20;
+    color: rgba(255,255,255,0.6);
+    font-size: 12px;
+    letter-spacing: 0.25em;
+    animation: pulseHint 2s ease-in-out infinite;
+    pointer-events: none;
+    transition: opacity 0.5s;
+  }
+  @keyframes pulseHint { 0%,100%{opacity:0.35} 50%{opacity:0.8} }
+  .hint.hide { opacity: 0; }
+
+  /* Final overlay */
+  #final-msg {
+    position: fixed;
+    inset: 0;
+    z-index: 15;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 80px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1.5s ease;
+  }
+  #final-msg.show { opacity: 1; }
+  .final-text {
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: 22px;
+    color: #fff;
+    text-align: center;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.8), 0 0 60px rgba(255,200,100,0.4);
+    line-height: 1.7;
+    padding: 0 28px;
+  }
+  .final-sub {
+    font-size: 13px;
+    letter-spacing: 0.25em;
+    color: rgba(255,255,255,0.7);
+    margin-top: 10px;
+    font-style: normal;
+    font-family: 'Lato', sans-serif;
+  }
+</style>
+</head>
+<body>
+
+<img id="bg-img" src="../../image.jpg" alt="Shivani">
+<div class="amber-glow"></div>
+<canvas id="rain-canvas"></canvas>
+
+<div class="counter" id="counter">0 / 7</div>
+<div class="hint" id="hint">tap the rain to clear it ↓</div>
+<div id="final-msg">
+  <div>
+    <div class="final-text">"I see you more clearly every day."</div>
+    <div class="final-sub">— Sudeepta, through every storm</div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('rain-canvas');
+const ctx = canvas.getContext('2d');
+let W = canvas.width = window.innerWidth;
+let H = canvas.height = window.innerHeight;
+window.addEventListener('resize', () => {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+});
+
+const MESSAGES = [
+  "You are the warmth behind every cold window.",
+  "Every raindrop reminds me of your name.",
+  "I could watch this storm with you forever.",
+  "You make rainy days feel like the best days.",
+  "Behind this blur — you've always been there.",
+  "The rain doesn't scare me when you're near.",
+  "Seven ways to say: I love you, Shivani."
+];
+
+let tapsLeft = 7;
+let tapsDone = 0;
+const msgEls = [];
+const clearCircles = [];
+let rainDone = false;
+let frameNum = 0;
+
+// Rain drops
+const drops = [];
+const DROP_COUNT = 120;
+for (let i = 0; i < DROP_COUNT; i++) {
+  drops.push({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    len: 8 + Math.random() * 20,
+    speed: 4 + Math.random() * 8,
+    opacity: 0.15 + Math.random() * 0.35,
+    angle: Math.PI / 2 + (Math.random() - 0.5) * 0.3
+  });
+}
+
+// Ripple effects
+const ripples = [];
+
+function addRipple(x, y) {
+  ripples.push({ x, y, r: 5, maxR: 40, opacity: 0.8, color: 'rgba(126,163,204,' });
+}
+
+function drawRain() {
+  if (rainDone) return;
+  drops.forEach(d => {
+    ctx.beginPath();
+    ctx.moveTo(d.x, d.y);
+    ctx.lineTo(d.x + Math.cos(d.angle) * d.len, d.y + Math.sin(d.angle) * d.len);
+    ctx.strokeStyle = `rgba(126,163,204,${d.opacity})`;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    d.y += d.speed;
+    if (d.y > H + d.len) { d.y = -d.len; d.x = Math.random() * W; }
+  });
+}
+
+function drawRipples() {
+  for (let i = ripples.length - 1; i >= 0; i--) {
+    const r = ripples[i];
+    r.r += 2.5;
+    r.opacity -= 0.04;
+    if (r.opacity <= 0) { ripples.splice(i, 1); continue; }
+    ctx.beginPath();
+    ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+    ctx.strokeStyle = r.color + r.opacity + ')';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+}
+
+function drawClearCircles() {
+  clearCircles.forEach(c => {
+    // Draw a clear "wiped" circle using destination-out
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.8)';
+    ctx.fill();
+    ctx.restore();
+    if (c.r < c.maxR) c.r += 1.5;
+  });
+}
+
+// Overlay layer (rain haze on top of img)
+function drawHaze() {
+  ctx.fillStyle = 'rgba(42, 63, 95, 0.45)';
+  ctx.fillRect(0, 0, W, H);
+
+  // Window condensation streaks
+  if (!rainDone) {
+    for (let i = 0; i < 15; i++) {
+      const sx = (i / 15) * W + Math.sin(frameNum * 0.01 + i) * 5;
+      const sy = 0;
+      const ey = H * (0.3 + 0.5 * Math.random());
+      const grad = ctx.createLinearGradient(sx, sy, sx, ey);
+      grad.addColorStop(0, 'rgba(126,163,204,0.0)');
+      grad.addColorStop(0.5, 'rgba(126,163,204,0.12)');
+      grad.addColorStop(1, 'rgba(126,163,204,0.0)');
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx + Math.sin(frameNum * 0.005 + i) * 3, ey);
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+  }
+}
+
+function animate() {
+  frameNum++;
+  ctx.clearRect(0, 0, W, H);
+  if (!rainDone) {
+    drawHaze();
+    drawRain();
+    drawClearCircles();
+  }
+  drawRipples();
+  requestAnimationFrame(animate);
+}
+animate();
+
+// Show message near tap
+function showMessage(x, y, text) {
+  const el = document.createElement('div');
+  el.className = 'msg-popup';
+  el.textContent = text;
+  // Position: keep within bounds
+  const mw = 220, mh = 80;
+  let lx = x - mw / 2, ly = y - mh - 20;
+  lx = Math.max(10, Math.min(W - mw - 10, lx));
+  ly = Math.max(10, Math.min(H - mh - 10, ly));
+  el.style.left = lx + 'px';
+  el.style.top = ly + 'px';
+  document.body.appendChild(el);
+  msgEls.push(el);
+
+  setTimeout(() => el.classList.add('show'), 10);
+  setTimeout(() => {
+    el.classList.remove('show');
+    setTimeout(() => el.remove(), 500);
+  }, 3000);
+}
+
+function handleTap(e) {
+  if (rainDone) return;
+  e.preventDefault();
+  const touch = e.touches ? e.touches[0] : e;
+  const x = touch.clientX, y = touch.clientY;
+
+  if (tapsDone >= 7) return;
+
+  addRipple(x, y);
+  clearCircles.push({ x, y, r: 5, maxR: 80 });
+  showMessage(x, y, MESSAGES[tapsDone]);
+  tapsDone++;
+
+  document.getElementById('counter').textContent = tapsDone + ' / 7';
+
+  if (tapsDone === 1) document.getElementById('hint').classList.add('hide');
+
+  if (tapsDone >= 7) {
+    rainDone = true;
+    drops.length = 0;
+    document.getElementById('bg-img').classList.add('cleared');
+    document.getElementById('counter').style.opacity = '0';
+    document.getElementById('hint').style.opacity = '0';
+    setTimeout(() => {
+      document.getElementById('final-msg').classList.add('show');
+    }, 2000);
+  }
+}
+
+canvas.addEventListener('touchstart', handleTap, { passive: false });
+canvas.addEventListener('click', handleTap);
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

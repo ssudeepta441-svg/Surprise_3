@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Memory Game — Find Your Match</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{width:100%;height:100%;overflow:hidden;background:#0d0020;touch-action:manipulation;}
+
+body{
+  display:flex;flex-direction:column;align-items:center;
+  font-family:'Lato',sans-serif;
+}
+
+#header{
+  padding:14px 16px 8px;
+  text-align:center;
+  width:100%;
+}
+#header h1{
+  font-family:'Playfair Display',serif;
+  color:#e8c4f0;
+  font-size:clamp(16px,5vw,22px);
+  letter-spacing:1px;
+}
+#stats{
+  display:flex;gap:20px;justify-content:center;
+  margin-top:6px;
+}
+.stat{
+  color:#a78bda;
+  font-size:13px;
+}
+.stat span{color:#e8c4f0;font-weight:700;}
+
+#grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+  padding:8px 12px;
+  width:100%;
+  max-width:420px;
+  flex:1;
+  align-content:center;
+}
+
+.card{
+  aspect-ratio:3/4;
+  perspective:600px;
+  cursor:pointer;
+  position:relative;
+}
+.card-inner{
+  width:100%;height:100%;
+  transform-style:preserve-3d;
+  transition:transform 0.4s ease;
+  position:relative;
+}
+.card.flipped .card-inner,
+.card.matched .card-inner{
+  transform:rotateY(180deg);
+}
+.card-front,.card-back{
+  position:absolute;inset:0;
+  border-radius:10px;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+.card-front{
+  background:#1e0040;
+  border:2px solid #3d1a6e;
+}
+.card-front::before{
+  content:'';
+  position:absolute;inset:0;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(120,60,200,0.3) 0%, transparent 50%),
+    radial-gradient(circle at 70% 70%, rgba(80,20,160,0.2) 0%, transparent 50%);
+}
+.card-front::after{
+  content:'♥';
+  font-size:24px;
+  color:rgba(200,140,255,0.2);
+  position:absolute;
+}
+.card-back{
+  transform:rotateY(180deg);
+  border:2px solid rgba(255,255,255,0.3);
+  flex-direction:column;
+  text-align:center;
+  padding:8px 6px;
+}
+.card-back .card-emoji{
+  font-size:clamp(18px,5vw,26px);
+  margin-bottom:4px;
+}
+.card-back .card-text{
+  font-size:clamp(8px,2.5vw,11px);
+  font-weight:700;
+  color:#fff;
+  line-height:1.3;
+  text-shadow:0 1px 3px rgba(0,0,0,0.5);
+}
+
+/* Card pair colors */
+.pair-0 .card-back{background:linear-gradient(135deg,#e91e8c,#9c27b0);}
+.pair-1 .card-back{background:linear-gradient(135deg,#ff6b35,#f7931e);}
+.pair-2 .card-back{background:linear-gradient(135deg,#2196f3,#00bcd4);}
+.pair-3 .card-back{background:linear-gradient(135deg,#4caf50,#8bc34a);}
+.pair-4 .card-back{background:linear-gradient(135deg,#ff4081,#ff80ab);}
+.pair-5 .card-back{background:linear-gradient(135deg,#7c4dff,#448aff);}
+.pair-6 .card-back{background:linear-gradient(135deg,#ff6e40,#ffab40);}
+.pair-7 .card-back{background:linear-gradient(135deg,#ec407a,#f48fb1);}
+
+/* Portrait card */
+.card-portrait img{
+  width:100%;height:100%;
+  object-fit:cover;
+  object-position:center top;
+}
+.card-portrait{
+  background:#000!important;
+  border:3px solid #d4af37!important;
+}
+
+/* Matched glow */
+.card.matched .card-inner{
+  filter:drop-shadow(0 0 8px rgba(255,180,50,0.8));
+}
+
+/* Shake animation */
+@keyframes shake{
+  0%,100%{transform:translateX(0);}
+  20%{transform:translateX(-6px);}
+  40%{transform:translateX(6px);}
+  60%{transform:translateX(-4px);}
+  80%{transform:translateX(4px);}
+}
+.card.wrong{
+  animation:shake 0.4s ease;
+}
+
+/* Confetti */
+.confetti-piece{
+  position:fixed;
+  width:10px;height:10px;
+  top:-20px;
+  pointer-events:none;
+  z-index:200;
+  border-radius:2px;
+  animation:confetti-fall linear forwards;
+}
+@keyframes confetti-fall{
+  0%{transform:translateY(0) rotateZ(0) rotateX(0);opacity:1;}
+  100%{transform:translateY(110vh) rotateZ(720deg) rotateX(360deg);opacity:0;}
+}
+
+/* Finale overlay */
+#finale{
+  position:fixed;inset:0;
+  background:rgba(10,0,30,0.97);
+  z-index:100;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;
+  transition:opacity 0.8s;
+  padding:20px;
+}
+#finale.visible{opacity:1;pointer-events:all;}
+#finale img{
+  width:min(80vw,300px);
+  height:min(65vh,430px);
+  object-fit:cover;
+  object-position:center top;
+  border-radius:12px;
+  border:4px solid #d4af37;
+  box-shadow:0 0 40px rgba(212,175,55,0.5);
+  margin-bottom:20px;
+}
+#finale h2{
+  font-family:'Playfair Display',serif;
+  color:#e8c4f0;
+  font-size:22px;
+  text-align:center;
+  margin-bottom:12px;
+}
+#finale p{
+  color:#c4a8e8;
+  font-size:14px;
+  text-align:center;
+  line-height:1.7;
+  max-width:340px;
+}
+#finale .moves-final{
+  margin-top:14px;
+  color:#a78bda;
+  font-size:13px;
+}
+</style>
+</head>
+<body>
+
+<div id="header">
+  <h1>Find Your Perfect Match</h1>
+  <div id="stats">
+    <div class="stat">Moves: <span id="move-count">0</span></div>
+    <div class="stat">Matched: <span id="match-count">0</span>/8</div>
+  </div>
+</div>
+
+<div id="grid"></div>
+
+<div id="finale">
+  <img src="../../image.jpg" alt="Shivani">
+  <h2>You found your perfect match.</h2>
+  <p>Every pair on this board leads to the same truth — Shivani and Sudeepta belong together. No shuffle in the universe could change that.</p>
+  <div class="moves-final" id="final-moves"></div>
+</div>
+
+<script>
+const pairs = [
+  {emoji:'💫',top:'You',bottom:'Complete Me',pair:0},
+  {emoji:'🌹',top:'Your Laugh',bottom:'Lights Up Rooms',pair:1},
+  {emoji:'🏠',top:'Your Heart',bottom:'Is My Home',pair:2},
+  {emoji:'⭐',top:'Your Eyes',bottom:'Are My Stars',pair:3},
+  {emoji:'🌊',top:'Your Voice',bottom:'Calms My Storms',pair:4},
+  {emoji:'🔥',top:'Your Love',bottom:'Keeps Me Warm',pair:5},
+  {emoji:'🌺',top:'You Bloom',bottom:'In Everything',pair:6},
+  {emoji:'💝',top:'Portrait',bottom:'Perfect Match',pair:7},
+];
+
+let cards = [];
+let flipped = [];
+let matched = 0;
+let moves = 0;
+let locked = false;
+
+function buildDeck(){
+  let deck = [];
+  pairs.forEach((p,i) => {
+    deck.push({...p, id:`a${i}`, isPortrait: i===7, side:'A'});
+    if(i===7){
+      deck.push({...p, id:`b${i}`, isPortrait: false, side:'B',
+        emoji:'💝', top:'You Are My', bottom:'Perfect Match'});
+    } else {
+      deck.push({...p, id:`b${i}`, isPortrait: false, side:'B'});
+    }
+  });
+  return shuffle(deck);
+}
+
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+
+function render(){
+  const grid = document.getElementById('grid');
+  grid.innerHTML='';
+  cards.forEach((c,idx)=>{
+    const el = document.createElement('div');
+    el.className=`card pair-${c.pair}`;
+    el.dataset.idx=idx;
+    el.dataset.pair=c.pair;
+    el.innerHTML=`<div class="card-inner">
+      <div class="card-front"></div>
+      <div class="card-back ${c.isPortrait?'card-portrait':''}">
+        ${c.isPortrait
+          ? `<img src="../../image.jpg" alt="Shivani">`
+          : `<div class="card-emoji">${c.emoji}</div><div class="card-text">${c.top}<br>${c.bottom}</div>`
+        }
+      </div>
+    </div>`;
+    el.addEventListener('click',()=>flipCard(idx,el));
+    grid.appendChild(el);
+  });
+}
+
+function flipCard(idx,el){
+  if(locked) return;
+  if(el.classList.contains('flipped')||el.classList.contains('matched')) return;
+  if(flipped.length>=2) return;
+
+  el.classList.add('flipped');
+  flipped.push({idx,el,pair:cards[idx].pair});
+
+  if(flipped.length===2){
+    moves++;
+    document.getElementById('move-count').textContent=moves;
+    locked=true;
+    const [a,b]=flipped;
+    if(a.pair===b.pair){
+      // Match
+      setTimeout(()=>{
+        a.el.classList.remove('flipped');
+        b.el.classList.remove('flipped');
+        a.el.classList.add('matched');
+        b.el.classList.add('matched');
+        matched++;
+        document.getElementById('match-count').textContent=matched;
+        flipped=[];
+        locked=false;
+        if(matched===8) setTimeout(showFinale,600);
+      },500);
+    } else {
+      // Wrong
+      setTimeout(()=>{
+        a.el.classList.add('wrong');
+        b.el.classList.add('wrong');
+        setTimeout(()=>{
+          a.el.classList.remove('flipped','wrong');
+          b.el.classList.remove('flipped','wrong');
+          flipped=[];
+          locked=false;
+        },400);
+      },800);
+    }
+  }
+}
+
+function showFinale(){
+  launchConfetti();
+  document.getElementById('final-moves').textContent=`Completed in ${moves} moves — every one worth it.`;
+  document.getElementById('finale').classList.add('visible');
+}
+
+function launchConfetti(){
+  const colors=['#e91e8c','#d4af37','#7c4dff','#ff6b35','#00bcd4','#ff80ab'];
+  for(let i=0;i<60;i++){
+    const p=document.createElement('div');
+    p.className='confetti-piece';
+    p.style.left=Math.random()*100+'vw';
+    p.style.backgroundColor=colors[Math.floor(Math.random()*colors.length)];
+    p.style.animationDuration=(1.5+Math.random()*2)+'s';
+    p.style.animationDelay=(Math.random()*1)+'s';
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),(3500));
+  }
+}
+
+cards=buildDeck();
+render();
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

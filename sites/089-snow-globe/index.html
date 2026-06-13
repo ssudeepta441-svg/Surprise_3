@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Shake the Globe</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Dancing+Script:wght@600;700&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:linear-gradient(180deg,#1a1030,#0d0820,#1a1030);overflow:hidden;width:100vw;height:100vh;touch-action:manipulation;font-family:'Playfair Display',serif;display:flex;flex-direction:column;align-items:center;justify-content:center}
+
+/* TITLE */
+.title-text{color:rgba(253,230,138,0.7);font-family:'Dancing Script',cursive;font-size:clamp(18px,5vw,26px);margin-bottom:4vh;letter-spacing:1px;text-align:center}
+
+/* GLOBE GROUP */
+.globe-group{display:flex;flex-direction:column;align-items:center;cursor:pointer;position:relative}
+
+/* GLOBE */
+.globe{position:relative;width:min(70vw,280px);height:min(70vw,280px);border-radius:50%;background:radial-gradient(ellipse at 30% 30%,rgba(200,220,255,0.15) 0%,rgba(150,180,240,0.08) 40%,rgba(20,15,50,0.9) 100%);box-shadow:inset -20px -20px 50px rgba(0,0,0,0.4),inset 5px 5px 20px rgba(200,210,255,0.08),0 0 60px rgba(100,150,255,0.1),0 8px 30px rgba(0,0,0,0.5);overflow:hidden;border:3px solid rgba(180,200,240,0.15)}
+
+/* Portrait inside globe */
+.globe-portrait{position:absolute;inset:0;border-radius:50%;overflow:hidden;opacity:1;transition:opacity 1s}
+.globe-portrait img{width:100%;height:100%;object-fit:cover;object-position:center top}
+.globe-portrait-vignette{position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at center,transparent 35%,rgba(10,8,30,0.7) 75%,rgba(10,8,30,0.95) 100%)}
+
+/* Portrait full (last shake) */
+.globe-portrait-full{position:absolute;inset:0;border-radius:50%;overflow:hidden;opacity:0;transition:opacity 1.5s ease}
+.globe-portrait-full img{width:100%;height:100%;object-fit:cover;object-position:center top}
+.globe-portrait-full.visible{opacity:1}
+
+/* Canvas on top */
+.snow-canvas{position:absolute;inset:0;border-radius:50%}
+
+/* Glass highlight */
+.glass-highlight{position:absolute;top:8%;left:18%;width:30%;height:25%;background:radial-gradient(ellipse,rgba(255,255,255,0.12),transparent);border-radius:50%;pointer-events:none}
+
+/* BASE */
+.base{width:min(80vw,320px);height:min(14vw,55px);background:linear-gradient(180deg,#d4af37,#b8860b,#8b6914);border-radius:0 0 30px 30px;position:relative;box-shadow:0 6px 20px rgba(0,0,0,0.5);margin-top:-8px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.base::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,0.04) 0px,rgba(255,255,255,0.04) 1px,transparent 1px,transparent 6px)}
+.base-connector{width:min(20vw,80px);height:min(6vw,24px);background:linear-gradient(180deg,#b8860b,#8b6914);margin:-24px auto 0;border-radius:4px 4px 0 0;position:relative;z-index:-1}
+.base-text{color:rgba(255,255,255,0.85);font-family:'Dancing Script',cursive;font-size:clamp(11px,3vw,15px);text-align:center;padding:0 16px;line-height:1.3;text-shadow:0 1px 2px rgba(0,0,0,0.5)}
+
+/* SHAKE HINT */
+.shake-hint{margin-top:20px;color:rgba(253,230,138,0.5);font-family:'Caveat',cursive;font-size:16px;text-align:center;animation:hint-pulse 2s infinite}
+@keyframes hint-pulse{0%,100%{opacity:0.3}50%{opacity:0.8}}
+
+/* SHAKE COUNTER */
+.shake-counter{position:absolute;top:10px;right:16px;display:flex;gap:6px}
+.shake-dot{width:10px;height:10px;border-radius:50%;background:rgba(253,230,138,0.2);transition:background 0.5s,box-shadow 0.5s}
+.shake-dot.filled{background:rgba(253,230,138,0.9);box-shadow:0 0 6px rgba(253,230,138,0.6)}
+
+/* SHAKE ANIMATION */
+@keyframes shake-anim{0%,100%{transform:rotate(0deg)}10%{transform:rotate(-8deg)}20%{transform:rotate(8deg)}30%{transform:rotate(-6deg)}40%{transform:rotate(6deg)}50%{transform:rotate(-4deg)}60%{transform:rotate(4deg)}70%{transform:rotate(-2deg)}80%{transform:rotate(2deg)}90%{transform:rotate(0deg)}}
+.globe-group.shaking{animation:shake-anim 0.6s ease}
+</style>
+</head>
+<body>
+<div class="title-text">Shake gently 🌨️</div>
+
+<div class="globe-group" id="globeGroup">
+  <div class="globe" id="globe">
+    <div class="globe-portrait">
+      <img src="../../image.jpg" alt="Shivani">
+      <div class="globe-portrait-vignette"></div>
+    </div>
+    <div class="globe-portrait-full" id="portraitFull">
+      <img src="../../image.jpg" alt="Shivani">
+    </div>
+    <canvas class="snow-canvas" id="snowCanvas"></canvas>
+    <div class="glass-highlight"></div>
+  </div>
+
+  <div class="base-connector"></div>
+  <div class="base">
+    <div class="base-text" id="baseText">Tap to shake the snow globe</div>
+  </div>
+</div>
+
+<div class="shake-hint" id="shakeHint">tap or shake your phone</div>
+
+<div class="shake-counter" id="shakeDots"></div>
+
+<script>
+const messages=[
+  "Shake gently — like how I hold your heart 🌨️",
+  "Watch how everything swirls and settles...",
+  "Every time things settle — you make it beautiful again",
+  "Some people are worth all the snowstorms ✨",
+  "She is the whole world inside a globe. She is everything.",
+];
+const totalShakes=5;
+let shakeCount=0;
+let isShaking=false;
+let tiltX=0, tiltY=0;
+
+// Build dots
+const dots=document.getElementById('shakeDots');
+for(let i=0;i<totalShakes;i++){
+  const d=document.createElement('div');
+  d.className='shake-dot';
+  d.id='dot'+i;
+  dots.appendChild(d);
+}
+
+// Canvas setup
+const canvas=document.getElementById('snowCanvas');
+const ctx=canvas.getContext('2d');
+const globeEl=document.getElementById('globe');
+
+function resizeCanvas(){
+  canvas.width=globeEl.offsetWidth;
+  canvas.height=globeEl.offsetHeight;
+}
+resizeCanvas();
+window.addEventListener('resize',resizeCanvas);
+
+// Snow particles
+const particles=[];
+const R=canvas.width/2;
+for(let i=0;i<80;i++){
+  const angle=Math.random()*Math.PI*2;
+  const r=Math.random()*R*0.85;
+  particles.push({
+    x:R+Math.cos(angle)*r,
+    y:R+Math.sin(angle)*r,
+    r:1+Math.random()*2,
+    vx:(Math.random()-0.5)*0.3,
+    vy:-0.5-Math.random()*0.5,
+    settled:true,
+    opacity:0.6+Math.random()*0.4,
+  });
+}
+
+function applyImpulse(strength){
+  particles.forEach(p=>{
+    p.vx=(Math.random()-0.5)*strength;
+    p.vy=(-Math.random()*strength-0.5);
+    p.settled=false;
+  });
+}
+
+function updateParticles(){
+  const cx=R, cy=R;
+  const friction=0.985;
+  const gravity=0.04+tiltY*0.02;
+  const wind=tiltX*0.02;
+
+  particles.forEach(p=>{
+    if(p.settled)return;
+    p.vx=(p.vx+wind)*friction;
+    p.vy=(p.vy+gravity)*friction;
+    p.x+=p.vx;
+    p.y+=p.vy;
+
+    // Keep inside circle
+    const dx=p.x-cx, dy=p.y-cy;
+    const dist=Math.sqrt(dx*dx+dy*dy);
+    if(dist>R*0.88){
+      const nx=dx/dist, ny=dy/dist;
+      p.x=cx+nx*R*0.88;
+      p.y=cy+ny*R*0.88;
+      const dot=p.vx*nx+p.vy*ny;
+      p.vx-=2*dot*nx*0.3;
+      p.vy-=2*dot*ny*0.3;
+    }
+
+    // Settle if slow
+    if(Math.abs(p.vx)<0.05 && Math.abs(p.vy)<0.1){
+      p.settled=true;
+    }
+  });
+}
+
+function drawParticles(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  // Clip to circle
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(R,R,R*0.9,0,Math.PI*2);
+  ctx.clip();
+  particles.forEach(p=>{
+    ctx.globalAlpha=p.opacity*(p.settled?0.4:0.85);
+    ctx.fillStyle='#fff';
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fill();
+  });
+  ctx.restore();
+  ctx.globalAlpha=1;
+}
+
+function loop(){
+  updateParticles();
+  drawParticles();
+  requestAnimationFrame(loop);
+}
+loop();
+
+// Shake
+function shake(){
+  if(isShaking)return;
+  if(shakeCount>=totalShakes)return;
+  isShaking=true;
+
+  const group=document.getElementById('globeGroup');
+  group.classList.add('shaking');
+  setTimeout(()=>group.classList.remove('shaking'),700);
+
+  applyImpulse(4+Math.random()*2);
+
+  // Update counter
+  document.getElementById('dot'+shakeCount).classList.add('filled');
+  document.getElementById('baseText').textContent=messages[shakeCount];
+  shakeCount++;
+
+  // Last shake
+  if(shakeCount>=totalShakes){
+    setTimeout(()=>{
+      document.getElementById('portraitFull').classList.add('visible');
+      document.getElementById('shakeHint').textContent='Shivani ✨ My whole world.';
+      document.getElementById('shakeHint').style.color='rgba(253,230,138,0.8)';
+    },1500);
+  }
+
+  setTimeout(()=>{isShaking=false;},800);
+}
+
+document.getElementById('globeGroup').addEventListener('click',shake);
+document.getElementById('globeGroup').addEventListener('touchstart',e=>{
+  e.preventDefault();
+  shake();
+},{passive:false});
+
+// Device motion
+window.addEventListener('devicemotion',e=>{
+  const acc=e.accelerationIncludingGravity;
+  if(!acc)return;
+  const mag=Math.sqrt(acc.x*acc.x+acc.y*acc.y+acc.z*acc.z);
+  if(mag>18)shake();
+  tiltX=(acc.x||0)/10;
+  tiltY=(acc.y||0)/10;
+});
+
+// Initial hint
+setTimeout(()=>{
+  document.getElementById('shakeHint').style.opacity='1';
+},800);
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

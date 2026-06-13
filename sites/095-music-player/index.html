@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Love Story Player</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:#1a1a2e;color:#fff;font-family:'Lato',sans-serif;
+    min-height:100vh;-webkit-tap-highlight-color:transparent;overflow-x:hidden;}
+
+  .player-card{
+    max-width:420px;margin:0 auto;
+    padding:30px 20px 40px;
+    display:flex;flex-direction:column;align-items:center;
+  }
+
+  .album-circle{
+    width:58vw;max-width:230px;height:58vw;max-height:230px;
+    border-radius:50%;overflow:hidden;position:relative;
+    border:3px solid rgba(255,100,160,0.4);
+    box-shadow:0 0 40px rgba(255,100,160,0.3);
+    margin-bottom:28px;flex-shrink:0;
+  }
+  .album-circle img{
+    width:100%;height:100%;object-fit:cover;object-position:center top;
+  }
+  .album-circle::after{
+    content:'';position:absolute;inset:0;border-radius:50%;
+    background:radial-gradient(transparent 40%, rgba(26,26,46,0.4) 100%);
+  }
+
+  .now-playing{text-align:center;margin-bottom:24px;width:100%;}
+  .track-title{font-size:18px;font-weight:700;color:#fff;margin-bottom:4px;}
+  .track-sub{font-size:12px;color:#888;letter-spacing:1px;}
+
+  /* Progress */
+  .progress-row{width:100%;margin-bottom:20px;}
+  .prog-bar{
+    width:100%;height:4px;background:#333;border-radius:4px;overflow:hidden;cursor:pointer;
+  }
+  .prog-fill{height:100%;background:linear-gradient(to right,#ff4d8b,#ff85b3);width:0%;
+    transition:width 0.5s linear;border-radius:4px;}
+  .time-row{display:flex;justify-content:space-between;font-size:11px;color:#555;margin-top:6px;}
+
+  /* Controls */
+  .controls{display:flex;align-items:center;gap:28px;margin-bottom:30px;}
+  .ctrl{background:none;border:none;color:#888;font-size:20px;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;padding:6px;}
+  .ctrl:hover{color:#fff;}
+  .play-btn{
+    width:56px;height:56px;border-radius:50%;
+    background:linear-gradient(135deg,#ff4d8b,#e91e8c);
+    border:none;cursor:pointer;color:#fff;font-size:20px;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 20px rgba(255,77,139,0.5);
+    -webkit-tap-highlight-color:transparent;
+  }
+
+  /* EQ bars */
+  .eq-wrap{
+    display:flex;align-items:flex-end;gap:4px;height:50px;
+    margin-bottom:28px;
+  }
+  .eq-bar{
+    width:6px;border-radius:3px 3px 0 0;
+    background:linear-gradient(to top,#ff4d8b,#ff85b3,#ffd6e7);
+    animation:eq 1s ease-in-out infinite;
+  }
+  .eq-bar.stopped{animation-play-state:paused;height:4px!important;}
+  @keyframes eq{0%,100%{height:8px;}50%{height:40px;}}
+
+  /* Track list */
+  .tracklist{width:100%;}
+  .tracklist-title{font-size:11px;letter-spacing:3px;color:#555;text-transform:uppercase;
+    margin-bottom:14px;padding-left:4px;}
+  .track-item{
+    display:flex;align-items:center;gap:14px;
+    padding:12px 10px;border-radius:10px;cursor:pointer;
+    transition:background 0.2s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .track-item:hover,.track-item.active{background:rgba(255,77,139,0.1);}
+  .track-item.active .track-num{color:#ff4d8b;}
+  .track-item.active .ti-title{color:#ff4d8b;}
+  .track-num{font-size:13px;color:#555;min-width:22px;text-align:center;}
+  .ti-info{flex:1;}
+  .ti-title{font-size:14px;color:#ccc;line-height:1.3;}
+  .ti-sub{font-size:11px;color:#555;margin-top:2px;}
+  .ti-dur{font-size:12px;color:#444;}
+
+  /* Chapter narrative */
+  .chapter-box{
+    display:none;width:100%;
+    background:rgba(255,255,255,0.03);
+    border:1px solid rgba(255,77,139,0.2);
+    border-radius:14px;padding:22px;margin-top:20px;
+  }
+  .chapter-box.show{display:block;}
+  .chapter-title{font-size:11px;letter-spacing:3px;color:#ff4d8b;text-transform:uppercase;margin-bottom:14px;}
+  .chapter-text{
+    font-family:'Playfair Display',serif;font-style:italic;
+    font-size:16px;color:#ccc;line-height:1.8;
+    min-height:80px;
+  }
+  .typewriter-cursor{
+    display:inline-block;width:2px;height:1em;
+    background:#ff4d8b;animation:blink 0.8s step-end infinite;vertical-align:text-bottom;
+  }
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+</style>
+</head>
+<body>
+<div class="player-card">
+
+  <div class="album-circle">
+    <img src="../../image.jpg" alt="Shivani">
+  </div>
+
+  <div class="now-playing">
+    <div class="track-title" id="nowTitle">Select a track</div>
+    <div class="track-sub" id="nowSub">Our Love Story &nbsp;·&nbsp; 2024</div>
+  </div>
+
+  <div class="progress-row">
+    <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+    <div class="time-row"><span id="tNow">0:00</span><span id="tTotal">—</span></div>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl" onclick="prevTrack()">&#9664;</button>
+    <button class="play-btn" id="playBtn" onclick="togglePlay()">&#9654;</button>
+    <button class="ctrl" onclick="nextTrack()">&#9654;</button>
+  </div>
+
+  <div class="eq-wrap" id="eqWrap">
+    <div class="eq-bar stopped" style="animation-delay:0s"></div>
+    <div class="eq-bar stopped" style="animation-delay:0.15s"></div>
+    <div class="eq-bar stopped" style="animation-delay:0.3s"></div>
+    <div class="eq-bar stopped" style="animation-delay:0.45s"></div>
+    <div class="eq-bar stopped" style="animation-delay:0.1s"></div>
+    <div class="eq-bar stopped" style="animation-delay:0.25s"></div>
+    <div class="eq-bar stopped" style="animation-delay:0.4s"></div>
+    <div class="eq-bar stopped" style="animation-delay:0.05s"></div>
+    <div class="eq-bar stopped" style="animation-delay:0.35s"></div>
+    <div class="eq-bar stopped" style="animation-delay:0.2s"></div>
+  </div>
+
+  <div class="tracklist">
+    <div class="tracklist-title">Chapters</div>
+    <div id="trackListEl"></div>
+  </div>
+
+  <div class="chapter-box" id="chapterBox">
+    <div class="chapter-title" id="chapterLabel">Chapter</div>
+    <div class="chapter-text" id="chapterText"><span class="typewriter-cursor"></span></div>
+  </div>
+
+</div>
+
+<script>
+const tracks = [
+  {
+    title: "01 — The Beginning",
+    feat: "feat. Nervousness",
+    duration: "2:47",
+    seconds: 167,
+    chapter: "Chapter I: The Beginning",
+    story: "It started the way most extraordinary things do — quietly, unexpectedly, dressed as something ordinary. I saw you before you knew I was looking. There was a nervousness I hadn't felt in years. A flutter I'd almost forgotten the name of. I told myself it was nothing. I was wrong. I am so glad I was wrong."
+  },
+  {
+    title: "02 — First Laugh",
+    feat: "extended mix",
+    duration: "3:15",
+    seconds: 195,
+    chapter: "Chapter II: First Laugh",
+    story: "You laughed at something — I don't even remember what — and the whole room shifted. Not the room. Me. I shifted. Because your laugh is not a polite thing, a careful thing. It's real, complete, sudden. I wanted to spend the rest of my life being the reason for that sound. I still do."
+  },
+  {
+    title: "03 — When I Knew",
+    feat: "live version",
+    duration: "4:02",
+    seconds: 242,
+    chapter: "Chapter III: When I Knew",
+    story: "It wasn't a single moment. It was a hundred small ones, arriving slowly, like light into a room I hadn't noticed was dark. And then one day I said your name — just your name, to myself, quietly — and I understood. This is what knowing feels like. Not a question. Not a maybe. A certainty I'd carry forever."
+  },
+  {
+    title: "04 — Every Day",
+    feat: "album version",
+    duration: "3:28",
+    seconds: 208,
+    chapter: "Chapter IV: Every Day",
+    story: "The miracle of you is that I don't take you for granted. Every day I notice: there you are. Still choosing this. Still showing up fully. Still you. I hope you know how rare that is — to love someone and still, every single morning, feel lucky. That's what you've given me. Every day, that."
+  },
+  {
+    title: "05 — Forever",
+    feat: "∞ min",
+    duration: "∞",
+    seconds: null,
+    chapter: "Chapter V: Forever",
+    story: "This one doesn't stop. That's the point. There's no final note, no fade out, no 'the end.' Just: you. Just: us. Just: continuing. I don't want a conclusion. I want the song to keep playing — through every version of us, every season, every ordinary Tuesday that secretly holds everything. This track runs until the last star goes quiet. Maybe longer."
+  }
+];
+
+let currentTrack = -1;
+let playing = false;
+let playTimer = null;
+let elapsed = 0;
+let typeTimer = null;
+let typingIndex = 0;
+let typingStr = '';
+
+const trackListEl = document.getElementById('trackListEl');
+const playBtn = document.getElementById('playBtn');
+const progFill = document.getElementById('progFill');
+const tNow = document.getElementById('tNow');
+const tTotal = document.getElementById('tTotal');
+const nowTitle = document.getElementById('nowTitle');
+const nowSub = document.getElementById('nowSub');
+const eqBars = document.querySelectorAll('.eq-bar');
+const chapterBox = document.getElementById('chapterBox');
+const chapterLabel = document.getElementById('chapterLabel');
+const chapterText = document.getElementById('chapterText');
+
+tracks.forEach((t,i) => {
+  const div = document.createElement('div');
+  div.className = 'track-item';
+  div.id = 'ti' + i;
+  div.innerHTML = `<span class="track-num">${i+1}</span>
+    <div class="ti-info">
+      <div class="ti-title">${t.title}</div>
+      <div class="ti-sub">${t.feat}</div>
+    </div>
+    <span class="ti-dur">${t.duration}</span>`;
+  div.onclick = () => selectTrack(i);
+  trackListEl.appendChild(div);
+});
+
+function selectTrack(i) {
+  stopPlay();
+  currentTrack = i;
+  document.querySelectorAll('.track-item').forEach((el,j) => {
+    el.classList.toggle('active', j===i);
+  });
+  const t = tracks[i];
+  nowTitle.textContent = t.title;
+  nowSub.textContent = t.feat + ' · Our Love Story · 2024';
+  tTotal.textContent = t.duration;
+  elapsed = 0;
+  progFill.style.width = '0%';
+  tNow.textContent = '0:00';
+  chapterBox.classList.add('show');
+  chapterLabel.textContent = t.chapter;
+  typeText(t.story);
+  startPlay();
+}
+
+function typeText(str) {
+  clearInterval(typeTimer);
+  typingStr = str;
+  typingIndex = 0;
+  chapterText.innerHTML = '<span class="typewriter-cursor"></span>';
+  typeTimer = setInterval(() => {
+    if (typingIndex >= typingStr.length) { clearInterval(typeTimer); return; }
+    const char = typingStr[typingIndex];
+    typingIndex++;
+    chapterText.innerHTML = typingStr.slice(0, typingIndex) + '<span class="typewriter-cursor"></span>';
+  }, 30);
+}
+
+function startPlay() {
+  playing = true;
+  playBtn.innerHTML = '&#9646;&#9646;';
+  eqBars.forEach(b => b.classList.remove('stopped'));
+  const t = tracks[currentTrack];
+  if (!t.seconds) return; // infinite track
+  playTimer = setInterval(() => {
+    elapsed++;
+    const pct = (elapsed / t.seconds) * 100;
+    progFill.style.width = Math.min(pct, 100) + '%';
+    const m = Math.floor(elapsed/60), s = elapsed%60;
+    tNow.textContent = m+':'+String(s).padStart(2,'0');
+    if (elapsed >= t.seconds) {
+      stopPlay();
+      if (currentTrack < tracks.length-1) {
+        setTimeout(() => selectTrack(currentTrack+1), 600);
+      }
+    }
+  }, 1000);
+}
+
+function stopPlay() {
+  playing = false;
+  clearInterval(playTimer);
+  playBtn.innerHTML = '&#9654;';
+  eqBars.forEach(b => b.classList.add('stopped'));
+}
+
+function togglePlay() {
+  if (currentTrack === -1) { selectTrack(0); return; }
+  if (playing) stopPlay(); else startPlay();
+}
+function nextTrack() { selectTrack(Math.min(currentTrack+1, tracks.length-1)); }
+function prevTrack() { selectTrack(Math.max(currentTrack-1, 0)); }
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

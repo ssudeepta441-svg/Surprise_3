@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>100 Reasons — Shivani</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:#fff;font-family:'Lato',sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:hidden;}
+
+  .fixed-header{
+    position:fixed;top:0;left:0;width:100%;height:42vh;z-index:10;pointer-events:none;
+  }
+  .fixed-header img{
+    width:100%;height:100%;object-fit:cover;object-position:center top;
+    display:block;
+  }
+  .header-overlay{
+    position:absolute;inset:0;
+    background:linear-gradient(to bottom,transparent 40%,rgba(255,255,255,0.6) 70%,#fff 100%);
+  }
+  .header-title{
+    position:absolute;bottom:12px;left:0;right:0;text-align:center;
+    font-family:'Playfair Display',serif;font-size:22px;color:#1a1a1a;
+    letter-spacing:1px;
+  }
+  .header-title span{color:#f43f5e;}
+
+  .progress-bar{
+    position:fixed;bottom:0;left:0;width:0%;height:3px;
+    background:linear-gradient(to right,#f43f5e,#fb7185);
+    z-index:100;transition:width 0.1s ease;
+  }
+  .progress-label{
+    position:fixed;bottom:6px;right:12px;
+    font-size:11px;color:#f43f5e;letter-spacing:1px;z-index:100;
+  }
+
+  .main{
+    margin-top:42vh;padding:20px 0 80px;
+  }
+
+  .section-title{
+    text-align:center;font-family:'Playfair Display',serif;font-style:italic;
+    font-size:18px;color:#aaa;padding:20px 20px 10px;letter-spacing:1px;
+  }
+
+  .reason{
+    display:flex;align-items:baseline;gap:16px;
+    padding:14px 20px;border-bottom:1px solid #f5f5f5;
+    opacity:0;transform:translateX(-20px);
+    transition:opacity 0.5s ease,transform 0.5s ease;
+  }
+  .reason.visible{opacity:1;transform:translateX(0);}
+
+  .reason-num{
+    font-size:12px;color:#f43f5e;font-weight:400;
+    letter-spacing:1px;min-width:32px;flex-shrink:0;
+  }
+  .reason-text{
+    font-family:'Playfair Display',serif;font-size:16px;color:#333;line-height:1.6;
+  }
+
+  .finale-section{
+    display:none;text-align:center;padding:50px 30px;
+    animation:fadeIn 1s ease forwards;
+  }
+  .finale-section.show{display:block;}
+  @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+  .finale-section img{
+    width:80px;height:80px;border-radius:50%;
+    object-fit:cover;object-position:center top;
+    border:3px solid #f43f5e;margin-bottom:20px;
+    box-shadow:0 0 20px rgba(244,63,94,0.4);
+  }
+  .finale-section p{
+    font-family:'Playfair Display',serif;font-style:italic;
+    font-size:18px;color:#333;line-height:1.8;max-width:320px;margin:0 auto 10px;
+  }
+  .finale-section .sign{
+    font-family:'Lato',sans-serif;font-size:13px;
+    color:#f43f5e;letter-spacing:2px;margin-top:12px;
+  }
+
+  .canvas-confetti{position:fixed;inset:0;pointer-events:none;z-index:200;}
+</style>
+</head>
+<body>
+
+<div class="fixed-header">
+  <img src="../../image.jpg" alt="Shivani">
+  <div class="header-overlay"></div>
+  <div class="header-title">100 Reasons I Love <span>Shivani</span></div>
+</div>
+
+<div class="progress-bar" id="progressBar"></div>
+<div class="progress-label" id="progressLabel">0 / 100</div>
+<canvas class="canvas-confetti" id="confettiCanvas"></canvas>
+
+<div class="main">
+  <div class="section-title">— by Sudeepta —</div>
+  <div id="reasonsList"></div>
+  <div class="finale-section" id="finaleSection">
+    <img src="../../image.jpg" alt="Shivani">
+    <p>"Because she is Shivani. And that is enough — more than enough — for a lifetime."</p>
+    <div class="sign">— Sudeepta, always</div>
+  </div>
+</div>
+
+<script>
+const reasons = [
+  "Her eyes — the way they hold entire worlds",
+  "The sound of her laugh, unguarded and real",
+  "The way she pauses before answering — she actually thinks",
+  "How she makes everyone around her feel seen",
+  "Her coffee ritual, sacred and unhurried",
+  "The way she says my name",
+  "Her kindness — effortless, not performed",
+  "How she notices the small things others miss",
+  "The warmth she carries without even trying",
+  "Her voice — it could make ordinary words beautiful",
+  "The way she tilts her head when she's listening",
+  "Her strength — quiet, certain, unmovable",
+  "How she holds space for people she loves",
+  "The way she smiles when she's trying not to",
+  "Her patience — she gives it so generously, especially to me",
+  "Her sense of humour — unexpected, perfectly timed",
+  "The way she lights up when she talks about things she loves",
+  "Her honesty — gentle but never false",
+  "How she loves completely, not halfway",
+  "The way she finds beauty in ordinary moments",
+  "Her hands — expressive, graceful, hers",
+  "The way she thinks — deep, careful, brilliant",
+  "Her courage in being exactly who she is",
+  "How she forgives — fully, without keeping score",
+  "The questions she asks — she wants to truly understand",
+  "Her hair — every version of it",
+  "The way she makes a room feel warmer just by being in it",
+  "How she comforts — present, steady, enough",
+  "Her ambition, quiet but certain",
+  "The way she reads — absorbed, completely elsewhere",
+  "How she dances like no one's watching, even when I am",
+  "Her imperfections — they make her more her",
+  "The way she holds herself — quietly dignified",
+  "How she remembers the details of what people share with her",
+  "Her taste — in everything, always considered",
+  "The way she cares for the people she loves",
+  "Her morning face — soft, unguarded",
+  "How she challenges me to be better without demanding it",
+  "The way she disagrees — thoughtful, never cruel",
+  "Her stubbornness when she knows she's right (she usually is)",
+  "How her face changes when she's genuinely happy",
+  "The way she apologises — real, not performative",
+  "Her focus — once she cares, she cares completely",
+  "How she carries herself with quiet confidence",
+  "The way she makes ordinary evenings feel like something",
+  "Her sensitivity — she feels things deeply and doesn't apologise for it",
+  "The way she holds me in her gaze",
+  "How she celebrates other people's joy",
+  "Her smell — familiar, like home",
+  "The way she fills silence without words",
+  "How she has made me more gentle just by being herself",
+  "Her attention to detail — nothing slips past her",
+  "The way she protects the people she loves",
+  "How she shows up, every single time",
+  "Her voice when she's sleepy",
+  "The way she moves — unhurried, assured",
+  "How she makes hard things feel more bearable",
+  "Her relationship with the people she loves — deep, chosen",
+  "The way she handles difficulty — she bends but doesn't break",
+  "How she sees the best in people, even when it's hard to find",
+  "Her dreams — they are worthy of her",
+  "The way she commits to things she believes in",
+  "How she handles disappointment with grace",
+  "Her warmth on a hard day",
+  "The way she finds humour in ordinary life",
+  "How she exists fully in the present",
+  "Her curiosity — always wanting to know more",
+  "The way she asks if I'm okay — and waits for the real answer",
+  "How she changes the energy of a room",
+  "Her creativity — it leaks into everything she does",
+  "The way she loves me back — I still can't believe it",
+  "How she trusts me with the things that matter",
+  "Her perspective — I always see things differently after talking with her",
+  "The way she takes care of herself — and lets others take care of her",
+  "How she inspires without trying to",
+  "Her silence — comfortable, never cold",
+  "The way she talks about the future like it's something to look forward to",
+  "How she makes me want to be more",
+  "Her presence — simply the fact of her being near",
+  "The way she handles endings — with honesty and heart",
+  "How she holds her beliefs — firm but open",
+  "Her generosity — of time, of spirit, of herself",
+  "The way she listens — fully, without planning her response",
+  "How she makes even mundane things feel meaningful",
+  "Her care for living things — animals, plants, people",
+  "The way she looks when she is concentrating",
+  "How she argues for the things she loves",
+  "Her laugh when something genuinely surprises her",
+  "The way she loves this world and wants it to be better",
+  "How she carries her history with dignity",
+  "Her softness — she never traded it away to seem strong",
+  "The way she makes me feel known — truly known",
+  "How she finds poetry in everyday things",
+  "Her presence in the morning, before the world starts",
+  "The way she still surprises me",
+  "How she makes home feel like a feeling, not a place",
+  "Her faith in the people she loves",
+  "The way she has made my life larger, brighter, more",
+  "How I find new things to love about her, even now",
+  "Because she chose me too — and that is the miracle",
+  "Because she is Shivani. And that is enough — more than enough — for a lifetime."
+];
+
+const list = document.getElementById('reasonsList');
+const progressBar = document.getElementById('progressBar');
+const progressLabel = document.getElementById('progressLabel');
+const finaleSection = document.getElementById('finaleSection');
+
+reasons.slice(0, 99).forEach((r, i) => {
+  const div = document.createElement('div');
+  div.className = 'reason';
+  div.innerHTML = `<span class="reason-num">${String(i+1).padStart(2,'0')}</span><span class="reason-text">${r}</span>`;
+  list.appendChild(div);
+});
+
+const reasonEls = document.querySelectorAll('.reason');
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('visible');
+  });
+}, {threshold: 0.1, rootMargin: '0px 0px -30px 0px'});
+
+reasonEls.forEach(r => observer.observe(r));
+
+let confettiFired = false;
+
+window.addEventListener('scroll', () => {
+  const scrollTop = window.scrollY;
+  const docH = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = Math.min(scrollTop / docH, 1);
+  progressBar.style.width = (pct * 100) + '%';
+
+  const visibleCount = Math.min(Math.round(pct * 99) + 1, 99);
+  progressLabel.textContent = visibleCount + ' / 100';
+
+  if (pct > 0.97 && !confettiFired) {
+    confettiFired = true;
+    finaleSection.classList.add('show');
+    progressLabel.textContent = '100 / 100';
+    launchConfetti();
+  }
+});
+
+// Confetti
+const canvas = document.getElementById('confettiCanvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+let confettiPieces = [];
+let confettiRunning = false;
+
+function launchConfetti() {
+  confettiPieces = [];
+  for (let i = 0; i < 120; i++) {
+    confettiPieces.push({
+      x: Math.random() * canvas.width,
+      y: -10,
+      r: Math.random() * 6 + 3,
+      color: ['#f43f5e','#fb7185','#fda4af','#ffd6e7','#fff','#ffe4e1'][Math.floor(Math.random()*6)],
+      vx: (Math.random()-0.5)*4,
+      vy: Math.random()*3+2,
+      alpha: 1,
+      spin: Math.random()*0.2-0.1
+    });
+  }
+  confettiRunning = true;
+  animConfetti();
+}
+
+function animConfetti() {
+  if (!confettiRunning) return;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  confettiPieces.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.alpha -= 0.008; p.vx += p.spin;
+    if (p.alpha <= 0) return;
+    ctx.globalAlpha = p.alpha;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  confettiPieces = confettiPieces.filter(p => p.alpha > 0 && p.y < canvas.height);
+  if (confettiPieces.length > 0) requestAnimationFrame(animConfetti);
+  else confettiRunning = false;
+}
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>

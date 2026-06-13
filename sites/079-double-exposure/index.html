@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Double Exposure – Shivani</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;1,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:none;}
+#scene{position:relative;width:100%;height:100%;overflow:hidden;background:#000;}
+
+#portrait{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;z-index:1;}
+.nature-overlay{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;opacity:0;transition:opacity 1.2s ease;z-index:2;}
+.nature-overlay.active{opacity:0.82;}
+
+/* Nature gradient overlays */
+#nature-forest{background:linear-gradient(160deg,#0a4a0a 0%,#1a6b1a 30%,#2d8a2d 55%,#0d3d0d 80%,#071c07 100%);}
+#nature-ocean{background:linear-gradient(180deg,#0c2a4a 0%,#0e4872 25%,#1565a0 50%,#0d3d6b 75%,#061e35 100%);}
+#nature-stars{background:radial-gradient(ellipse at 20% 30%,#fff9e0 0%,transparent 3%),radial-gradient(ellipse at 80% 10%,#fff0a0 0%,transparent 2%),radial-gradient(ellipse at 60% 50%,#ffe0ff 0%,transparent 2.5%),radial-gradient(ellipse at 30% 70%,#e0f0ff 0%,transparent 2%),radial-gradient(ellipse at 70% 80%,#fff5d0 0%,transparent 2%),radial-gradient(ellipse at 10% 60%,#f0e0ff 0%,transparent 1.5%),radial-gradient(ellipse at 90% 50%,#d0ffff 0%,transparent 2%),linear-gradient(to bottom,#040a1a 0%,#0a1530 50%,#060e25 100%);}
+#nature-sunset{background:linear-gradient(to bottom,#1a0a00 0%,#8b2200 15%,#d45000 35%,#ff8c00 55%,#ffd700 75%,#ff6b35 90%,#4a0a00 100%);}
+#nature-flowers{background:radial-gradient(ellipse at 25% 30%,#ff85b3 0%,transparent 25%),radial-gradient(ellipse at 75% 20%,#ff6ba8 0%,transparent 20%),radial-gradient(ellipse at 50% 60%,#e040a0 0%,transparent 30%),radial-gradient(ellipse at 20% 75%,#ff9dc4 0%,transparent 20%),radial-gradient(ellipse at 80% 70%,#f06090 0%,transparent 25%),linear-gradient(135deg,#1a0015 0%,#2d0020 50%,#1a0010 100%);}
+
+/* Swipe indicator */
+#swipe-indicator{position:absolute;bottom:18%;left:50%;transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:0.8em;pointer-events:none;}
+.swipe-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.3);transition:all 0.4s ease;}
+.swipe-dot.active{background:rgba(255,255,255,0.9);transform:scale(1.3);}
+#swipe-arrow-l,#swipe-arrow-r{font-size:1.2rem;color:rgba(255,255,255,0.4);user-select:none;}
+
+/* Nature label */
+#nature-label{position:absolute;top:8%;left:50%;transform:translateX(-50%);z-index:10;text-align:center;pointer-events:none;}
+#nature-label .name{font-family:'Cormorant Garamond',serif;font-size:1.1rem;letter-spacing:0.2em;color:rgba(255,255,255,0.85);text-shadow:0 0 15px rgba(255,255,255,0.4);transition:opacity 0.5s;}
+#nature-label .num{font-family:'Cormorant Garamond',serif;font-size:0.75rem;color:rgba(255,255,255,0.4);letter-spacing:0.15em;margin-top:0.2em;}
+
+/* Message */
+#message-card{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);z-index:10;text-align:center;width:90%;transition:opacity 0.8s ease;}
+#message-card p{font-family:'Playfair Display',serif;font-style:italic;font-size:1rem;color:#fff;line-height:1.7;text-shadow:0 2px 15px rgba(0,0,0,0.6);background:rgba(0,0,0,0.45);padding:0.9em 1.3em;border-radius:0.75em;backdrop-filter:blur(6px);}
+#message-card .sub{font-family:'Cormorant Garamond',serif;font-size:0.85rem;color:rgba(255,200,180,0.85);margin-top:0.4em;display:block;}
+
+#global-msg{position:absolute;bottom:24%;left:50%;transform:translateX(-50%);z-index:10;width:85%;text-align:center;opacity:0;transition:opacity 1.5s;pointer-events:none;}
+#global-msg p{font-family:'Playfair Display',serif;font-style:italic;font-size:0.95rem;color:#fff;text-shadow:0 0 20px rgba(255,200,255,0.6);}
+</style>
+</head>
+<body>
+<div id="scene">
+  <img id="portrait" src="../../image.jpg" alt="Shivani">
+  <div class="nature-overlay active" id="nature-forest"></div>
+  <div class="nature-overlay" id="nature-ocean"></div>
+  <div class="nature-overlay" id="nature-stars"></div>
+  <div class="nature-overlay" id="nature-sunset"></div>
+  <div class="nature-overlay" id="nature-flowers"></div>
+
+  <div id="nature-label">
+    <div class="name" id="label-name">Forest</div>
+    <div class="num" id="label-num">1 / 5</div>
+  </div>
+
+  <div id="swipe-indicator">
+    <span id="swipe-arrow-l">‹</span>
+    <div class="swipe-dot active" data-i="0"></div>
+    <div class="swipe-dot" data-i="1"></div>
+    <div class="swipe-dot" data-i="2"></div>
+    <div class="swipe-dot" data-i="3"></div>
+    <div class="swipe-dot" data-i="4"></div>
+    <span id="swipe-arrow-r">›</span>
+  </div>
+
+  <div id="message-card">
+    <p id="blend-message">"In a world of ancient trees, you are the light that breaks through."</p>
+    <span class="sub" id="blend-from">— Sudeepta &amp; Shivani</span>
+  </div>
+
+  <div id="global-msg"><p>"No matter what world I put you in —<br>you make it more beautiful."</p></div>
+</div>
+<script>
+const overlays = [
+  document.getElementById('nature-forest'),
+  document.getElementById('nature-ocean'),
+  document.getElementById('nature-stars'),
+  document.getElementById('nature-sunset'),
+  document.getElementById('nature-flowers'),
+];
+const dots = document.querySelectorAll('.swipe-dot');
+const labelName = document.getElementById('label-name');
+const labelNum = document.getElementById('label-num');
+const blendMsg = document.getElementById('blend-message');
+const globalMsg = document.getElementById('global-msg');
+
+const NATURES = [
+  { name: 'Forest', msg: 'In a world of ancient trees, you are the light that breaks through.' },
+  { name: 'Ocean', msg: 'Like the ocean, your depth is boundless and your grace, endless.' },
+  { name: 'Stars', msg: 'Even among a thousand stars, I would find only you.' },
+  { name: 'Sunset', msg: 'Every sunset is more beautiful when I imagine sharing it with you.' },
+  { name: 'Flowers', msg: 'The whole garden blooms just to be near you.' },
+];
+
+let current = 0;
+let visitsCount = 0;
+
+function showNature(idx) {
+  overlays[current].classList.remove('active');
+  dots[current].classList.remove('active');
+  current = (idx + 5) % 5;
+  overlays[current].classList.add('active');
+  dots[current].classList.add('active');
+  labelName.style.opacity = '0';
+  setTimeout(() => {
+    labelName.textContent = NATURES[current].name;
+    labelNum.textContent = `${current + 1} / 5`;
+    blendMsg.textContent = `"${NATURES[current].msg}"`;
+    labelName.style.opacity = '1';
+  }, 300);
+  visitsCount++;
+  if (visitsCount >= 5) {
+    setTimeout(() => { globalMsg.style.opacity = '1'; }, 1200);
+  }
+}
+
+// Touch swipe
+let startX = 0;
+document.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
+document.addEventListener('touchend', (e) => {
+  const dx = e.changedTouches[0].clientX - startX;
+  if (Math.abs(dx) > 40) {
+    showNature(dx < 0 ? current + 1 : current - 1);
+  }
+}, { passive: true });
+
+// Arrow clicks
+document.getElementById('swipe-arrow-l').style.pointerEvents = 'auto';
+document.getElementById('swipe-arrow-r').style.pointerEvents = 'auto';
+document.getElementById('swipe-arrow-l').addEventListener('click', () => showNature(current - 1));
+document.getElementById('swipe-arrow-r').addEventListener('click', () => showNature(current + 1));
+dots.forEach((d, i) => {
+  d.style.pointerEvents = 'auto';
+  d.style.cursor = 'pointer';
+  d.addEventListener('click', () => showNature(i));
+});
+</script>
+<a href="../../index.html" id="__back" style="position:fixed;bottom:20px;right:16px;z-index:99999;display:flex;align-items:center;gap:6px;background:rgba(10,10,20,0.82);color:#f0e8ff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:50px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:background .2s,transform .15s;-webkit-tap-highlight-color:transparent" onmouseover="this.style.background='rgba(255,107,170,0.85)'" onmouseout="this.style.background='rgba(10,10,20,0.82)'"></body>#8592; Gallery</a>
+</body>
+</html>
